@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * restent sur l'appareil en attendant) ; on corrige ou supprime une action depuis le journal. Puis le bilan :
  * actions par joueur, carte du terrain, quarts d'heure, et les buts reportés sur la feuille de match.
  */
-#[IsGranted(ActiviteVoter::GERER, 'rencontre')]
+#[IsGranted(ActiviteVoter::VOIR, 'rencontre')]
 class MatchDirectController extends AbstractController
 {
     public function __construct(

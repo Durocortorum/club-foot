@@ -60,6 +60,7 @@ class ChampionnatController extends AbstractController
             if (!$apercu) {
                 $this->addFlash('erreur', 'Classement non reconnu : copiez toute la page « Classement » de la FFF (ou le tableau de Transfermarkt), avec les équipes et leurs colonnes Pts, J., G., N., P.…');
             } elseif ('enregistrer' === $donnees->getString('action')) {
+                $this->verifierEquipe($categorie); // droit « modifier » du secteur
                 $classement ??= (new Classement($categorie, $saison))->setClub($categorie->getClub());
                 $em->persist($classement->setLignes($apercu));
                 $em->flush();
@@ -344,7 +345,7 @@ class ChampionnatController extends AbstractController
 
     private function verifierEquipe(Categorie $categorie): void
     {
-        $secteurs = $this->activite->secteursMatchs();
+        $secteurs = $this->activite->secteursMatchsModifiables();
         if (null !== $secteurs && !\in_array($categorie->getSecteur(), $secteurs, true)) {
             throw $this->createAccessDeniedException();
         }

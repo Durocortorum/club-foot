@@ -29,10 +29,15 @@ class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthentica
     public const ROLES = [
         'ROLE_ADMIN' => 'Administration (paramètres)',
         'ROLE_MEDECIN' => 'Médecin du club',
+        'ROLE_ECOLE_FOOT_LECTURE' => 'École de foot (voir)',
         'ROLE_ECOLE_FOOT' => 'École de foot',
+        'ROLE_PREFORMATION_LECTURE' => 'Préformation (voir)',
         'ROLE_PREFORMATION' => 'Préformation',
+        'ROLE_FORMATION_LECTURE' => 'Formation (voir)',
         'ROLE_FORMATION' => 'Formation',
+        'ROLE_ELITE_LECTURE' => 'Élite (voir)',
         'ROLE_ELITE' => 'Élite',
+        'ROLE_PRO_LECTURE' => 'Pro (voir)',
         'ROLE_PRO' => 'Pro',
         'ROLE_INFIRMERIE_LECTURE' => 'Infirmerie (voir)',
         'ROLE_INFIRMERIE' => 'Infirmerie (modifier)',
@@ -60,6 +65,12 @@ class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthentica
 
     /** Sections à deux niveaux d'accès : rôle « voir » et rôle « modifier ». */
     public const SECTIONS = [
+        // Secteurs : voir (joueurs, matchs, séances, statistiques en consultation) ou modifier (tout le secteur).
+        'ecole_foot' => ['libelle' => 'École de foot', 'lecture' => 'ROLE_ECOLE_FOOT_LECTURE', 'modif' => 'ROLE_ECOLE_FOOT'],
+        'preformation' => ['libelle' => 'Préformation', 'lecture' => 'ROLE_PREFORMATION_LECTURE', 'modif' => 'ROLE_PREFORMATION'],
+        'formation' => ['libelle' => 'Formation', 'lecture' => 'ROLE_FORMATION_LECTURE', 'modif' => 'ROLE_FORMATION'],
+        'elite' => ['libelle' => 'Élite', 'lecture' => 'ROLE_ELITE_LECTURE', 'modif' => 'ROLE_ELITE'],
+        'pro' => ['libelle' => 'Pro', 'lecture' => 'ROLE_PRO_LECTURE', 'modif' => 'ROLE_PRO'],
         'infirmerie' => ['libelle' => 'Infirmerie', 'lecture' => 'ROLE_INFIRMERIE_LECTURE', 'modif' => 'ROLE_INFIRMERIE'],
         'visite_medicale' => ['libelle' => 'Visite médicale', 'lecture' => 'ROLE_VISITE_MEDICALE_LECTURE', 'modif' => 'ROLE_VISITE_MEDICALE'],
         'scolarite' => ['libelle' => 'Scolarité', 'lecture' => 'ROLE_SCOLAIRE_LECTURE', 'modif' => 'ROLE_SCOLAIRE'],
@@ -77,6 +88,11 @@ class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthentica
         'ROLE_FORMATION' => 'Modifier joueurs, matchs et présences de la Formation ; Recrutement.',
         'ROLE_ELITE' => 'Modifier joueurs, matchs et présences de l\'Élite ; Recrutement.',
         'ROLE_PRO' => 'Modifier joueurs, matchs et présences des Pros ; Recrutement.',
+        'ecole_foot' => 'École de foot. Voir : joueurs, effectifs, matchs, séances et statistiques, sans rien changer. Modifier : tout le secteur (joueurs, matchs, convocations, présences, séances) et le Recrutement.',
+        'preformation' => 'Préformation. Voir : joueurs, effectifs, matchs, séances et statistiques, sans rien changer. Modifier : tout le secteur (joueurs, matchs, convocations, présences, séances) et le Recrutement.',
+        'formation' => 'Formation. Voir : joueurs, effectifs, matchs, séances et statistiques, sans rien changer. Modifier : tout le secteur (joueurs, matchs, convocations, présences, séances) et le Recrutement.',
+        'elite' => 'Élite. Voir : joueurs, effectifs, matchs, séances et statistiques, sans rien changer. Modifier : tout le secteur (joueurs, matchs, convocations, présences, séances) et le Recrutement.',
+        'pro' => 'Pro. Voir : joueurs, effectifs, matchs, séances et statistiques, sans rien changer. Modifier : tout le secteur (joueurs, matchs, convocations, présences, séances) et le Recrutement.',
         'infirmerie' => 'Page Infirmerie : blessures, contacts médicaux, renseignements médicaux de la fiche, pour tous les joueurs.',
         'visite_medicale' => 'Bloc Visite médicale de la fiche joueur : poids, taille, IMC, pointure.',
         'scolarite' => 'Page Scolarité : bulletins scolaires.',
@@ -319,7 +335,7 @@ class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthentica
     public static function colonnesDroits(): array
     {
         $colonnes = [];
-        foreach (['ROLE_ADMIN', 'ROLE_MEDECIN', 'ROLE_ECOLE_FOOT', 'ROLE_PREFORMATION', 'ROLE_FORMATION', 'ROLE_ELITE', 'ROLE_PRO'] as $role) {
+        foreach (['ROLE_ADMIN', 'ROLE_MEDECIN'] as $role) {
             $colonnes[] = ['cle' => $role, 'libelle' => ['ROLE_ADMIN' => 'Administration', 'ROLE_MEDECIN' => 'Médecin'][$role] ?? self::ROLES[$role], 'description' => self::DESCRIPTIONS_ROLES[$role], 'niveaux' => null];
         }
         foreach (self::SECTIONS as $cle => $s) {

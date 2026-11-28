@@ -51,7 +51,7 @@
 
 <h1>Cahier des charges</h1>
 <p class="sous-titre">Application de gestion complète d'un club – football d'abord, multisport ensuite</p>
-<p class="meta">Michel Descotes · version 2 du 9 novembre 2026, mise à jour le 27 novembre 2026 (remplace la version 1 du 5 novembre 2026)</p>
+<p class="meta">Michel Descotes · version 2 du 9 novembre 2026, mise à jour le 28 novembre 2026 (remplace la version 1 du 5 novembre 2026)</p>
 
 <h2>1. Le projet</h2>
 <p>Une application en ligne qui gère tout le club, comme un club professionnel : membres, équipes, matchs, convocations, statistiques, infirmerie, scolarité, recrutement, sponsors, finances, transport… Elle prolonge une application conçue sous Access pour un grand club de football, très appréciée de ses utilisateurs. La version web reprend ce savoir-faire et fonctionne sur ordinateur, tablette et téléphone, pour plusieurs clubs à la fois.</p>
@@ -303,6 +303,13 @@
       <li>Depuis la fiche d'un joueur, page « Performances par poste » pour une saison : un onglet par poste joué, avec matchs, minutes, note moyenne et taux de victoire ; tableau comparant tous ses postes.</li>
       <li>Profil du joueur à ce poste (radar des passes, duels, contrôles, frappes et têtes réussis, d'après les matchs suivis en direct), comparé à l'ensemble de ses postes ; courbe de la note moyenne mois par mois ; « En bref » : quelques phrases de synthèse écrites automatiquement.</li>
     </ul>
+    <h3>Droit « voir » des secteurs (28 novembre)</h3>
+    <ul>
+      <li>Dans « Droits d'accès », chaque secteur (École de foot, Préformation, Formation, Élite, Pro) a trois étapes, comme l'Infirmerie ou la Scolarité : — (aucun accès), voir (consultation seule), modifier ; « modifier » inclut « voir ». Les droits déjà donnés restent « modifier ».</li>
+      <li>Voir : joueurs et fiches, effectifs, matchs et leurs fiches, statistiques du direct, statistiques, calendrier, classement du championnat, séances d'entraînement (lecture et impression), état de forme, effort ressenti, tests ; aucun bouton pour modifier (séance, import et saisie du championnat, convocation, feuille de match…), et toute modification est refusée. Le droit « voir » n'ouvre ni le médical, ni les présences, ni le recrutement.</li>
+      <li>Compte qui modifie un secteur et en voit seulement un autre : sur une équipe en « voir », aucun bouton pour créer, importer ou modifier (nouveau joueur, import Excel, accès familles, nouveau match, séances, planification, saisie du championnat) ; les boutons restent sur les équipes en « modifier ». Les « premiers pas » de l'accueil (créer joueurs, éducateurs, séances) ne s'affichent qu'à qui modifie au moins un secteur.</li>
+    </ul>
+
     <h3>Séance d'entraînement automatique (27 novembre)</h3>
     <ul>
       <li>Entraînements → « ⚡ Séance automatique » : formulaire avec l'équipe, la date, la durée totale (1 h, 1 h 15, 1 h 30, 1 h 45), ce qu'on veut travailler (passes et conservation, finition et frappe, duels, défense et placement, transition et contre-attaque, pressing et récupération, coups de pied arrêtés, conduite et dribble, physique avec ballon) et un objectif facultatif.</li>

@@ -14,6 +14,11 @@ security:
         # Médecin du club : tout le médical (accès ouvert ensuite par code e-mail, voir AccesMedical).
         ROLE_MEDECIN: [ROLE_INFIRMERIE, ROLE_VISITE_MEDICALE]
         # Sections à deux niveaux : « modifier » inclut « voir ».
+        ROLE_ECOLE_FOOT: [ROLE_ECOLE_FOOT_LECTURE]
+        ROLE_PREFORMATION: [ROLE_PREFORMATION_LECTURE]
+        ROLE_FORMATION: [ROLE_FORMATION_LECTURE]
+        ROLE_ELITE: [ROLE_ELITE_LECTURE]
+        ROLE_PRO: [ROLE_PRO_LECTURE]
         ROLE_INFIRMERIE: [ROLE_INFIRMERIE_LECTURE]
         ROLE_VISITE_MEDICALE: [ROLE_VISITE_MEDICALE_LECTURE]
         ROLE_SCOLAIRE: [ROLE_SCOLAIRE_LECTURE]

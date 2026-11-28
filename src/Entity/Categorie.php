@@ -27,11 +27,11 @@ class Categorie implements AppartientAuClub
 
     /** Libellé et rôle d'accès de chaque secteur, dans l'ordre d'affichage. */
     public const SECTEURS = [
-        self::SECTEUR_ECOLE_FOOT => ['libelle' => 'École de foot', 'role' => 'ROLE_ECOLE_FOOT'],
-        self::SECTEUR_PREFORMATION => ['libelle' => 'Préformation', 'role' => 'ROLE_PREFORMATION'],
-        self::SECTEUR_FORMATION => ['libelle' => 'Formation', 'role' => 'ROLE_FORMATION'],
-        self::SECTEUR_ELITE => ['libelle' => 'Élite', 'role' => 'ROLE_ELITE'],
-        self::SECTEUR_PRO => ['libelle' => 'Pro', 'role' => 'ROLE_PRO'],
+        self::SECTEUR_ECOLE_FOOT => ['libelle' => 'École de foot', 'role' => 'ROLE_ECOLE_FOOT', 'lecture' => 'ROLE_ECOLE_FOOT_LECTURE'],
+        self::SECTEUR_PREFORMATION => ['libelle' => 'Préformation', 'role' => 'ROLE_PREFORMATION', 'lecture' => 'ROLE_PREFORMATION_LECTURE'],
+        self::SECTEUR_FORMATION => ['libelle' => 'Formation', 'role' => 'ROLE_FORMATION', 'lecture' => 'ROLE_FORMATION_LECTURE'],
+        self::SECTEUR_ELITE => ['libelle' => 'Élite', 'role' => 'ROLE_ELITE', 'lecture' => 'ROLE_ELITE_LECTURE'],
+        self::SECTEUR_PRO => ['libelle' => 'Pro', 'role' => 'ROLE_PRO', 'lecture' => 'ROLE_PRO_LECTURE'],
     ];
 
     /** Catégories proposées à la création d'un club (modifiables ensuite), par secteur. */

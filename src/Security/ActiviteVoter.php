@@ -23,6 +23,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 class ActiviteVoter extends Voter
 {
     public const GERER = 'ACTIVITE_GERER';
+    /** Consulter (match, séance) : droit « voir » ou « modifier » du secteur. */
+    public const VOIR = 'ACTIVITE_VOIR';
     /**
      * Modifier le rapport d'un match (feuille, score, buts, direct, composition, suppression) : si l'équipe a un
      * éducateur responsable des matchs, lui seul et les personnes qu'il a désignées (plus l'administrateur) ;
@@ -44,6 +46,16 @@ class ActiviteVoter extends Voter
      */
     public function secteursMatchs(): ?array
     {
+        return $this->security->isGranted('ROLE_RAPPORT_MATCH') ? null : $this->joueurs->secteursVisibles();
+    }
+
+    /**
+     * Secteurs où l'utilisateur peut créer ou importer des matchs, ou null pour tous.
+     *
+     * @return list<string>|null
+     */
+    public function secteursMatchsModifiables(): ?array
+    {
         return $this->security->isGranted('ROLE_RAPPORT_MATCH') ? null : $this->joueurs->secteursModifiables();
     }
 
@@ -53,7 +65,7 @@ class ActiviteVoter extends Voter
             return $subject instanceof Rencontre || $subject instanceof Categorie;
         }
 
-        return self::GERER === $attribute && ($subject instanceof Rencontre || $subject instanceof SemainePresence || $subject instanceof Seance
+        return \in_array($attribute, [self::GERER, self::VOIR], true) && ($subject instanceof Rencontre || $subject instanceof SemainePresence || $subject instanceof Seance
             || $subject instanceof Entrainement || $subject instanceof CreneauEntrainement);
     }
 
@@ -88,6 +100,6 @@ class ActiviteVoter extends Voter
             return $this->security->isGranted('ROLE_ADMIN');
         }
 
-        return \in_array($secteur, $this->joueurs->secteursModifiables(), true);
+        return \in_array($secteur, self::VOIR === $attribute ? $this->joueurs->secteursVisibles() : $this->joueurs->secteursModifiables(), true);
     }
 }

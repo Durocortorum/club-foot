@@ -56,7 +56,8 @@ class AccueilController extends AbstractController
             ];
         }
         $totaux = array_map(fn (array $liste) => array_sum(array_column($liste, 'total')), $secteurs);
-        $etapes = array_values(array_filter($premiersPas->etapes(), fn (array $e) => !$e['admin'] || $this->isGranted('ROLE_ADMIN')));
+        // Premiers pas : création (joueurs, éducateurs, séances) seulement pour qui modifie au moins un secteur.
+        $etapes = array_values(array_filter($premiersPas->etapes(), fn (array $e) => $this->isGranted('ROLE_ADMIN') || (!$e['admin'] && [] !== $voter->secteursModifiables())));
         $aujourdhui = new \DateTimeImmutable('today');
 
         return $this->render('accueil/index.html.twig', $donnees + [

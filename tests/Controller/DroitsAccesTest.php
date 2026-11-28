@@ -69,7 +69,7 @@ class DroitsAccesTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $ligne = $this->ligne($crawler);
         self::assertCount(1, $ligne->filter('button.oui'));
-        self::assertSame('ROLE_FORMATION', $ligne->filter('button.oui')->attr('data-cle'));
+        self::assertSame('formation', $ligne->filter('button.oui')->attr('data-cle'));
         self::assertNotNull($crawler->filter('button[data-cle="ROLE_ADMIN"][data-verrou]')->attr('disabled'));
         self::assertSame('—', trim($ligne->filter('button[data-cle="infirmerie"]')->text()));
 
@@ -89,7 +89,7 @@ class DroitsAccesTest extends WebTestCase
         $crawler = $this->client->request('GET', '/utilisateurs/droits');
         $ligne = $this->ligne($crawler);
         self::assertSame('modifier', trim($ligne->filter('button[data-cle="infirmerie"]')->text()));
-        $this->client->submit($ligne->filter('button[data-cle="ROLE_FORMATION"]')->closest('form')->form());
+        $this->client->submit($ligne->filter('button[data-cle="formation"]')->closest('form')->form());
         self::assertResponseRedirects('/utilisateurs/droits');
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash-succes', 'retiré');

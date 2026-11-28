@@ -86,7 +86,8 @@ class JoueurController extends AbstractController
                 default => $joueurs->educateurs($secteurs, $texte, $categorieId, $statut),
             },
             'filtres' => ['q' => $texte, 'categorie' => $categorieId, 'statut' => $statut, 'saison' => $saison],
-            'peut_creer' => [] !== $this->voter->secteursModifiables(),
+            // Équipe choisie en « voir » seulement : ni création, ni import, ni accès des familles.
+            'peut_creer' => [] !== $this->voter->secteursModifiables() && (null === $categorieId || $this->voter->modifieEquipe($categorieId, $visibles)),
         ]);
     }
 

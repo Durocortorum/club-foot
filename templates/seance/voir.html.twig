@@ -4,6 +4,8 @@
 {% block title %}Séance {{ seance.categorie }} du {{ seance.date|date('d/m/Y') }}{% endblock %}
 
 {% block body %}
+    {# Droit « voir » du secteur : la séance se consulte et s'imprime, sans bouton pour la modifier. #}
+    {% set gerer = is_granted('ACTIVITE_GERER', seance) %}
     <p class="lien-retour sans-impression"><a href="{{ path('app_seance_index') }}">← Entraînements</a></p>
 
     <div class="titre-page">
@@ -17,15 +19,18 @@
         </div>
         <div class="actions sans-impression">
             <button type="button" class="bouton principal" onclick="window.print()" title="Imprimer, ou choisir « Enregistrer au format PDF » comme imprimante pour télécharger la séance">⬇ Télécharger en PDF / Imprimer</button>
+            {% if gerer %}
             <form method="post" action="{{ path('app_seance_dupliquer', {id: seance.id}) }}" class="en-ligne">
                 <input type="hidden" name="_token" value="{{ csrf_token('dupliquer-seance' ~ seance.id) }}">
                 <button class="bouton" title="Créer une nouvelle séance avec les mêmes exercices">Dupliquer</button>
             </form>
             <a class="bouton" href="{{ path('app_seance_modifier', {id: seance.id}) }}">Modifier</a>
+            {% endif %}
         </div>
     </div>
 
     {# Absents de dernière minute ou renforts : même thème, exercices trop gros remplacés, répartition en ateliers réécrite. #}
+    {% if gerer %}
     <form method="post" action="{{ path('app_seance_adapter', {id: seance.id}) }}" class="carte adapter-seance sans-impression">
         <input type="hidden" name="_token" value="{{ csrf_token('adapter-seance' ~ seance.id) }}">
         <label for="joueurs-presents"><strong>👥 Joueurs présents</strong> <span class="discret petit">(gardiens compris)</span></label>
@@ -35,6 +40,7 @@
         {% if joueurs_attendus and joueurs_attendus != joueurs_prevus %}<span class="discret petit">{{ joueurs_attendus }} attendus d'après l'effectif et les absences signalées</span>{% endif %}
         <span class="discret petit">Même thème ; les exercices trop gros sont remplacés et chaque exercice indique les ateliers à faire, pour que personne n'attende.</span>
     </form>
+    {% endif %}
 
     {% if seance.objectifs %}
         <div class="carte objectifs"><strong>Objectifs</strong><p class="memo">{{ seance.objectifs }}</p></div>
@@ -44,6 +50,7 @@
         <section class="carte exercice" id="exercice-{{ e.id }}">
             <div class="exercice-entete">
                 <h2><span class="exercice-rang">{{ loop.index }}</span> {{ e.titre }}{% if e.duree %} <span class="pastille">{{ e.duree }} min</span>{% endif %}</h2>
+                {% if gerer %}
                 <div class="actions sans-impression">
                     {% set bornes = {monter: loop.first, descendre: loop.last} %}
                     {% for sens, symbole in {monter: '↑', descendre: '↓'} %}
@@ -72,6 +79,7 @@
                     {% endif %}
                     {{ m.supprimer(path('app_exercice_supprimer', {id: e.id}), 'supprimer-exercice' ~ e.id, 'Supprimer cet exercice ?', '×') }}
                 </div>
+                {% endif %}
             </div>
             <div class="exercice-corps">
                 <svg class="schema-terrain" data-controller="schema" data-schema-lecture-value="true" data-schema-schema-value="{{ e.schema|json_encode }}" data-schema-target="svg" role="img" aria-label="Schéma : {{ e.titre }}"></svg>
@@ -82,8 +90,10 @@
         <p class="vide carte">Aucun exercice pour l'instant.</p>
     {% endfor %}
 
+    {% if gerer %}
     <p class="sans-impression actions">
         <a class="bouton principal" href="{{ path('app_exercice_nouveau', {id: seance.id}) }}">+ Ajouter un exercice</a>
         <a class="bouton" href="{{ path('app_seance_bibliotheque', {id: seance.id}) }}">Choisir dans la bibliothèque</a>
     </p>
+    {% endif %}
 {% endblock %}

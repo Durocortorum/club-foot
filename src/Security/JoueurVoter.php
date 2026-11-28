@@ -31,7 +31,33 @@ class JoueurVoter extends Voter
      */
     public function secteursVisibles(): array
     {
-        return $this->secteursModifiables();
+        // Droit « voir » du secteur (le droit « modifier » l'inclut, voir la hiérarchie dans security.yaml).
+        return array_keys(array_filter(
+            Categorie::SECTEURS,
+            fn (array $s) => $this->security->isGranted($s['lecture'])
+        ));
+    }
+
+    /**
+     * L'équipe choisie dans un filtre (identifiant, parmi les équipes proposées) est-elle d'un secteur que l'on modifie ?
+     *
+     * @param iterable<Categorie> $equipes
+     */
+    public function modifieEquipe(int $categorieId, iterable $equipes): bool
+    {
+        foreach ($equipes as $c) {
+            if ($c->getId() === $categorieId) {
+                return \in_array($c->getSecteur(), $this->secteursModifiables(), true);
+            }
+        }
+
+        return false;
+    }
+
+    /** Secteurs que l'on voit sans pouvoir les modifier (droit « voir » seul). */
+    public function secteursEnLecture(): array
+    {
+        return array_values(array_diff($this->secteursVisibles(), $this->secteursModifiables()));
     }
 
     /**
@@ -48,7 +74,8 @@ class JoueurVoter extends Voter
             }
         }
 
-        return $this->secteursVisibles();
+        // Le droit « voir » d'un secteur n'ouvre pas son médical : seuls les secteurs que l'on gère.
+        return $this->secteursModifiables();
     }
 
     /** Ce joueur est-il dans le périmètre médical du compte connecté ? */

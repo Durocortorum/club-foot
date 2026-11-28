@@ -26,7 +26,7 @@ class ImportFffController extends AbstractController
     #[Route('/import-fff', name: 'app_import_fff', methods: ['GET'])]
     public function index(CategorieRepository $categories): Response
     {
-        $secteurs = $this->activite->secteursMatchs();
+        $secteurs = $this->activite->secteursMatchsModifiables();
         if ([] === $secteurs) {
             throw $this->createAccessDeniedException();
         }

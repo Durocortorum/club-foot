@@ -41,7 +41,7 @@ class CalendrierController extends AbstractController
             'choisie' => $choisie,
             'jours' => $calendrier->jours($equipes, $grille['debut'], $grille['fin'], $choisie ? [$choisie] : null),
             'aujourdhui' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
-            'peut_planifier' => [] !== $joueurs->secteursModifiables(),
+            'peut_planifier' => [] !== $joueurs->secteursModifiables() && (null === $choisie || \in_array($choisie->getSecteur(), $joueurs->secteursModifiables(), true)),
         ]);
     }
 }

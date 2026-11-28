@@ -73,7 +73,8 @@ class RencontreController extends AbstractController
             'saisons' => $rencontres->saisons(),
             'categories' => $this->categoriesVisibles($categories),
             'filtres' => $filtres,
-            'peut_creer' => [] !== ($tenables = $this->categoriesTenables($categories)),
+            // Équipe choisie dont on ne tient pas les matchs (droit « voir ») : pas de création.
+            'peut_creer' => [] !== ($tenables = array_values(array_filter($this->categoriesTenables($categories), fn (Categorie $c) => !$filtres['categorie'] || $c->getId() === $filtres['categorie']))),
             'peut_creer_match' => [] !== array_filter($tenables, fn (Categorie $c) => !$c->isPlateaux()),
             'peut_creer_plateau' => [] !== array_filter($tenables, fn (Categorie $c) => $c->isPlateaux()),
             'responsables_equipe' => ($equipe = $filtres['categorie'] ? $categories->find($filtres['categorie']) : null) ? $this->responsables->de($equipe) : null,
@@ -382,7 +383,7 @@ class RencontreController extends AbstractController
     }
 
     #[Route('/matchs/{id}', name: 'app_rencontre_voir', requirements: ['id' => '\d+'], methods: ['GET'])]
-    #[IsGranted(ActiviteVoter::GERER, 'rencontre')]
+    #[IsGranted(ActiviteVoter::VOIR, 'rencontre')]
     public function voir(Rencontre $rencontre, ConvocationRepository $convocations, CompositionTerrain $terrain, MessageRepository $messages, \App\Service\ClassementEquipe $classementEquipe): Response
     {
         if ($rencontre->isPlateau()) {
@@ -496,7 +497,7 @@ class RencontreController extends AbstractController
     /** @param list<int>|null $convoques joueurs convoqués (hors absents) proposés sur la feuille ; null : pas de convocation */
     private function formulaire(Request $request, Rencontre $rencontre, EntityManagerInterface $em, JoueurRepository $joueurs, string $titre, ?array $convoques = null): Response
     {
-        $secteurs = $this->voter->secteursMatchs() ?? array_keys(Categorie::SECTEURS);
+        $secteurs = $this->voter->secteursMatchsModifiables() ?? array_keys(Categorie::SECTEURS);
         // Équipes proposées : celles dont ce compte tient les matchs (plus celle du match, déjà vérifiée),
         // sauf les équipes à plateaux (elles ont leur propre formulaire).
         $tenables = array_map(fn (Categorie $c) => $c->getId(), array_filter($this->categoriesTenables($this->categories), fn (Categorie $c) => !$c->isPlateaux()));

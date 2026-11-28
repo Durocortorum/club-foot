@@ -34,7 +34,7 @@ class SeanceController extends AbstractController
     #[Route('', name: 'app_seance_index', methods: ['GET'])]
     public function index(Request $request, SeanceRepository $seances, CategorieRepository $categories): Response
     {
-        $secteurs = $this->voter->secteursModifiables();
+        $secteurs = $this->voter->secteursVisibles();
         $saisons = $seances->saisons();
         $visibles = $categories->findBy(['secteur' => $secteurs], ['ordre' => 'ASC']);
         $saison = $request->query->getString('saison');
@@ -55,7 +55,7 @@ class SeanceController extends AbstractController
             'saisons' => $saisons,
             'categories' => $visibles,
             'filtres' => $filtres,
-            'peut_creer' => [] !== $secteurs,
+            'peut_creer' => [] !== $this->voter->secteursModifiables() && (null === $filtres['categorie'] || $this->voter->modifieEquipe($filtres['categorie'], $visibles)),
         ]);
     }
 
@@ -201,7 +201,7 @@ class SeanceController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_seance_voir', requirements: ['id' => '\d+'], methods: ['GET'])]
-    #[IsGranted(ActiviteVoter::GERER, 'seance')]
+    #[IsGranted(ActiviteVoter::VOIR, 'seance')]
     public function voir(Seance $seance, SeanceRepository $seances, JoueurRepository $joueurs, EntrainementRepository $entrainements): Response
     {
         return $this->render('seance/voir.html.twig', [

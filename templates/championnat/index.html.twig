@@ -33,6 +33,8 @@
 {% block title %}Championnat {{ categorie }}{% endblock %}
 
 {% block body %}
+    {# Droit « voir » du secteur : classement et matchs en consultation, sans import ni saisie. #}
+    {% set modif = categorie is defined and categorie and modifie_equipe(categorie) %}
     <p class="lien-retour"><a href="{{ path('app_rencontre_index') }}">← Matchs</a></p>
     <div class="titre-page">
         <h1>Championnat {{ categorie }} <span class="compteur">{{ saison }}</span></h1>
@@ -77,6 +79,7 @@
     {% endif %}
 
     {# Une seule case pour tout ce qui vient de la FFF : classement, matchs du club, matchs de la poule. #}
+    {% if modif %}
     <section class="carte bloc import-fff-unique" id="importer">
         <details {{ not lignes and not resultats and not matchs ? 'open' }}>
             {# Le rappel reste visible à côté du bouton, même bloc fermé. #}
@@ -100,6 +103,7 @@
             </form>
         </details>
     </section>
+    {% endif %}
     <section class="carte bloc">
         <div class="titre-page">
             <h2>Classement</h2>
@@ -163,16 +167,20 @@
                             {% set compte_deja = officiel and r.date|date('Y-m-d') <= classement.misAJourLe|date('Y-m-d') %}
                             <tr class="{{ compte_deja ? 'deja-compte' }}">
                                 <td class="dom">{{ r.domicile }}</td>
+                                {% if modif %}
                                 <td><input type="number" form="scores-{{ loop.parent.loop.index }}" name="scores[{{ r.id }}][bd]" value="{{ r.butsDomicile }}" min="0" max="99" inputmode="numeric" aria-label="Buts de {{ r.domicile }}"></td>
                                 <td class="tiret">–</td>
                                 <td><input type="number" form="scores-{{ loop.parent.loop.index }}" name="scores[{{ r.id }}][be]" value="{{ r.butsExterieur }}" min="0" max="99" inputmode="numeric" aria-label="Buts de {{ r.exterieur }}"></td>
+                                {% else %}
+                                <td colspan="3" class="score-club">{% if r.butsDomicile is not null and r.butsExterieur is not null %}{{ r.butsDomicile }} – {{ r.butsExterieur }}{% else %}<span class="discret">à jouer</span>{% endif %}</td>
+                                {% endif %}
                                 <td class="ext">{{ r.exterieur }}{% if compte_deja and r.joue %} <span class="pastille" title="Joué avant le dernier classement officiel, qui le compte déjà">déjà dans l'officiel</span>{% endif %}</td>
-                                <td><button class="bouton petit" form="supprimer-{{ r.id }}" title="Retirer ce match">×</button></td>
+                                <td>{% if modif %}<button class="bouton petit" form="supprimer-{{ r.id }}" title="Retirer ce match">×</button>{% endif %}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
-                {% if j.matchs %}
+                {% if j.matchs and modif %}
                     <form method="post" action="{{ path('app_championnat_poule_scores') }}" id="scores-{{ loop.index }}" class="barre-actions">
                         <input type="hidden" name="_token" value="{{ csrf_token('scores-poule') }}">
                         <input type="hidden" name="categorie" value="{{ categorie.id }}">
@@ -191,7 +199,7 @@
         {% endfor %}
 
         {# Saisie à la main : matchs absents du calendrier importé. #}
-        {% if equipes|length >= 2 %}
+        {% if equipes|length >= 2 and modif %}
             {% set nb_lignes = max(1, ((equipes|length + 1) / 2)|round(0, 'floor')) %}
             <details class="ajout-manuel">
                 <summary>Ajouter des matchs à la main</summary>
@@ -223,7 +231,7 @@
                 </form>
             </details>
         {% endif %}
-        {% if officiel %}
+        {% if officiel and modif %}
             <details class="ajustements">
                 <summary>Pénalités, points retirés ou ajoutés{% if classement.ajustements %} ({{ classement.ajustements|length }}){% endif %}</summary>
                 {% for equipe, points in classement.ajustements %}
