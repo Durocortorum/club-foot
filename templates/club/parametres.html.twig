@@ -69,4 +69,17 @@
             <button type="submit" class="bouton principal">Enregistrer</button>
         </div>
     {{ form_end(form) }}
+
+    {# Données du club : export complet (portabilité, restitution en fin d'abonnement). #}
+    <section class="carte bloc" id="donnees">
+        <h2>Données du club</h2>
+        <p>Téléchargez toutes les données du club en un fichier ZIP : un tableau (ouvrable dans Excel) par type de données (joueurs, équipes,
+            matchs, feuilles de match, présences, séances, encadrement, finances, messages…) et les photos.</p>
+        <p class="discret petit">Ne sont pas inclus : les données médicales, réservées au médecin du club, et les secrets techniques (mots de passe chiffrés,
+            liens d'activation, clés de paiement). À la fin de l'abonnement, les données sont restituées puis supprimées (conditions de vente, article 9).</p>
+        <form method="post" action="{{ path('app_club_export') }}" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('export-club') }}">
+            <button class="bouton">⬇ Télécharger toutes les données (ZIP)</button>
+        </form>
+    </section>
 {% endblock %}

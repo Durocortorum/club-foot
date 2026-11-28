@@ -17,6 +17,27 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 class ClubController extends AbstractController
 {
+    /**
+     * Export complet des données du club (portabilité RGPD, restitution en fin d'abonnement) : ZIP de tableaux CSV et photos,
+     * sans le médical ni les secrets techniques (voir ExportClub).
+     */
+    #[Route('/club/export', name: 'app_club_export', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function export(Request $request, \App\Service\ExportClub $export): Response
+    {
+        if (!$this->isCsrfTokenValid('export-club', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        /** @var \App\Entity\Utilisateur $moi */
+        $moi = $this->getUser();
+        $club = $moi->getClub();
+        $reponse = new BinaryFileResponse($export->zip($club));
+        $reponse->setContentDisposition('attachment', \sprintf('export-%s-%s.zip', preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', (string) $club->getNom()))), date('Y-m-d')));
+        $reponse->deleteFileAfterSend();
+
+        return $reponse;
+    }
+
     #[Route('/club', name: 'app_club', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function parametres(Request $request, Apparence $apparence, EntityManagerInterface $em): Response

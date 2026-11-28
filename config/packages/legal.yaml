@@ -3,7 +3,7 @@
 # Changer « version » quand le texte des conditions change : la date d'acceptation de chacun reste enregistrée.
 parameters:
     legal:
-        version: '2026-11-16'
+        version: '2026-11-28'
         service: 'Club Foot'                       # nom commercial de l'application (à remplacer par le nom choisi)
         site: 'club.descotesmichel.com'
         editeur: 'Michel Descotes'                 # personne ou société qui édite et vend l'application
