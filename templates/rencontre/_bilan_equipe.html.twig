@@ -37,8 +37,8 @@
     <section class="carte bloc">
         <h2>Repères</h2>
         <div class="tuiles bilan">
-            <div class="tuile"><span class="tuile-valeur">{{ rp.pour_match|number_format(1, ',') }}</span><span class="tuile-libelle">buts marqués par match</span></div>
-            <div class="tuile"><span class="tuile-valeur">{{ rp.contre_match|number_format(1, ',') }}</span><span class="tuile-libelle">buts encaissés par match</span></div>
+            <div class="tuile"><span class="tuile-valeur">{{ rp.pour_match|number_format(rp.pour_match == rp.pour_match|round ? 0 : 1, ',') }}</span><span class="tuile-libelle">buts marqués par match</span></div>
+            <div class="tuile"><span class="tuile-valeur">{{ rp.contre_match|number_format(rp.contre_match == rp.contre_match|round ? 0 : 1, ',') }}</span><span class="tuile-libelle">buts encaissés par match</span></div>
             <div class="tuile"><span class="tuile-valeur resultat-V">{{ rp.sans_encaisser }}</span><span class="tuile-libelle">{{ accord(rp.sans_encaisser, 'match') }} sans encaisser</span></div>
             <div class="tuile"><span class="tuile-valeur resultat-D">{{ rp.sans_marquer }}</span><span class="tuile-libelle">{{ accord(rp.sans_marquer, 'match') }} sans marquer</span></div>
             <div class="tuile"><span class="tuile-valeur">{{ rp.serie_victoires }}</span><span class="tuile-libelle">meilleure série de victoires</span></div>
