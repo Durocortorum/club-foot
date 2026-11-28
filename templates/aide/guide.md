@@ -19,6 +19,7 @@ L'accueil affiche ces « premiers pas » avec une jauge tant qu'ils ne sont pas 
 - **Catégories** (équipes) : menu **Catégories** (en haut à droite, administrateur). U7 à Vétérans sont proposées. **Nouvelle catégorie** pour en ajouter une (ex. « U18 », « U13 Filles ») avec son secteur ; on peut renommer, ou supprimer une catégorie inutilisée. Une nouvelle catégorie « U.. » se range toute seule à sa place d'âge ; les flèches ↑ ↓ changent l'ordre. On y règle aussi la durée d'un match.
 - **Encadrement** : ajouter les éducateurs et dirigeants.
 - **Joueurs** : menu **Joueurs**, un par un ou tous d'un coup (voir la rubrique Joueurs).
+- **Équipes** (menu du haut) : une carte par équipe (les siennes d'abord) : éducateurs, nombre de joueurs, bilan V-N-D, place au classement, prochain match, et des raccourcis Joueurs, Matchs, Statistiques, Séances (plus Présences et Planning avec le droit « modifier »). L'équipe choisie reste sélectionnée sur les autres pages.
 - **Comptes des éducateurs** : menu **Utilisateurs** → **Nouvel utilisateur** : e-mail, mot de passe, puis cocher ses droits (secteurs et sections). Dans **Droits d'accès**, chaque secteur (École de foot, Préformation…) a trois étapes, comme l'Infirmerie : — (rien), **voir** (joueurs, effectifs, matchs, séances, statistiques et classement en consultation, sans aucun bouton pour modifier) et **modifier** (tout le secteur).
 
 ## Accueil

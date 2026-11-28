@@ -2847,3 +2847,14 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .adapter-seance { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-bottom: 1rem; }
 .adapter-seance input[type="number"] { width: 6rem; }
 .adapter-seance .discret { flex-basis: 100%; }
+
+/* Page Équipes : une carte par équipe, les siennes d'abord (liseré de couleur). */
+.grille-equipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.equipe-carte { display: flex; flex-direction: column; gap: .35rem; }
+.equipe-carte.mienne { border-left: 4px solid var(--accent); }
+.equipe-carte-tete { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.equipe-carte-tete h2 { margin: 0; font-size: 1.35rem; }
+.equipe-carte-tete h2 a { color: inherit; }
+.equipe-rang { margin-left: auto; font-weight: 700; }
+.equipe-infos { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; }
+.equipe-carte .actions-ligne { margin-top: auto; }

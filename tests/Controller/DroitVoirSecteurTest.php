@@ -75,7 +75,7 @@ class DroitVoirSecteurTest extends WebTestCase
         // Le lecteur voit les pages du secteur…
         $this->client->loginUser($em->getRepository(Utilisateur::class)->find($lecteur->getId()));
         $pages = ['/joueurs', '/joueurs/' . $joueur->getId(), '/joueurs/effectifs', '/matchs', '/matchs/' . $match->getId(), '/matchs/' . $match->getId() . '/direct/bilan', '/statistiques',
-            '/entrainements', '/entrainements/' . $seance->getId(), '/calendrier', '/championnat?categorie=' . $u15->getId(), '/', '/archives'];
+            '/entrainements', '/entrainements/' . $seance->getId(), '/calendrier', '/championnat?categorie=' . $u15->getId(), '/', '/archives', '/equipes'];
         $ecriture = '#/(modifier|nouveau|nouvelle|supprimer|convocation|composition|direct(?!/bilan)|import|ajouter|dupliquer|adapter|feuille|automatique)(\b|/|\?|$)#';
         $trouves = [];
         foreach ($pages as $page) {
@@ -90,6 +90,10 @@ class DroitVoirSecteurTest extends WebTestCase
             }
         }
         self::assertSame([], $trouves, "Liens ou formulaires de modification visibles :\n" . implode("\n", $trouves));
+        // Page Équipes : la carte U15 se consulte, sans Présences ni Planning (réservés au droit « modifier »).
+        $crawler = $this->client->request('GET', '/equipes');
+        self::assertCount(1, $crawler->filter('.equipe-carte h2:contains("U15")'));
+        self::assertCount(0, $crawler->filter('.equipe-carte a[href^="/presences"], .equipe-carte a[href*="planning"]'));
 
         // Compte mixte : « modifier » en Élite, « voir » en Préformation. Sur l'équipe U15 (Préformation),
         // aucun bouton pour créer, importer ou modifier ; sur les Seniors (Élite), les boutons sont là.

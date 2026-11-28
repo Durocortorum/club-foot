@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipes{% endblock %}
+
+{% block body %}
+    <div class="titre-page">
+        <h1>Équipes <span class="compteur">{{ equipes|length }}</span></h1>
+    </div>
+    <p class="discret">Saison {{ saison }}. Choisissez une équipe : elle reste sélectionnée sur les pages Joueurs, Matchs, Statistiques, Présences… jusqu'à ce que vous en changiez.</p>
+
+    {% if equipes %}
+        <div class="grille-equipes">
+            {% for e in equipes %}
+                {% set c = e.categorie %}
+                {% set p = e.prochain %}
+                {% set cl = e.classement %}
+                <section class="carte equipe-carte{{ e.mes_roles ? ' mienne' }}">
+                    <div class="equipe-carte-tete">
+                        <h2><a href="{{ path('app_joueur_index', {categorie: c.id}) }}">{{ c.nom }}</a></h2>
+                        <span class="discret petit">{{ c.secteurLibelle }}</span>
+                        {% if cl and cl.rang %}<span class="pastille equipe-rang" title="Place au classement de la poule">{{ cl.rang }}<sup>{{ cl.rang == 1 ? 'er' : 'e' }}</sup> / {{ cl.lignes|length }}</span>{% endif %}
+                    </div>
+                    {% if e.mes_roles %}<p class="petit">{% for r in e.mes_roles %}<span class="pastille {{ r starts with 'Responsable secteur' ? 'responsable' }}">{{ r }}</span> {% endfor %}</p>{% endif %}
+                    <p class="petit equipe-infos">
+                        {% if e.educateurs %}<span>👤 {{ e.educateurs|map(x => x.prenom ~ ' ' ~ x.nom)|join(', ') }}</span>{% endif %}
+                        <span>👥 {{ e.effectif }} {{ accord(e.effectif, 'joueur') }}</span>
+                        {% if e.bilan.matchs %}<span title="Victoires – nuls – défaites de la saison"><span class="resultat-V">{{ e.bilan.V }} V</span> · <span class="resultat-N">{{ e.bilan.N }} N</span> · <span class="resultat-D">{{ e.bilan.D }} D</span></span>{% endif %}
+                    </p>
+                    <p class="petit">
+                        {% if p %}
+                            {{ c.plateaux ? 'Prochain plateau' : 'Prochain match' }} :
+                            <a href="{{ path('app_rencontre_voir', {id: p.id}) }}"><strong>{{ ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][p.date|date('w')] }} {{ p.date|date('d/m') }}</strong>{{ p.heure ? ' à ' ~ p.heure }} · {% if not p.plateau %}{{ p.aDomicile ? 'vs' : '@' }} {% endif %}{{ p.adversaire }}</a>
+                        {% else %}
+                            <span class="discret">Pas de match prévu</span>
+                        {% endif %}
+                    </p>
+                    <p class="actions-ligne">
+                        <a class="bouton petit" href="{{ path('app_joueur_index', {categorie: c.id}) }}">Joueurs</a>
+                        <a class="bouton petit" href="{{ path('app_rencontre_index', {categorie: c.id}) }}">Matchs</a>
+                        <a class="bouton petit" href="{{ path('app_statistiques', {categorie: c.id}) }}">Statistiques</a>
+                        <a class="bouton petit" href="{{ path('app_seance_index', {categorie: c.id}) }}">Séances</a>
+                        {% if e.modifie %}
+                            <a class="bouton petit" href="{{ path('app_presence_index', {categorie: c.id}) }}">Présences</a>
+                            <a class="bouton petit" href="{{ path('app_planning', {categorie: c.id}) }}">Planning</a>
+                        {% endif %}
+                    </p>
+                </section>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="vide carte">Aucune équipe pour l'instant.</p>
+    {% endif %}
+{% endblock %}

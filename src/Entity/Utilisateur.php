@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -18,7 +19,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[UniqueEntity('email', message: 'Un compte existe déjà avec cette adresse e-mail.', repositoryMethod: 'tousClubs')]
-class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthenticatedUserInterface
+class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
     use ClubTrait;
 
@@ -275,6 +276,20 @@ class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthentica
         $this->prenom = Prenom::formater($prenom);
 
         return $this;
+    }
+
+    /**
+     * Le compte de la session est-il toujours le même ? Un changement de droits ne déconnecte pas (les nouveaux
+     * droits s'appliquent dès la page suivante, voir DroitsAJour) ; un nouveau mot de passe ou une autre adresse, si.
+     * La suspension est traitée par CompteSuspendu (déconnexion avec le message de suspension).
+     */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        return $user instanceof self
+            && $user->getId() === $this->getId()
+            && $user->getEmail() === $this->getEmail()
+            && $user->getPassword() === $this->getPassword()
+            && $user->isFamille() === $this->isFamille();
     }
 
     public function getUserIdentifier(): string
