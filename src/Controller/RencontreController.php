@@ -82,6 +82,8 @@ class RencontreController extends AbstractController
             // Une équipe et une saison choisies : classement de sa poule (s'il y en a un).
             'classement' => $equipe && $filtres['saison'] ? $classementEquipe->pourEquipe($equipe, $filtres['saison']) : null,
             'classement_equipe' => $equipe,
+            // Toutes les équipes : leurs classements (le tableau s'il n'y en a qu'un, sinon la place de chacune).
+            'classements' => !$equipe && $filtres['saison'] ? $this->classementsDesEquipes($categories, $filtres['saison'], $classementEquipe) : [],
             'dernier_import' => ($i =$request->getSession()->get(self::DERNIER_IMPORT)) && $i['ids'] && time() - $i['le'] < self::DUREE_ANNULATION ? $i : null,
         ]);
     }
@@ -743,6 +745,23 @@ class RencontreController extends AbstractController
     }
 
     /** @return list<Categorie> */
+    /**
+     * Classement de chaque équipe visible qui en a un pour la saison (équipes à plateaux exclues).
+     *
+     * @return list<array{categorie: Categorie, classement: array<string, mixed>}>
+     */
+    private function classementsDesEquipes(CategorieRepository $categories, string $saison, \App\Service\ClassementEquipe $classementEquipe): array
+    {
+        $liste = [];
+        foreach ($this->categoriesVisibles($categories) as $c) {
+            if (!$c->isPlateaux() && ($cl = $classementEquipe->pourEquipe($c, $saison))) {
+                $liste[] = ['categorie' => $c, 'classement' => $cl];
+            }
+        }
+
+        return $liste;
+    }
+
     private function categoriesVisibles(CategorieRepository $categories): array
     {
         $secteurs = $this->voter->secteursMatchs();

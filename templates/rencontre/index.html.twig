@@ -46,6 +46,19 @@
 
     {# Une équipe de championnat choisie : le classement de sa poule pour la saison. #}
     {% if classement %}{{ include('rencontre/_classement.html.twig', {c: classement, categorie: classement_equipe, saison: filtres.saison}) }}{% endif %}
+    {# Toutes les catégories : le classement de la seule équipe qui en a un, ou la place de chaque équipe (clic : son classement). #}
+    {% if classements|length == 1 %}
+        {{ include('rencontre/_classement.html.twig', {c: (classements|first).classement, categorie: (classements|first).categorie, saison: filtres.saison}) }}
+    {% elseif classements|length > 1 %}
+        <section class="carte bloc classements-equipes">
+            <h2>Classements</h2>
+            <p class="actions-ligne">
+                {% for e in classements %}
+                    <a class="bouton" href="{{ path('app_rencontre_index', {categorie: e.categorie.id, saison: filtres.saison}) }}" title="Voir le classement de la poule {{ e.categorie.nom }}">{{ e.categorie.nom }}{% if e.classement.rang %} : <strong>{{ e.classement.rang }}<sup>{{ e.classement.rang == 1 ? 'er' : 'e' }}</sup></strong> sur {{ e.classement.lignes|length }}{% endif %}</a>
+                {% endfor %}
+            </p>
+        </section>
+    {% endif %}
 
     {# Équipe choisie : qui peut modifier ses rapports de match (l'administrateur ou l'éducateur responsable le change). #}
     {% if equipe and responsables_equipe %}
