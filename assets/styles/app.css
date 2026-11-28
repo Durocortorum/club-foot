@@ -721,7 +721,9 @@ input.majuscules { text-transform: uppercase; }
 .tuiles.bilan .tuile { container-type: inline-size; }
 .tuiles.bilan .tuile-valeur { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--accent); }
 /* Valeur double « pour – contre » : rapetisse selon la largeur de la case (container-type), pour que « 45 % – 43 % » tienne. */
-.tuiles.bilan .tuile-valeur.double { font-size: min(2rem, 17cqi); }
+.tuiles.bilan .tuile-valeur.double { font-size: min(2rem, 24cqi); }
+/* Valeur double longue (« 61 % – 40 % ») : rapetisse plus tôt. */
+.tuiles.bilan .tuile-valeur.double.longue { font-size: min(2rem, 16cqi); }
 .tuiles.bilan.finances-tuiles .tuile-valeur { font-size: 1.45rem; }
 .tuiles.bilan .tuile-valeur.petit-valeur { font-size: 1.1rem; }
 .tuiles.bilan .tuile-libelle { font-size: .85rem; line-height: 1.35; }
