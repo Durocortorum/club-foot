@@ -10,6 +10,7 @@ use App\Entity\Benevole;
 use App\Entity\Blessure;
 use App\Entity\But;
 use App\Entity\Categorie;
+use App\Entity\Classement;
 use App\Entity\ResultatPoule;
 use App\Entity\Club;
 use App\Entity\CommandeBoutique;
@@ -413,6 +414,7 @@ class ClubDemoCommand extends Command
         $this->saisonComplete();
         $this->plateaux();
         $this->em->flush();
+        $this->classementsDesPoules();
 
         return $joues;
     }
@@ -468,6 +470,57 @@ class ClubDemoCommand extends Command
      * Championnat aller-retour contre 11 adversaires (22 journées, de septembre à avril, trêves de la Toussaint,
      * de Noël, de février et de Pâques) et 2 tours de coupe ; les matchs passés ont leur score et leur feuille de match.
      */
+    /**
+     * Classement officiel (comme importé de la FFF) pour chaque équipe de championnat sans poule complète
+     * (les U19 ont la leur) : 12 équipes, notre ligne d'après les vrais matchs de championnat joués, les autres inventées.
+     */
+    private function classementsDesPoules(): void
+    {
+        [$debut, $fin] = Rencontre::bornesSaison($this->saison);
+        foreach ($this->categories as $nom => $categorie) {
+            if ('U19' === $nom || $categorie->isPlateaux()) {
+                continue;
+            }
+            $joues = array_filter($this->em->getRepository(Rencontre::class)->findBy(['categorie' => $categorie, 'competition' => 'Championnat']),
+                fn (Rencontre $r) => null !== $r->getResultat() && $r->getDate() >= $debut && $r->getDate() <= $fin);
+            if (!$joues) {
+                continue;
+            }
+            $nous = ['gagnes' => 0, 'nuls' => 0, 'perdus' => 0, 'pour' => 0, 'contre' => 0];
+            $adversaires = [];
+            foreach ($joues as $r) {
+                $nous[['V' => 'gagnes', 'N' => 'nuls', 'D' => 'perdus'][$r->getResultat()]]++;
+                $nous['pour'] += $r->getButsPour();
+                $nous['contre'] += $r->getButsContre();
+                $adversaires[] = mb_strtoupper((string) $r->getAdversaire());
+            }
+            $j = \count($joues);
+            $equipes = \array_slice(array_values(array_diff(array_unique([...$adversaires, ...self::ADVERSAIRES]), [self::NOM_EQUIPE])), 0, 11);
+            $lignes = [['equipe' => self::NOM_EQUIPE] + $nous + ['joues' => $j]];
+            foreach ($equipes as $e) {
+                $g = mt_rand(0, $j);
+                $n = mt_rand(0, $j - $g);
+                // Buts en rapport avec les résultats : une équipe qui gagne marque plus qu'elle n'encaisse.
+                $pour = 2 * $g + $n + mt_rand(0, $j);
+                $contre = 2 * ($j - $g - $n) + $n + mt_rand(0, $j);
+                $lignes[] = ['equipe' => $e, 'joues' => $j, 'gagnes' => $g, 'nuls' => $n, 'perdus' => $j - $g - $n, 'pour' => $pour, 'contre' => $contre];
+            }
+            foreach ($lignes as &$l) {
+                $l['points'] = 3 * $l['gagnes'] + $l['nuls'];
+                $l['diff'] = $l['pour'] - $l['contre'];
+            }
+            unset($l);
+            usort($lignes, fn ($a, $b) => [$b['points'], $b['diff'], $b['pour']] <=> [$a['points'], $a['diff'], $a['pour']]);
+            foreach ($lignes as $i => &$l) {
+                $l = ['rang' => $i + 1, 'equipe' => $l['equipe'], 'points' => $l['points'], 'joues' => $l['joues'], 'gagnes' => $l['gagnes'],
+                    'nuls' => $l['nuls'], 'perdus' => $l['perdus'], 'pour' => $l['pour'], 'contre' => $l['contre'], 'diff' => $l['diff']];
+            }
+            unset($l);
+            $this->em->persist((new Classement($categorie, $this->saison))->setClub($this->club)->setLignes($lignes));
+        }
+        $this->em->flush();
+    }
+
     private function saisonComplete(): void
     {
         $categorie = $this->categories['U19'];
