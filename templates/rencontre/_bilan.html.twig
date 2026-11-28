@@ -6,5 +6,9 @@
         <div class="tuile"><span class="tuile-valeur resultat-N">{{ bilan.N }}</span><span class="tuile-libelle">{{ accord(bilan.N, 'nul') }}</span></div>
         <div class="tuile"><span class="tuile-valeur resultat-D">{{ bilan.D }}</span><span class="tuile-libelle">{{ accord(bilan.D, 'défaite') }}</span></div>
         <div class="tuile"><span class="tuile-valeur double">{{ bilan.pour }} – {{ bilan.contre }}</span><span class="tuile-libelle">buts pour – contre</span></div>
+        {# Statistiques de l'équipe : joueurs qui ont joué au moins une minute, et leur catégorie. #}
+        {% if utilises is defined and utilises.total %}
+            <div class="tuile" title="Joueurs qui ont eu du temps de jeu sur au moins un match de la période"><span class="tuile-valeur">{{ utilises.total }}</span><span class="tuile-libelle">{{ accord(utilises.total, 'joueur différent utilisé', 'joueurs différents utilisés') }}{% if utilises.par_categorie|length > 1 %} : {% for nom, n in utilises.par_categorie %}{{ n }} {{ nom }}{{ not loop.last ? ', ' }}{% endfor %}{% elseif utilises.par_categorie|length == 1 and not utilises.effectif %} ({{ utilises.par_categorie|keys|first }}){% endif %}{% if utilises.effectif %}{{ utilises.par_categorie|length > 1 ? ' (effectif : ' ~ utilises.effectif ~ ')' : ' sur ' ~ utilises.effectif ~ ' de l\'effectif' }}{% endif %}</span></div>
+        {% endif %}
     </div>
 {% endif %}

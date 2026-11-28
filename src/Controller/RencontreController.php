@@ -98,6 +98,7 @@ class RencontreController extends AbstractController
         SuiviDisciplinaire $discipline,
         BilanEquipe $bilanEquipe,
         StatsActions $statsActions,
+        JoueurRepository $effectifs,
     ): Response {
         $secteurs = $this->voter->secteursMatchs();
         $filtres = $this->filtres($request, $rencontres, $categories);
@@ -127,7 +128,16 @@ class RencontreController extends AbstractController
 
                 return \array_slice($liste, 0, 5);
             };
+            // Joueurs utilisés (du temps de jeu sur au moins un match), et leur catégorie : surclassés, joueurs d'une autre équipe.
+            $parCategorie = [];
+            foreach (array_filter($joueurs, fn (array $j) => $j['matchs'] > 0) as $j) {
+                $parCategorie[$j['categorie'] ?? 'Sans catégorie'] = ($parCategorie[$j['categorie'] ?? 'Sans catégorie'] ?? 0) + 1;
+            }
+            arsort($parCategorie);
             $vue += [
+                'utilises' => ['total' => array_sum($parCategorie), 'par_categorie' => $parCategorie,
+                    // Équipe choisie : joueurs actifs de son effectif.
+                    'effectif' => $c ? $effectifs->count(['categorie' => $c, 'ancien' => false]) : null],
                 'bilan_equipe' => $bilanEquipe->analyser($rencontres->filtrer($rencontres->createQueryBuilder('r'), $secteurs, $s, $c)->getQuery()->getResult()),
                 'buteurs' => $meilleurs('buts'),
                 'passeurs' => $meilleurs('passes'),
