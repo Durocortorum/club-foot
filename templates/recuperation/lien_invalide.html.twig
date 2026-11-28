@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Lien expiré{% endblock %}
+
+{% block body %}
+    <div class="connexion">
+        <div class="carte">
+            <h1>Ce lien ne fonctionne plus</h1>
+            <p>Vous avez déjà répondu, ou la demande a été annulée (sans réponse au bout de {{ constant('App\\Entity\\DemandeRecuperation::DUREE_JOURS') }} jours).</p>
+            <p>En cas de question, adressez-vous à l'éducateur du nouveau club.</p>
+        </div>
+    </div>
+{% endblock %}

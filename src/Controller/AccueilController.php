@@ -31,6 +31,7 @@ class AccueilController extends AbstractController
         ConducteurRepository $conducteurs,
         VehiculeRepository $vehicules,
         PaiementsEnLigne $paiementsEnLigne,
+        \App\Service\RecuperationJoueur $recuperation,
     ): Response {
         if ($this->isGranted('ROLE_MEDICAL_SEUL')) {
             return $this->redirectToRoute($this->isGranted('ROLE_INFIRMERIE_LECTURE') ? 'app_infirmerie_index' : 'app_dossier_medical_index');
@@ -70,6 +71,8 @@ class AccueilController extends AbstractController
             'stages' => $stages->entre($aujourdhui, $aujourdhui->modify('+' . TableauAccueil::HORIZON . ' days'), $equipes),
             'libelles' => Categorie::SECTEURS,
             'etapes' => $etapes,
+            // Ancien club : historiques demandés par d'autres clubs (familles sans adresse e-mail), à valider.
+            'recuperations' => $this->isGranted('ROLE_ADMIN') ? \count($recuperation->aValiderPar($this->getUser()->getClub())) : 0,
             'etapes_faites' => \count(array_filter($etapes, fn (array $e) => $e['fait'])),
             'mes_taches' => $taches->ouvertesDe($this->getUser(), 5),
             'nb_taches' => $taches->compterOuvertesDe($this->getUser()),

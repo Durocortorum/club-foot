@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historiques demandés{% endblock %}
+
+{% block body %}
+    <div class="titre-page">
+        <h1>Historiques demandés par d'autres clubs <span class="compteur">{{ demandes|length }}</span></h1>
+    </div>
+    <p class="discret">Un club de l'application accueille l'un de vos joueurs et demande son historique. Sa famille n'a pas d'adresse e-mail :
+        validez seulement si vous avez son accord. Sont transmis : saisons jouées (matchs, buts, passes, temps de jeu), tests physiques, informations
+        de la fiche (naissance, licence, poste, photo). Jamais : médical, discipline, appréciations. Le joueur passe ensuite dans vos anciens joueurs.</p>
+
+    {% for l in demandes %}
+        {% set d = l.demande %}
+        <section class="carte bloc">
+            <h2><a href="{{ path('app_joueur_voir', {id: l.joueur.id}) }}">{{ l.joueur.prenom }} {{ l.joueur.nom }}</a> <span class="discret petit">{{ l.joueur.categorie ?? '' }}</span></h2>
+            <p>Demandé par <strong>{{ l.club_demandeur }}</strong> le {{ d.demandeLe|date('d/m/Y') }}.</p>
+            <form method="post" action="{{ path('app_recuperation_valider', {id: d.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('recuperation-club' ~ d.id) }}">
+                <label class="case-joueur"><input type="checkbox" name="accord_famille" value="1"> J'ai l'accord de la famille</label>
+                <p class="actions-ligne">
+                    <button class="bouton principal" name="reponse" value="accepter">Transmettre l'historique</button>
+                    <button class="bouton" name="reponse" value="refuser">Refuser</button>
+                </p>
+            </form>
+        </section>
+    {% else %}
+        <p class="vide carte">Aucune demande en attente.</p>
+    {% endfor %}
+{% endblock %}

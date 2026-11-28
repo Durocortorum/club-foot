@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Merci{% endblock %}
+
+{% block body %}
+    <div class="connexion">
+        <div class="carte">
+            <h1>Merci, c'est noté</h1>
+            {% if accord %}
+                <p>L'historique de {{ demande.joueur.prenom }} a été transmis à <strong>{{ demande.club.nom }}</strong>{{ demande.coordonnees ? ', avec les coordonnées' }}.</p>
+            {% else %}
+                <p>Vous avez refusé : rien n'a été transmis à {{ demande.club.nom }}.</p>
+            {% endif %}
+            <p class="discret petit">Vous pouvez fermer cette page.</p>
+        </div>
+    </div>
+{% endblock %}

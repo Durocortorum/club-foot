@@ -189,6 +189,47 @@
         {% endif %}
     </div>
 
+    {# ---------- Historique dans un autre club de l'application (avec l'accord de la famille) ---------- #}
+    {% if recuperation and (recuperation.possible or recuperation.demande) %}
+        {% set d = recuperation.demande %}
+        <section class="carte bloc recuperation" id="recuperation">
+            <h2>🔁 Historique dans un autre club</h2>
+            {% if d and d.enAttente %}
+                <p>Demande envoyée le {{ d.demandeLe|date('d/m/Y') }} :
+                    {% if d.statut == 'famille' %}<strong>en attente de l'accord de la famille</strong> ({{ d.emails|join(', ') }}).
+                    {% else %}<strong>en attente de l'ancien club</strong> (la famille n'a pas d'adresse e-mail), qui la validera s'il a son accord.{% endif %}
+                    Sans réponse, elle est annulée au bout de {{ constant('App\\Entity\\DemandeRecuperation::DUREE_JOURS') }} jours.</p>
+            {% else %}
+                {% if d %}<p class="discret petit">Demande précédente {{ d.statut == 'refusee' ? 'refusée le ' ~ d.reponduLe|date('d/m/Y') : 'restée sans réponse' }}.</p>{% endif %}
+                <p>{{ joueur.prenom }} a un historique dans un autre club qui utilise l'application. Avec l'accord de
+                    {{ joueur.mineur ? 'ses parents' : joueur.prenom }}, vous pouvez récupérer ses saisons (matchs, buts, passes, temps de jeu),
+                    ses tests physiques et les informations manquantes de sa fiche (naissance, licence, poste, photo).
+                    Le médical, la discipline et les appréciations des éducateurs ne sont jamais transmis.</p>
+                <form method="post" action="{{ path('app_joueur_recuperation', {id: joueur.id}) }}" class="en-ligne">
+                    <input type="hidden" name="_token" value="{{ csrf_token('recuperation' ~ joueur.id) }}">
+                    <button class="bouton principal">Demander l'accord {{ recuperation.emails ? 'de la famille' : 'à l\'ancien club' }}</button>
+                </form>
+                <p class="discret petit">{{ recuperation.emails ? 'Un e-mail sera envoyé à ' ~ recuperation.emails|join(', ') ~ '.' : 'Aucune adresse e-mail de la famille sur la fiche : l\'ancien club validera s\'il a l\'accord de la famille. Ajoutez une adresse (« Modifier ») pour demander directement à la famille.' }}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+    {% if historique_externe %}
+        <section class="bloc" id="historique-externe">
+            <h2 class="titre-bloc">Saisons dans d'autres clubs</h2>
+            <div class="table-defile">
+                <table class="liste chiffres liste-fiches">
+                    <thead><tr><th>Saison</th><th>Club</th><th>Catégorie</th><th>Matchs</th><th>Titulaire</th><th>Minutes</th><th>Buts</th><th>Passes D.</th><th>Cartons J / R</th></tr></thead>
+                    <tbody>
+                        {% for h in historique_externe %}
+                            <tr><td>{{ h.saison }}</td><td class="texte">{{ h.clubOrigine }}</td><td>{{ h.categorie ?? '–' }}</td><td>{{ h.matchs }}</td><td>{{ h.titularisations }}</td><td>{{ h.minutes }}</td><td>{{ h.buts }}</td><td>{{ h.passes }}</td><td>{{ h.jaunes }} / {{ h.rouges }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="discret petit">Récupéré le {{ (historique_externe|first).recupereLe|date('d/m/Y') }} avec l'accord de la famille.</p>
+        </section>
+    {% endif %}
+
     {# ---------- Matchs ---------- #}
     <section class="bloc" id="matchs">
         <div class="titre-page">

@@ -89,6 +89,17 @@ class Photos
         return array_merge($candidats[24] ?? [], $candidats[32] ?? []);
     }
 
+    /** Copie d'une photo existante sous un nouveau nom (fiche récupérée d'un autre club) ; renvoie le nouveau nom. */
+    public function copier(string $chemin, string $prefixe): ?string
+    {
+        $nom = sprintf('%s-%s.jpg', $prefixe, bin2hex(random_bytes(4)));
+        if (!is_dir($this->dossier)) {
+            mkdir($this->dossier, 0775, true);
+        }
+
+        return copy($chemin, $this->dossier . '/' . $nom) ? $nom : null;
+    }
+
     public function chemin(string $nom): ?string
     {
         $chemin = $this->dossier . '/' . basename($nom);

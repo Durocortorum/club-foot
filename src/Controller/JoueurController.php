@@ -2,7 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\HistoriqueExterne;
 use App\Entity\Joueur;
+use App\Entity\Utilisateur;
+use App\Service\RecuperationJoueur;
 use App\Form\JoueurType;
 use App\Repository\BlessureRepository;
 use App\Repository\BulletinScolaireRepository;
@@ -140,9 +143,17 @@ class JoueurController extends AbstractController
         AccesFamille $acces,
         ProchesJoueur $proches,
         StatsActions $statsActions,
+        RecuperationJoueur $recuperation,
+        EntityManagerInterface $em,
     ): Response {
         $matchs = $participations->parJoueur($joueur);
         $scolaire = $this->isGranted('ROLE_SCOLAIRE_LECTURE');
+        // Historique dans un autre club de l'application : demande de récupération (droit « modifier »).
+        $demande = $recuperation->derniere($joueur);
+        $recup = null;
+        if ($this->isGranted(JoueurVoter::MODIFIER, $joueur) && (!$demande || \in_array($demande->getStatut(), ['refusee', 'expiree'], true) || $demande->isEnAttente())) {
+            $recup = ['demande' => $demande, 'possible' => !$demande?->isEnAttente() && null !== $recuperation->chercher($joueur), 'emails' => $recuperation->emailsFamille($joueur)];
+        }
 
         return $this->render('joueur/voir.html.twig', [
             'joueur' => $joueur,
@@ -168,7 +179,31 @@ class JoueurController extends AbstractController
             // Joueur majeur : personnes à contacter (les parents de la fiche y sont repris la première fois).
             'proches' => $joueur->isMineur() ? null : $proches->avecAcces($joueur),
             'proches_modifiables' => $proches->peutGerer($joueur),
+            'recuperation' => $recup,
+            'historique_externe' => $em->getRepository(HistoriqueExterne::class)->findBy(['joueur' => $joueur], ['saison' => 'DESC']),
         ]);
+    }
+
+    /** Demander à récupérer l'historique du joueur dans un autre club de l'application (accord de la famille). */
+    #[Route('/{id}/recuperation', name: 'app_joueur_recuperation', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(JoueurVoter::MODIFIER, 'joueur')]
+    public function demanderRecuperation(Request $request, Joueur $joueur, RecuperationJoueur $recuperation): Response
+    {
+        if (!$this->isCsrfTokenValid('recuperation' . $joueur->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $source = $recuperation->chercher($joueur);
+        if (!$source || $recuperation->derniere($joueur)?->isEnAttente()) {
+            return $this->redirectToRoute('app_joueur_voir', ['id' => $joueur->getId()]);
+        }
+        /** @var Utilisateur $moi */
+        $moi = $this->getUser();
+        $demande = $recuperation->demander($joueur, $source, $moi);
+        $this->addFlash('succes', $demande->getEmails()
+            ? \sprintf('Demande envoyée à la famille (%s) : l\'historique sera copié dès qu\'elle aura donné son accord.', implode(', ', $demande->getEmails()))
+            : 'La famille n\'a pas d\'adresse e-mail sur la fiche : la demande est envoyée à l\'ancien club, qui la validera s\'il a l\'accord de la famille.');
+
+        return $this->redirect($this->generateUrl('app_joueur_voir', ['id' => $joueur->getId()]) . '#recuperation');
     }
 
     /** Performances selon le poste occupé, sur une saison (matchs, minutes, note, victoires, profil, évolution). */

@@ -57,6 +57,10 @@
         </dl>
     </section>
 
+    {% if recuperations %}
+        <p class="flash flash-info">🔁 {{ recuperations }} {{ recuperations > 1 ? 'clubs demandent' : 'club demande' }} l'historique d'un de vos anciens joueurs (famille sans adresse e-mail). <a href="{{ path('app_recuperations') }}">Voir et répondre</a></p>
+    {% endif %}
+
     {# Rappels du transport : permis des conducteurs à contrôler, échéances des véhicules du club. #}
     {% if permis_a_controler or vehicules_alertes %}
         <p class="flash flash-erreur rappel-transport">

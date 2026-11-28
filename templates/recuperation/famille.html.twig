@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Votre accord{% endblock %}
+
+{% block body %}
+    {% set j = demande.joueur %}
+    <div class="connexion">
+        <div class="carte recuperation-famille">
+            <h1>Récupérer l'historique de {{ j.prenom }}</h1>
+            <p><strong>{{ demande.club.nom }}</strong> accueille {{ j.prenom }} {{ j.nom }}. {{ j.prenom }} a joué dans un autre club
+                qui utilise la même application : {{ demande.club.nom }} aimerait récupérer son historique.</p>
+            <h2>Ce qui serait copié</h2>
+            <ul>
+                <li>Les saisons jouées : matchs, titularisations, temps de jeu, buts, passes décisives, cartons.</li>
+                <li>Les tests physiques (vitesse, endurance…) et leur progression.</li>
+                <li>Les informations manquantes de la fiche : date et lieu de naissance, nationalité, licence, poste, pied fort, photo.</li>
+            </ul>
+            <h2>Ce qui n'est jamais transmis</h2>
+            <p class="petit">Le médical, la discipline, les notes et les appréciations des éducateurs, les finances.</p>
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('recuperation-famille') }}">
+                <label class="case-joueur"><input type="checkbox" name="coordonnees" value="1"> Copier aussi les coordonnées (adresse, téléphones, e-mails, noms des parents)</label>
+                <p class="actions-ligne">
+                    <button class="bouton principal" name="reponse" value="accepter">✓ J'accepte</button>
+                    <button class="bouton" name="reponse" value="refuser">Je refuse</button>
+                </p>
+            </form>
+            <p class="discret petit">Dans l'ancien club, rien n'est supprimé : {{ j.prenom }} y passe simplement dans les anciens joueurs.
+                Sans réponse, la demande est annulée au bout de {{ constant('App\\Entity\\DemandeRecuperation::DUREE_JOURS') }} jours.</p>
+        </div>
+    </div>
+{% endblock %}
