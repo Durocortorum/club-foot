@@ -665,9 +665,19 @@ class ClubDemoCommand extends Command
             'Milieu relayeur gauche', 'Milieu offensif droit', 'Milieu offensif gauche', 'Attaquant', 'Attaquant'];
         $decalage = mt_rand(0, 3);
         $retenus = \array_slice(array_merge(\array_slice($effectif, $decalage), \array_slice($effectif, 0, $decalage)), 0, 14);
+        // Surclassés : un match sur deux, un ou deux remplaçants viennent de la catégorie du dessous (toujours les deux
+        // mêmes « bons joueurs » de cette catégorie), comme dans un vrai club.
+        $dessous = ['U13' => 'U11', 'U15' => 'U13', 'U17' => 'U15', 'U19' => 'U17', 'SENIORS' => 'U19'][$r->getCategorie()?->getNom()] ?? null;
+        $surclasses = [];
+        if ($dessous && !empty($this->joueurs[$dessous]) && 0 === mt_rand(0, 1)) {
+            foreach (\array_slice($this->joueurs[$dessous], 4, mt_rand(1, 2)) as $k => $s) {
+                $retenus[11 + $k] = $s;
+                $surclasses[] = $s;
+            }
+        }
         $presents = [];
         foreach ($retenus as $n => $j) {
-            $poste = $n < 13 ? $postes[array_search($j, $effectif, true) % \count($postes)] : 'Non utilisé';
+            $poste = $n < 13 ? (\in_array($j, $surclasses, true) ? ($j->getPoste() ?: 'Attaquant') : $postes[array_search($j, $effectif, true) % \count($postes)]) : 'Non utilisé';
             $p = (new Participation())->setJoueur($j)->setNumero($n + 1)->setPoste($poste)
                 ->setTempsJeu($n < 11 ? (8 === $n ? 70 : 90) : (11 === $n ? 20 : (12 === $n ? 10 : null)))->setNote($n < 13 ? round(mt_rand(45, 80) / 10, 1) : null);
             if (0 === mt_rand(0, 9) && $n < 11) {
