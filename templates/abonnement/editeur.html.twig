@@ -81,7 +81,8 @@
                                 {% if k.formule %}<span class="pastille succes">{{ formules[k.formule].nom ?? k.formule }}</span>{% if k.optionsAbonnement %} <span class="petit">+ {{ k.optionsAbonnement|join(', ') }}</span>{% endif %}
                                 {% elseif k.enEssai %}<span class="pastille">essai jusqu'au {{ k.essaiJusquAu|date('d/m') }}</span>{% if k.codeEssai %} <span class="petit">{{ k.codeEssai }}</span>{% endif %}
                                 {% elseif k.essaiTermine %}<span class="pastille alerte">essai terminé le {{ k.essaiJusquAu|date('d/m') }}</span>
-                                {% else %}<span class="discret">—</span>{% endif %}
+                                {% elseif k.nom == constant('App\\Command\\ClubDemoCommand::NOM') %}<span class="discret">Club de démonstration (gratuit)</span>
+                                {% else %}<span class="discret">Aucun (club créé avant les abonnements)</span>{% endif %}
                             </td>
                             <td>{{ k.prixMensuel is not null ? k.prixMensuel ~ ' €/mois' ~ (k.periodicite == 'saison' ? ' (saison)') : '' }}</td>
                             <td class="petit">{{ k.conditionsAccepteesLe ? k.conditionsAccepteesLe|date('d/m/Y') : '' }}</td>
