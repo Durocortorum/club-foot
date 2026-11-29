@@ -69,7 +69,7 @@ security:
         # Assistant d'aide (fenêtre « ? ») : pour tous les comptes connectés, familles comprises.
         - { path: ^/aide/, roles: ROLE_USER }
         # Page de l'éditeur : son compte peut être un compte famille ; le contrôleur vérifie EDITEUR_EMAILS.
-        - { path: ^/editeur$, roles: ROLE_USER }
+        - { path: ^/editeur(/|$), roles: ROLE_USER }
         - { path: ^/$, roles: ROLE_USER }
         # Manifeste de l'application installable (écran d'accueil) : lu par le navigateur, connecté ou non.
         - { path: ^/manifest\.webmanifest$, roles: PUBLIC_ACCESS }

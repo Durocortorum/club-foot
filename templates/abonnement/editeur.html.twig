@@ -14,34 +14,53 @@
             <div class="champs">
                 <div class="champ"><label for="code">Code</label><input type="text" id="code" name="code" maxlength="40" placeholder="ex. NICO-60 (vide : créé tout seul)"></div>
                 <div class="champ"><label for="jours">Jours d'essai</label><input type="number" id="jours" name="jours" min="1" max="365" value="60"></div>
-                <div class="champ"><label for="max">Nombre de clubs</label><input type="number" id="max" name="max" min="1" placeholder="sans limite"></div>
+                <div class="champ"><label for="max">Nombre de clubs maximum</label><input type="number" id="max" name="max" min="1" placeholder="sans limite"></div>
                 <div class="champ"><label for="jusquau">Utilisable jusqu'au</label><input type="date" id="jusquau" name="jusquau"></div>
             </div>
             <div class="champ"><label for="note">Note (pour vous)</label><input type="text" id="note" name="note" maxlength="200" placeholder="ex. démarchage de Nico, salon des clubs"></div>
-            <div class="barre-actions"><button class="bouton principal">Créer le code</button></div>
+            <div class="actions-ligne"><button class="bouton principal">Créer le code</button></div>
         </form>
     </section>
 
     <section class="carte bloc">
         <h2>Codes d'essai <span class="compteur">{{ codes|length }}</span></h2>
         {% if codes %}
-            <div class="table-defile">
-                <table class="liste">
-                    <thead><tr><th>Code</th><th>Jours</th><th>Utilisations</th><th>Valable jusqu'au</th><th>Clubs</th><th>Note</th></tr></thead>
-                    <tbody>
-                        {% for c in codes %}
-                            <tr>
-                                <td><strong>{{ c.code }}</strong></td>
-                                <td>{{ c.jours }}</td>
-                                <td>{{ c.utilisations }}{{ c.utilisationsMax ? ' / ' ~ c.utilisationsMax }}</td>
-                                <td>{{ c.valableJusquAu ? c.valableJusquAu|date('d/m/Y') : '—' }}</td>
-                                <td>{{ clubs|filter(k => k.codeEssai == c.code)|map(k => k.nom)|join(', ') ?: '—' }}</td>
-                                <td class="discret">{{ c.note }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+            <ul class="codes-essai">
+                {% for c in codes %}
+                    {% set utilises = clubs|filter(k => k.codeEssai == c.code)|map(k => k.nom) %}
+                    <li class="code-essai">
+                        <div class="code-essai-ligne">
+                            <strong class="code-essai-nom">{{ c.code }}</strong>
+                            <span class="pastille">{{ c.jours }} jours</span>
+                            <span>Clubs : <strong>{{ c.utilisations }}{{ c.utilisationsMax ? ' / ' ~ c.utilisationsMax : '' }}</strong>{{ c.utilisationsMax ? '' : ' (sans limite)' }}</span>
+                            <span>{{ c.valableJusquAu ? 'jusqu\'au ' ~ c.valableJusquAu|date('d/m/Y') : 'sans date limite' }}</span>
+                            {% if c.refus %}<span class="pastille alerte">{{ c.refus|replace({'Ce code a ': '', '.': ''}) }}</span>{% endif %}
+                        </div>
+                        {% if utilises|length or c.note %}
+                            <p class="petit discret">{{ c.note }}{{ c.note and utilises|length ? ' · ' }}{{ utilises|length ? 'Utilisé par : ' ~ utilises|join(', ') }}</p>
+                        {% endif %}
+                        <details class="code-essai-modifier">
+                            <summary class="bouton petit">Modifier</summary>
+                            <form method="post" action="{{ path('app_editeur_code_modifier', {id: c.id}) }}" class="formulaire">
+                                <input type="hidden" name="_token" value="{{ csrf_token('editeur-code-' ~ c.id) }}">
+                                <div class="champs">
+                                    <div class="champ"><label for="jours-{{ c.id }}">Jours d'essai</label><input type="number" id="jours-{{ c.id }}" name="jours" min="1" max="365" value="{{ c.jours }}"></div>
+                                    <div class="champ"><label for="max-{{ c.id }}">Nombre de clubs maximum</label><input type="number" id="max-{{ c.id }}" name="max" min="1" value="{{ c.utilisationsMax }}" placeholder="sans limite"></div>
+                                    <div class="champ"><label for="jusquau-{{ c.id }}">Utilisable jusqu'au</label><input type="date" id="jusquau-{{ c.id }}" name="jusquau" value="{{ c.valableJusquAu ? c.valableJusquAu|date('Y-m-d') }}"></div>
+                                </div>
+                                <div class="champ"><label for="note-{{ c.id }}">Note (pour vous)</label><input type="text" id="note-{{ c.id }}" name="note" maxlength="200" value="{{ c.note }}"></div>
+                                <p class="petit discret">Les nouveaux jours ne comptent que pour les prochains clubs : ceux qui ont déjà utilisé le code gardent les leurs.</p>
+                                <div class="actions-ligne"><button class="bouton principal">Enregistrer</button></div>
+                            </form>
+                            <form method="post" action="{{ path('app_editeur_code_supprimer', {id: c.id}) }}" class="en-ligne"
+                                  data-confirmation="Supprimer le code {{ c.code }} ? Il ne pourra plus être tapé. Les clubs qui l'ont déjà utilisé gardent leurs jours d'essai." data-confirmation-bouton="Supprimer">
+                                <input type="hidden" name="_token" value="{{ csrf_token('editeur-code-' ~ c.id) }}">
+                                <button class="bouton danger petit">Supprimer ce code</button>
+                            </form>
+                        </details>
+                    </li>
+                {% endfor %}
+            </ul>
         {% else %}
             <p class="discret">Aucun code pour l'instant.</p>
         {% endif %}

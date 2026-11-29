@@ -2880,3 +2880,14 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .abonnement-etat.essai { border-left: 4px solid #f0a500; }
 .abonnement-etat.termine { border-left: 4px solid var(--danger); }
 .abonnement-etat.actif { border-left: 4px solid var(--succes); }
+/* Page Éditeur : une carte par code d'essai, « Modifier » déplie le formulaire et la suppression. */
+.codes-essai { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.code-essai { border: 1px solid var(--bordure); border-radius: var(--rayon); padding: .7rem .9rem; }
+.code-essai-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+.code-essai-nom { font-size: 1.05rem; letter-spacing: .03em; }
+.code-essai .petit.discret { margin: .3rem 0 0; }
+.code-essai-modifier { margin-top: .5rem; }
+.code-essai-modifier > summary { list-style: none; display: inline-block; cursor: pointer; }
+.code-essai-modifier > summary::-webkit-details-marker { display: none; }
+.code-essai-modifier[open] > summary { margin-bottom: .6rem; }
+.code-essai-modifier .formulaire { margin-bottom: .6rem; }

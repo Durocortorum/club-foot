@@ -88,6 +88,14 @@ class CodeEssai
         return $this->jours;
     }
 
+    /** Ne change que les prochaines utilisations : les clubs qui l'ont déjà pris gardent leurs jours. */
+    public function setJours(int $jours): static
+    {
+        $this->jours = $jours;
+
+        return $this;
+    }
+
     public function getUtilisationsMax(): ?int
     {
         return $this->utilisationsMax;

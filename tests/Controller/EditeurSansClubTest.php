@@ -49,5 +49,19 @@ class EditeurSansClubTest extends WebTestCase
         }
         $client->request('GET', '/joueurs');
         self::assertResponseStatusCodeSame(403);
+
+        // Codes d'essai : création, modification, suppression.
+        $crawler = $client->request('GET', '/editeur');
+        $client->submit($crawler->selectButton('Créer le code')->form(['code' => 'test-modif', 'jours' => '20']));
+        $crawler = $client->followRedirect();
+        $client->submit($crawler->selectButton('Enregistrer')->form(['jours' => '45', 'max' => '3', 'note' => 'salon']));
+        $crawler = $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'TEST-MODIF');
+        self::assertSelectorTextContains('.code-essai', '45 jours');
+        self::assertSelectorTextContains('.code-essai', '0 / 3');
+        $client->submit($crawler->selectButton('Supprimer ce code')->form());
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'supprimé');
+        self::assertSelectorNotExists('.code-essai');
     }
 }

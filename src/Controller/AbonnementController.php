@@ -136,6 +136,46 @@ class AbonnementController extends AbstractController
         ]);
     }
 
+    /** Modifier un code : jours, nombre de clubs, date limite, note (le code lui-même ne change pas : les clubs le gardent). */
+    #[Route('/editeur/code/{id}/modifier', name: 'app_editeur_code_modifier', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function modifierCode(Request $request, CodeEssai $code): Response
+    {
+        $this->verifierEditeur($request, 'editeur-code-' . $code->getId());
+        $p = $request->getPayload();
+        $code->setJours(max(1, min(365, $p->getInt('jours') ?: $code->getJours())))
+            ->setUtilisationsMax(max(0, $p->getInt('max')) ?: null)
+            ->setValableJusquAu(\DateTimeImmutable::createFromFormat('!Y-m-d', $p->getString('jusquau')) ?: null)
+            ->setNote(trim($p->getString('note')) ?: null);
+        $this->em->flush();
+        $this->addFlash('succes', \sprintf('Code « %s » modifié.', $code->getCode()));
+
+        return $this->redirectToRoute('app_editeur');
+    }
+
+    /** Supprimer un code : il ne peut plus être tapé ; les clubs qui l'ont déjà utilisé gardent leurs jours d'essai. */
+    #[Route('/editeur/code/{id}/supprimer', name: 'app_editeur_code_supprimer', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function supprimerCode(Request $request, CodeEssai $code): Response
+    {
+        $this->verifierEditeur($request, 'editeur-code-' . $code->getId());
+        $this->em->remove($code);
+        $this->em->flush();
+        $this->addFlash('succes', \sprintf('Code « %s » supprimé. Les clubs qui l\'avaient utilisé gardent leurs jours d\'essai.', $code->getCode()));
+
+        return $this->redirectToRoute('app_editeur');
+    }
+
+    private function verifierEditeur(Request $request, string $jeton): void
+    {
+        /** @var Utilisateur|null $moi */
+        $moi = $this->getUser();
+        if (!$this->abonnements->estEditeur($moi)) {
+            throw $this->createAccessDeniedException('Page réservée à l\'éditeur de l\'application.');
+        }
+        if (!$this->isCsrfTokenValid($jeton, $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+    }
+
     /** Récapitulatif par e-mail : à l'éditeur (pour la facture) et à l'administrateur du club. */
     private function prevenir(Club $club, MailerInterface $mailer, CourrielClub $courriel, AccesFamille $acces, LoggerInterface $logger): void
     {
