@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Club Foot – Formules et tarifs</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+  :root { --encre: #1d1d1f; --gris: #5f6368; --trait: #e3e3e8; --rouge: #c8102e; --bleu: #1d6fd8; --vert: #1e7f43; --or: #9a6200; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--encre); font-size: 10.5pt; line-height: 1.45; margin: 0; background: #fff; }
+  h1 { font-size: 24pt; margin: 0 0 1mm; letter-spacing: -.01em; }
+  h2 { font-size: 14pt; margin: 8mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid var(--rouge); break-after: avoid; }
+  h3 { font-size: 12pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: .8mm; }
+  .sous-titre { font-size: 12pt; color: var(--gris); margin: 0 0 1mm; }
+  .meta { color: var(--gris); font-size: 9.5pt; margin-bottom: 5mm; }
+  .encadre { border-left: 3px solid var(--rouge); background: #faf7f7; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .note { color: var(--gris); font-size: 9pt; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; font-size: 9.8pt; }
+  th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); border-bottom: 1.5px solid var(--encre); padding: 1.5mm 2mm; }
+  td { border-bottom: 1px solid var(--trait); padding: 1.8mm 2mm; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.prix, th.prix { text-align: center; white-space: nowrap; }
+  td.prix { font-weight: 700; }
+  tr.vedette td { background: #f3f7fe; }
+  .formule { border: 1px solid var(--trait); border-radius: 3mm; padding: 3mm 4mm 1mm; margin: 0 0 4mm; break-inside: avoid; }
+  .formule h3 { margin-top: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+  .formule h3 .tarif { font-size: 10.5pt; color: var(--bleu); white-space: nowrap; }
+  .formule .pour { color: var(--gris); margin-bottom: 2mm; }
+  .formule.essentiel { border-left: 4px solid var(--bleu); }
+  .formule.club { border-left: 4px solid var(--vert); }
+  .formule.performance { border-left: 4px solid var(--rouge); }
+  .formule.petit { border-left: 4px solid var(--or); }
+  .colonnes { columns: 2; column-gap: 8mm; }
+  .colonnes li { break-inside: avoid; }
+  .pas { color: var(--gris); font-size: 9.5pt; }
+  .saut { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Formules et tarifs</h1>
+<p class="sous-titre">Club Foot — application de gestion de club de football</p>
+<p class="meta">Proposition du 29 novembre 2026 · prix par mois, « TVA non applicable, article 293 B du CGI » (à confirmer)</p>
+
+<div class="encadre">
+    <strong>En bref.</strong> Le prix dépend de la <strong>formule</strong> (ce que le club veut utiliser) et de la <strong>taille du club</strong>
+    (nombre de licenciés au début de la saison). Chaque formule comprend la précédente. Payée <strong>à la saison</strong>, une formule
+    coûte <strong>10 mois</strong> : juillet et août sont offerts.
+</div>
+
+<h2>1. La grille des prix</h2>
+<table>
+    <thead><tr><th>Formule</th><th class="prix">Jusqu'à 100 licenciés</th><th class="prix">101 à 300</th><th class="prix">Plus de 300</th></tr></thead>
+    <tbody>
+        <tr><td><strong>Découverte</strong> <span class="pas">— 1 équipe, 25 joueurs</span></td><td class="prix">Gratuit</td><td class="prix">–</td><td class="prix">–</td></tr>
+        <tr><td><strong>Équipe</strong> <span class="pas">— de 1 à 3 équipes</span></td><td class="prix" colspan="3">9 € par équipe</td></tr>
+        <tr><td><strong>École de foot</strong> <span class="pas">— U6 à U11, plateaux</span></td><td class="prix">10 €</td><td class="prix">15 €</td><td class="prix">–</td></tr>
+        <tr class="vedette"><td><strong>Essentiel</strong> <span class="pas">— la vie de la semaine</span></td><td class="prix">15 €</td><td class="prix">20 €</td><td class="prix">30 €</td></tr>
+        <tr class="vedette"><td><strong>Club</strong> <span class="pas">— gérer l'association</span></td><td class="prix">30 €</td><td class="prix">40 €</td><td class="prix">60 €</td></tr>
+        <tr class="vedette"><td><strong>Performance</strong> <span class="pas">— faire progresser les joueurs</span></td><td class="prix">50 €</td><td class="prix">65 €</td><td class="prix">95 €</td></tr>
+    </tbody>
+</table>
+<table>
+    <thead><tr><th>À la saison (10 mois)</th><th class="prix">Jusqu'à 100</th><th class="prix">101 à 300</th><th class="prix">Plus de 300</th></tr></thead>
+    <tbody>
+        <tr><td>École de foot</td><td class="prix">100 €</td><td class="prix">150 €</td><td class="prix">–</td></tr>
+        <tr><td>Essentiel</td><td class="prix">150 €</td><td class="prix">200 €</td><td class="prix">300 €</td></tr>
+        <tr><td>Club</td><td class="prix">300 €</td><td class="prix">400 €</td><td class="prix">600 €</td></tr>
+        <tr><td>Performance</td><td class="prix">500 €</td><td class="prix">650 €</td><td class="prix">950 €</td></tr>
+    </tbody>
+</table>
+<p class="note">Un club sans école de foot compte moins de licenciés : il tombe souvent dans le premier palier. Les fonctions propres à l'école de foot
+    (plateaux, exercices des petits) ne s'affichent pas s'il n'a pas ces catégories.</p>
+
+<h2>2. Les formules en détail</h2>
+
+<div class="formule petit">
+    <h3>Découverte <span class="tarif">Gratuit</span></h3>
+    <p class="pour">Pour essayer, ou pour un éducateur seul avec son équipe. Limité à 1 équipe et 25 joueurs, sans limite de durée.</p>
+    <p>Même contenu que la formule Essentiel. Dès la deuxième équipe, le club passe à une formule payante.</p>
+</div>
+
+<div class="formule petit">
+    <h3>Équipe <span class="tarif">9 € par équipe et par mois</span></h3>
+    <p class="pour">Pour les petits clubs de 1 à 3 équipes (par exemple seniors et vétérans).</p>
+    <p>Tout l'Essentiel. Exemple : 2 équipes = 18 € par mois, 180 € la saison. Au-delà de 3 équipes, la formule Essentiel devient moins chère.</p>
+</div>
+
+<div class="formule petit">
+    <h3>École de foot <span class="tarif">10 € · 15 € au-delà de 100 enfants</span></h3>
+    <p class="pour">Pour une école de foot seule (U6 à U11), qui ne joue que des plateaux, sans classement.</p>
+    <ul class="colonnes">
+        <li>Plateaux et convocations, réponse des parents</li>
+        <li>Entraînements, présences</li>
+        <li>Séances avec les exercices pour les petits, séances automatiques</li>
+        <li>Espace famille : convocations, messages, notifications</li>
+        <li>Messagerie, stages, cotisations, tâches</li>
+    </ul>
+    <p class="pas">Pas compris (inutile sans compétition) : classement, import FFF, match en direct, statistiques de match, tests physiques, recrutement.</p>
+</div>
+
+<div class="formule essentiel">
+    <h3>Essentiel <span class="tarif">15 € · 20 € · 30 €</span></h3>
+    <p class="pour">Pour tous les clubs qui veulent organiser la semaine : le cœur de l'application.</p>
+    <ul class="colonnes">
+        <li>Joueurs, équipes, effectifs, fiches, encadrement, page Équipes</li>
+        <li>Calendrier</li>
+        <li>Matchs et convocations : réponse présent ou absent, déplacements, l'éducateur prévenu des réponses</li>
+        <li>Entraînements : créneaux, absences signalées par les familles, présences</li>
+        <li>Messagerie avec les familles et entre éducateurs, informations importantes</li>
+        <li>Espace famille et joueur : cartes, notifications, pastilles, chiffre sur l'icône de l'application</li>
+        <li>Classement de la poule, import FFF, statistiques de base (buts, passes, temps de jeu)</li>
+        <li>Tâches, droits d'accès (voir ou modifier par secteur), export des données</li>
+    </ul>
+</div>
+
+<div class="formule club">
+    <h3>Club <span class="tarif">30 € · 40 € · 60 € — Essentiel compris</span></h3>
+    <p class="pour">Pour le président, le trésorier et le secrétaire : gérer l'association.</p>
+    <ul class="colonnes">
+        <li>Cotisations et finances : recettes, dépenses, entrées des matchs, contrats</li>
+        <li>Paiement en ligne HelloAsso : cotisation et stages payés depuis l'espace famille, en plusieurs fois</li>
+        <li>Boutique du club : articles, commandes</li>
+        <li>Stages, tournois, événements (loto, repas, assemblée générale)</li>
+        <li>Transport : conducteurs, véhicules, frais kilométriques et reçu fiscal</li>
+        <li>Sponsors et partenariats</li>
+        <li>Discipline : cartons, suspensions, amendes</li>
+        <li>Bénévoles, arbitres, organigramme, numéros utiles, archives</li>
+    </ul>
+</div>
+
+<div class="formule performance">
+    <h3>Performance <span class="tarif">50 € · 65 € · 95 € — Club compris</span></h3>
+    <p class="pour">Pour le responsable technique et les clubs formateurs : faire progresser les joueurs.</p>
+    <ul class="colonnes">
+        <li>Match en direct : passes, duels, frappes notés pendant le match, statistiques par joueur et par équipe</li>
+        <li>Analyse de l'adversaire, tableau tactique, composition du onze</li>
+        <li>Séances automatiques (108 exercices, adaptées au nombre de joueurs présents), bibliothèque d'exercices animés</li>
+        <li>Tests physiques et progression, état de forme du jour, effort ressenti, objectifs individuels, assiduité</li>
+        <li>Recrutement et détection des joueurs, candidatures d'éducateurs</li>
+        <li>Scolarité (bulletins) et infirmerie (blessures, visite médicale, accès protégé par code)</li>
+        <li>Récupération de l'historique d'un joueur venant d'un autre club (avec l'accord de la famille)</li>
+    </ul>
+</div>
+
+<h2 class="saut">3. Les options à la carte</h2>
+<p>Pour un club qui veut une seule fonction d'une formule supérieure, sans payer toute la formule.</p>
+<table>
+    <thead><tr><th>Option</th><th class="prix">Prix par mois</th><th>Exemple d'usage</th></tr></thead>
+    <tbody>
+        <tr><td><strong>Boutique et paiement en ligne</strong></td><td class="prix">+ 8 €</td><td>Un club en Essentiel veut encaisser les cotisations par carte, sans le reste de la gestion.</td></tr>
+        <tr><td><strong>Match en direct et statistiques avancées</strong></td><td class="prix">+ 10 €</td><td>Un club en Club veut le direct pour son équipe fanion.</td></tr>
+        <tr><td><strong>Séances automatiques et bibliothèque</strong></td><td class="prix">+ 8 €</td><td>Un club en Essentiel veut aider ses éducateurs bénévoles à préparer leurs séances.</td></tr>
+        <tr><td><strong>Infirmerie et suivi médical</strong></td><td class="prix">+ 8 €</td><td>Un club qui a un kiné, sans le reste de Performance.</td></tr>
+        <tr><td><strong>SMS automatiques</strong></td><td class="prix">sur devis</td><td>Prévenir les familles sans smartphone ni e-mail (environ 5 à 8 centimes le SMS).</td></tr>
+        <tr><td><strong>Personnalisation, reprise de données</strong></td><td class="prix">sur devis</td><td>Importer les joueurs d'un ancien logiciel, ajouter une fonction propre au club.</td></tr>
+    </tbody>
+</table>
+<p class="note">Avec plusieurs options, la formule supérieure devient vite plus intéressante : Essentiel 20 € + 2 options à 8 € = 36 €, alors que Club = 40 € avec bien plus de fonctions.</p>
+
+<h2>4. Exemples de clubs</h2>
+<table>
+    <thead><tr><th>Club</th><th>Formule conseillée</th><th class="prix">Par mois</th><th class="prix">À la saison</th></tr></thead>
+    <tbody>
+        <tr><td>École de foot de 60 enfants</td><td>École de foot</td><td class="prix">10 €</td><td class="prix">100 €</td></tr>
+        <tr><td>Club de village, 2 équipes seniors, 40 licenciés</td><td>Équipe</td><td class="prix">18 €</td><td class="prix">180 €</td></tr>
+        <tr><td>Club de 90 licenciés sans école de foot (U13 à seniors)</td><td>Essentiel</td><td class="prix">15 €</td><td class="prix">150 €</td></tr>
+        <tr><td>Club de 220 licenciés avec trésorier et boutique</td><td>Club</td><td class="prix">40 €</td><td class="prix">400 €</td></tr>
+        <tr><td>Club formateur de 350 licenciés</td><td>Performance</td><td class="prix">95 €</td><td class="prix">950 €</td></tr>
+    </tbody>
+</table>
+
+<h2>5. Face à la concurrence</h2>
+<ul>
+    <li><strong>Spond, Heja</strong> : gratuits, mais limités aux convocations et aux messages. Les formules Découverte et Équipe répondent à ces clubs, puis les font monter en gamme.</li>
+    <li><strong>SportEasy</strong> : environ 82 € par mois pour 250 licenciés. Club (40 €) et Performance (65 €) sont moins chers, avec plus de fonctions (direct, séances automatiques, médical, scolarité).</li>
+</ul>
+
+<h2>6. Conditions</h2>
+<ul>
+    <li>Le nombre de licenciés retenu est celui du club au début de la saison.</li>
+    <li>Paiement au mois, ou à la saison (10 mois : juillet et août offerts).</li>
+    <li>Les prix peuvent évoluer : le club est prévenu au moins un mois avant et peut alors résilier sans frais.</li>
+    <li>Les données du club restent à lui : il peut les exporter à tout moment ; elles sont supprimées trois mois après la fin de l'abonnement.</li>
+</ul>
+<p class="note">Document de travail : prix proposés, à valider avant leur mise dans les conditions générales de vente.</p>
+
+</body>
+</html>
