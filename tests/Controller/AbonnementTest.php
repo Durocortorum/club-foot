@@ -98,10 +98,10 @@ class AbonnementTest extends WebTestCase
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-erreur', 'nombre de fois prévu');
 
-        // Page Éditeur : refusée à un administrateur de club, ouverte au compte éditeur (EDITEUR_EMAILS).
+        // Page Éditeur : refusée à un administrateur de club, ouverte au compte éditeur (EDITEUR_EMAILS), même compte famille.
         $client->request('GET', '/editeur');
         self::assertResponseStatusCodeSame(403);
-        $editeur = (new Utilisateur())->setClub($club2)->setEmail('editeur@exemple.test')->setNom('Éditeur')->setPrenom('Michel')->setRolesAttribues(['ROLE_ADMIN'])->setPassword('x');
+        $editeur = (new Utilisateur())->setClub($club2)->setEmail('editeur@exemple.test')->setNom('Éditeur')->setPrenom('Michel')->setFamille(true)->setPassword('x'); // compte famille, comme en ligne
         $em->persist($editeur);
         $em->flush();
         $client->loginUser($editeur);
