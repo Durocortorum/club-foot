@@ -4,7 +4,8 @@ framework:
 
         # Configure how to generate URLs in non-HTTP contexts, such as CLI commands.
         # See https://symfony.com/doc/current/routing.html#generating-urls-in-commands
-        #default_uri: http://localhost
+        # Adresse du site pour les liens des e-mails envoyés par les commandes (rappels de fin d'essai...).
+        default_uri: '%env(DEFAULT_URI)%'
 
 when@prod:
     framework:

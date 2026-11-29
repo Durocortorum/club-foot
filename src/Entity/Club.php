@@ -105,6 +105,10 @@ class Club
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $abonnementValideLe = null;
 
+    /** Dernier rappel de fin d'essai envoyé (« j7 », « j1 », « fin ») ; remis à zéro quand l'essai change de date. */
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $rappelEssai = null;
+
     public function getEssaiJusquAu(): ?\DateTimeImmutable
     {
         return $this->essaiJusquAu;
@@ -112,7 +116,22 @@ class Club
 
     public function setEssaiJusquAu(?\DateTimeImmutable $date): static
     {
+        if ($date != $this->essaiJusquAu) {
+            $this->rappelEssai = null; // nouvelle fin d'essai : les rappels repartent
+        }
         $this->essaiJusquAu = $date;
+
+        return $this;
+    }
+
+    public function getRappelEssai(): ?string
+    {
+        return $this->rappelEssai;
+    }
+
+    public function setRappelEssai(?string $rappel): static
+    {
+        $this->rappelEssai = $rappel;
 
         return $this;
     }
