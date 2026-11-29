@@ -2858,3 +2858,9 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .equipe-rang { margin-left: auto; font-weight: 700; }
 .equipe-infos { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; }
 .equipe-carte .actions-ligne { margin-top: auto; }
+
+/* Espace famille : une carte choisie n'affiche que sa rubrique (espace_rubriques_controller.js). */
+.espace-page .retour-rubrique { display: none; margin: 0 0 .8rem; }
+.espace-page.une-rubrique > :not(.rubrique-choisie):not(.retour-rubrique) { display: none; }
+.espace-page.une-rubrique > .retour-rubrique { display: block; }
+.espace-page.une-rubrique > .rubrique-choisie { margin-top: 0; }

@@ -4,7 +4,10 @@
 {% block title %}Mon espace{% endblock %}
 
 {% block body %}
-    <h1>Bonjour {{ app.user.prenom != 'Famille' ? app.user.prenom : '' }}</h1>
+    {# Un clic sur une carte (lien #rubrique) n'affiche que cette rubrique, avec un retour à l'accueil (espace_rubriques_controller.js). #}
+    <div class="espace-page" data-controller="espace-rubriques">
+    <p class="retour-rubrique"><a class="bouton" href="#accueil" data-action="espace-rubriques#retour">← Retour à l'accueil</a></p>
+    <h1 id="accueil">Bonjour {{ app.user.prenom != 'Famille' ? app.user.prenom : '' }}</h1>
 
     {# Informations importantes du club, en tête tant qu'elles ne sont pas lues. #}
     {% for msg in messages_importants() %}
@@ -434,4 +437,5 @@
         <p class="discret">Votre compte n'est relié à aucun joueur pour le moment. Contactez l'éducateur de l'équipe.</p>
     {% endfor %}
     <datalist id="motifs-absence">{% for mo in motifs %}<option value="{{ mo }}">{% endfor %}</datalist>
+    </div>
 {% endblock %}
