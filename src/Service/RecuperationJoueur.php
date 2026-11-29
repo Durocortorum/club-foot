@@ -134,17 +134,10 @@ class RecuperationJoueur
     /** Demande par le lien de la famille (lien valable et demande en attente de la famille). */
     public function parJeton(string $jeton): ?DemandeRecuperation
     {
-        $filtre = $this->em->getFilters()->isEnabled('club');
-        if ($filtre) {
-            $this->em->getFilters()->disable('club');
-        }
-        try {
+        $demande = null;
+        $this->horsClub(function () use ($jeton, &$demande) {
             $demande = $this->em->getRepository(DemandeRecuperation::class)->findOneBy(['jeton' => DemandeRecuperation::empreinte($jeton)]);
-        } finally {
-            if ($filtre) {
-                $this->em->getFilters()->enable('club');
-            }
-        }
+        });
 
         return $demande && DemandeRecuperation::ATTENTE_FAMILLE === $demande->getStatut() ? $demande : null;
     }

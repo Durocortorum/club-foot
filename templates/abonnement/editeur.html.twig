@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Éditeur{% endblock %}
+
+{% block body %}
+    <h1>Éditeur de l'application</h1>
+    <p class="discret">Page réservée à l'éditeur : codes d'essai gratuit et abonnements de tous les clubs.</p>
+
+    <section class="carte bloc">
+        <h2>Créer un code d'essai</h2>
+        <form method="post" class="formulaire">
+            <input type="hidden" name="_token" value="{{ csrf_token('editeur-code') }}">
+            <div class="champs">
+                <div class="champ"><label for="code">Code</label><input type="text" id="code" name="code" maxlength="40" placeholder="ex. NICO-60 (vide : créé tout seul)"></div>
+                <div class="champ"><label for="jours">Jours d'essai</label><input type="number" id="jours" name="jours" min="1" max="365" value="60"></div>
+                <div class="champ"><label for="max">Nombre de clubs</label><input type="number" id="max" name="max" min="1" placeholder="sans limite"></div>
+                <div class="champ"><label for="jusquau">Utilisable jusqu'au</label><input type="date" id="jusquau" name="jusquau"></div>
+            </div>
+            <div class="champ"><label for="note">Note (pour vous)</label><input type="text" id="note" name="note" maxlength="200" placeholder="ex. démarchage de Nico, salon des clubs"></div>
+            <div class="barre-actions"><button class="bouton principal">Créer le code</button></div>
+        </form>
+    </section>
+
+    <section class="carte bloc">
+        <h2>Codes d'essai <span class="compteur">{{ codes|length }}</span></h2>
+        {% if codes %}
+            <div class="table-defile">
+                <table class="liste">
+                    <thead><tr><th>Code</th><th>Jours</th><th>Utilisations</th><th>Valable jusqu'au</th><th>Clubs</th><th>Note</th></tr></thead>
+                    <tbody>
+                        {% for c in codes %}
+                            <tr>
+                                <td><strong>{{ c.code }}</strong></td>
+                                <td>{{ c.jours }}</td>
+                                <td>{{ c.utilisations }}{{ c.utilisationsMax ? ' / ' ~ c.utilisationsMax }}</td>
+                                <td>{{ c.valableJusquAu ? c.valableJusquAu|date('d/m/Y') : '—' }}</td>
+                                <td>{{ clubs|filter(k => k.codeEssai == c.code)|map(k => k.nom)|join(', ') ?: '—' }}</td>
+                                <td class="discret">{{ c.note }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="discret">Aucun code pour l'instant.</p>
+        {% endif %}
+    </section>
+
+    <section class="carte bloc">
+        <h2>Clubs <span class="compteur">{{ clubs|length }}</span></h2>
+        <div class="table-defile">
+            <table class="liste">
+                <thead><tr><th>Club</th><th>Taille</th><th>Abonnement</th><th>Prix</th><th>Inscrit</th></tr></thead>
+                <tbody>
+                    {% for k in clubs %}
+                        {% set t = tailles[k.id] %}
+                        <tr>
+                            <td><strong>{{ k.nom }}</strong>{% if k.emailContact %}<br><span class="discret petit">{{ k.emailContact }}</span>{% endif %}</td>
+                            <td>{{ t.licencies }} lic. · {{ t.equipes }} éq.</td>
+                            <td>
+                                {% if k.formule %}<span class="pastille succes">{{ formules[k.formule].nom ?? k.formule }}</span>{% if k.optionsAbonnement %} <span class="petit">+ {{ k.optionsAbonnement|join(', ') }}</span>{% endif %}
+                                {% elseif k.enEssai %}<span class="pastille">essai jusqu'au {{ k.essaiJusquAu|date('d/m') }}</span>{% if k.codeEssai %} <span class="petit">{{ k.codeEssai }}</span>{% endif %}
+                                {% elseif k.essaiTermine %}<span class="pastille alerte">essai terminé le {{ k.essaiJusquAu|date('d/m') }}</span>
+                                {% else %}<span class="discret">—</span>{% endif %}
+                            </td>
+                            <td>{{ k.prixMensuel is not null ? k.prixMensuel ~ ' €/mois' ~ (k.periodicite == 'saison' ? ' (saison)') : '' }}</td>
+                            <td class="petit">{{ k.conditionsAccepteesLe ? k.conditionsAccepteesLe|date('d/m/Y') : '' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

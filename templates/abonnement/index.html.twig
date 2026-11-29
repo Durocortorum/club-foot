@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Abonnement{% endblock %}
+
+{% block body %}
+    <h1>Abonnement du club</h1>
+
+    {# Où en est le club : essai, essai terminé, ou abonnement validé. #}
+    {% if club.formule %}
+        <section class="carte bloc abonnement-etat actif">
+            <h2>✓ Abonnement {{ formules[club.formule].nom ?? club.formule }}</h2>
+            <p>Validé le {{ club.abonnementValideLe|date('d/m/Y') }} : <strong>{{ club.prixMensuel }} € par mois</strong>{% if club.periodicite == 'saison' %}, payé à la saison ({{ club.prixMensuel * mois_saison }} €){% endif %}.
+                {% if club.optionsAbonnement %}Options : {{ club.optionsAbonnement|map(o => options[o].nom ?? o)|join(', ') }}.{% endif %}</p>
+            <p class="discret petit">Pour changer de formule, choisissez-la ci-dessous et validez : le nouveau prix s'applique au mois suivant.</p>
+        </section>
+    {% elseif club.enEssai %}
+        <section class="carte bloc abonnement-etat essai">
+            <h2>🎁 Essai gratuit jusqu'au {{ club.essaiJusquAu|date('d/m/Y') }}</h2>
+            <p>Toutes les fonctions sont ouvertes pendant l'essai{{ club.codeEssai ? ' (code ' ~ club.codeEssai ~ ')' }}. Choisissez votre formule avant la fin pour continuer sans interruption.</p>
+        </section>
+    {% elseif club.essaiTermine %}
+        <section class="carte bloc abonnement-etat termine">
+            <h2>L'essai gratuit est terminé ({{ club.essaiJusquAu|date('d/m/Y') }})</h2>
+            <p>Choisissez votre formule ci-dessous pour continuer à utiliser l'application.</p>
+        </section>
+    {% endif %}
+
+    <section class="carte bloc">
+        <h2>Votre club</h2>
+        <p><strong>{{ taille.licencies }}</strong> {{ taille.licencies > 1 ? 'licenciés' : 'licencié' }} actifs et <strong>{{ taille.equipes }}</strong> {{ taille.equipes > 1 ? 'équipes' : 'équipe' }} avec des joueurs{{ taille.ecole_seule ? ' (école de foot)' }}.
+            Prix du palier <strong>{{ taille.palier == 0 ? 'jusqu\'à ' ~ paliers[0] : (taille.palier == 1 ? 'de ' ~ (paliers[0] + 1) ~ ' à ' ~ paliers[1] : 'plus de ' ~ paliers[1]) }} licenciés</strong>.</p>
+        <p class="discret petit">Compté à partir de vos joueurs. Le nombre retenu est celui du début de la saison.</p>
+    </section>
+
+    <form method="post" class="formulaire" data-controller="abonnement" data-abonnement-mois-value="{{ mois_saison }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('abonnement') }}">
+        <section class="carte bloc">
+            <h2>1. Choisissez votre formule</h2>
+            <div class="choix-formules">
+                {% for cle, f in formules %}
+                    <label class="choix-formule {{ f.prix is null ? 'impossible' }}">
+                        <input type="radio" name="formule" value="{{ cle }}" {{ f.prix is null ? 'disabled' }} {{ club.formule == cle ? 'checked' }}
+                               data-prix="{{ f.prix }}" data-action="change->abonnement#calculer">
+                        <span class="choix-formule-nom">{{ f.nom }}</span>
+                        <span class="choix-formule-prix">{{ f.prix is null ? '—' : (f.prix == 0 ? 'Gratuit' : f.prix ~ ' € / mois') }}</span>
+                        <span class="discret petit">{{ f.raison ? 'Non disponible : ' ~ f.raison : f.resume }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="carte bloc">
+            <h2>2. Options (facultatif)</h2>
+            {% for cle, o in options %}
+                <label class="case-joueur option-abonnement">
+                    <input type="checkbox" name="options[]" value="{{ cle }}" data-prix="{{ o.prix }}" data-inclus="{{ o.inclus_dans|join(',') }}" data-action="change->abonnement#calculer" {{ cle in club.optionsAbonnement ? 'checked' }}>
+                    {{ o.nom }} <span class="discret">+ {{ o.prix }} € / mois</span> <span class="pastille succes" data-abonnement-target="inclus" data-option="{{ cle }}" hidden>déjà compris</span>
+                </label>
+            {% endfor %}
+            <p class="discret petit">Une option déjà comprise dans la formule choisie n'est pas facturée.</p>
+        </section>
+
+        <section class="carte bloc">
+            <h2>3. Paiement</h2>
+            <label class="case-joueur"><input type="radio" name="periodicite" value="mois" {{ club.periodicite != 'saison' ? 'checked' }} data-action="change->abonnement#calculer"> Au mois</label>
+            <label class="case-joueur"><input type="radio" name="periodicite" value="saison" {{ club.periodicite == 'saison' ? 'checked' }} data-action="change->abonnement#calculer"> À la saison ({{ mois_saison }} mois payés : juillet et août offerts)</label>
+            <p class="total-abonnement" data-abonnement-target="total">Choisissez une formule.</p>
+            <label class="case-joueur"><input type="checkbox" name="accord" value="1"> J'accepte les <a href="{{ path('app_legal_cgv') }}" target="_blank">conditions générales de vente</a>.</label>
+            <div class="barre-actions"><button class="bouton principal">Valider mon abonnement</button></div>
+            <p class="discret petit">Vous recevez un récapitulatif par e-mail ; la facture suit (virement).</p>
+        </section>
+    </form>
+
+    <section class="carte bloc" id="code">
+        <h2>Vous avez un code d'essai ?</h2>
+        <form method="post" action="{{ path('app_abonnement_code') }}" class="actions-ligne">
+            <input type="hidden" name="_token" value="{{ csrf_token('code-essai') }}">
+            <input type="text" name="code" required maxlength="40" placeholder="ex. NICO-60" aria-label="Code d'essai" autocomplete="off">
+            <button class="bouton">Appliquer le code</button>
+        </form>
+        <p class="discret petit">Un code donne des jours d'essai gratuit en plus, avec toutes les fonctions.</p>
+    </section>
+{% endblock %}

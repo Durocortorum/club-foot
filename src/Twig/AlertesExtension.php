@@ -13,13 +13,20 @@ class AlertesExtension extends AbstractExtension
 {
     private ?int $recuperations = null;
 
-    public function __construct(private readonly RecuperationJoueur $recuperation, private readonly Security $security)
-    {
+    public function __construct(
+        private readonly RecuperationJoueur $recuperation,
+        private readonly Security $security,
+        private readonly \App\Service\Abonnements $abonnements,
+    ) {
     }
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('recuperations_a_valider', $this->recuperationsAValider(...))];
+        return [
+            new TwigFunction('recuperations_a_valider', $this->recuperationsAValider(...)),
+            // Compte de l'éditeur de l'application (page Éditeur : codes d'essai, clubs).
+            new TwigFunction('est_editeur', fn () => $this->abonnements->estEditeur($this->security->getUser() instanceof Utilisateur ? $this->security->getUser() : null)),
+        ];
     }
 
     public function recuperationsAValider(): int

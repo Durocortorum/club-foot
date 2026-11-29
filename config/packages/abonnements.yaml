@@ -1,0 +1,21 @@
+# Formules et options d'abonnement des clubs (proposition du 29 novembre 2026, voir docs/tarifs.html).
+# Prix par mois en euros, par palier de licenciés : [jusqu'au 1er palier, jusqu'au 2e, au-delà] ; ~ : formule non proposée.
+# Changer un prix ici suffit : la page Abonnement et le calcul suivent.
+parameters:
+    abonnements:
+        paliers: [100, 300]
+        mois_saison: 10
+        formules:
+            decouverte:  { nom: 'Découverte', resume: '1 équipe, 25 joueurs maximum', prix: [0, ~, ~], max_equipes: 1, max_joueurs: 25 }
+            equipe:      { nom: 'Équipe', resume: 'de 1 à 3 équipes, tout l''Essentiel', par_equipe: 9, max_equipes: 3 }
+            ecole:       { nom: 'École de foot', resume: 'U6 à U11, plateaux', prix: [10, 15, ~], ecole_seule: true }
+            essentiel:   { nom: 'Essentiel', resume: 'la vie de la semaine : équipes, convocations, entraînements, messagerie, espace famille', prix: [15, 20, 30] }
+            club:        { nom: 'Club', resume: 'Essentiel + cotisations, paiement en ligne, boutique, stages, transport, sponsors, discipline', prix: [30, 40, 60] }
+            performance: { nom: 'Performance', resume: 'Club + match en direct, séances automatiques, tests, état de forme, recrutement, scolarité, infirmerie', prix: [50, 65, 95] }
+        options:
+            boutique: { nom: 'Boutique et paiement en ligne', prix: 8, inclus_dans: [club, performance] }
+            direct:   { nom: 'Match en direct et statistiques avancées', prix: 10, inclus_dans: [performance] }
+            seances:  { nom: 'Séances automatiques et bibliothèque d''exercices', prix: 8, inclus_dans: [performance] }
+            medical:  { nom: 'Infirmerie et suivi médical', prix: 8, inclus_dans: [performance] }
+        # Comptes de l'éditeur (page Éditeur : codes d'essai, clubs abonnés) : adresses e-mail, dans .env.local.
+        editeurs: '%env(default::EDITEUR_EMAILS)%'

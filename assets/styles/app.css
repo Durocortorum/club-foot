@@ -2866,3 +2866,17 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .espace-page.une-rubrique > :not(.rubrique-choisie):not(.retour-rubrique) { display: none; }
 .espace-page.une-rubrique > .retour-rubrique { display: block; }
 .espace-page.une-rubrique > .rubrique-choisie { margin-top: 0; }
+
+/* Page Abonnement : choix de la formule en cartes, total calculé en direct. */
+.choix-formules { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; }
+.choix-formule { display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .6rem; align-items: baseline; border: 1.5px solid var(--bordure); border-radius: var(--rayon); padding: .8rem; cursor: pointer; }
+.choix-formule:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.choix-formule.impossible { opacity: .55; cursor: not-allowed; }
+.choix-formule > .petit { grid-column: 1 / -1; }
+.choix-formule-nom { font-weight: 700; }
+.choix-formule-prix { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.option-abonnement { margin: .3rem 0; }
+.total-abonnement { font-size: 1.15rem; margin: .8rem 0; padding: .7rem .9rem; border-radius: var(--rayon); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.abonnement-etat.essai { border-left: 4px solid #f0a500; }
+.abonnement-etat.termine { border-left: 4px solid var(--danger); }
+.abonnement-etat.actif { border-left: 4px solid var(--succes); }

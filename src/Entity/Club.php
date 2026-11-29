@@ -76,6 +76,108 @@ class Club
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $conditionsVersion = null;
 
+    // ——— Abonnement (voir App\Service\Abonnements et config/packages/abonnements.yaml) ———
+
+    /** Fin de l'essai gratuit (inclus) : 30 jours après l'inscription, prolongée par un code d'essai. */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $essaiJusquAu = null;
+
+    /** Code d'essai utilisé par le club (le dernier). */
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $codeEssai = null;
+
+    /** Formule choisie et validée par le club (clé de abonnements.formules), ou null. */
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $formule = null;
+
+    /** @var list<string>|null options choisies (clés de abonnements.options) */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $optionsAbonnement = null;
+
+    /** « mois » ou « saison ». */
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $periodicite = null;
+
+    /** Prix par mois calculé à la validation (en euros). */
+    #[ORM\Column(nullable: true)]
+    private ?int $prixMensuel = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $abonnementValideLe = null;
+
+    public function getEssaiJusquAu(): ?\DateTimeImmutable
+    {
+        return $this->essaiJusquAu;
+    }
+
+    public function setEssaiJusquAu(?\DateTimeImmutable $date): static
+    {
+        $this->essaiJusquAu = $date;
+
+        return $this;
+    }
+
+    /** En essai gratuit aujourd'hui (et pas encore abonné). */
+    public function isEnEssai(): bool
+    {
+        return null === $this->formule && null !== $this->essaiJusquAu && $this->essaiJusquAu >= new \DateTimeImmutable('today');
+    }
+
+    public function isEssaiTermine(): bool
+    {
+        return null === $this->formule && null !== $this->essaiJusquAu && $this->essaiJusquAu < new \DateTimeImmutable('today');
+    }
+
+    public function getCodeEssai(): ?string
+    {
+        return $this->codeEssai;
+    }
+
+    public function setCodeEssai(?string $code): static
+    {
+        $this->codeEssai = $code;
+
+        return $this;
+    }
+
+    public function getFormule(): ?string
+    {
+        return $this->formule;
+    }
+
+    /** @return list<string> */
+    public function getOptionsAbonnement(): array
+    {
+        return $this->optionsAbonnement ?? [];
+    }
+
+    public function getPeriodicite(): ?string
+    {
+        return $this->periodicite;
+    }
+
+    public function getPrixMensuel(): ?int
+    {
+        return $this->prixMensuel;
+    }
+
+    public function getAbonnementValideLe(): ?\DateTimeImmutable
+    {
+        return $this->abonnementValideLe;
+    }
+
+    /** @param list<string> $options */
+    public function abonner(string $formule, array $options, string $periodicite, int $prixMensuel): static
+    {
+        $this->formule = $formule;
+        $this->optionsAbonnement = array_values($options);
+        $this->periodicite = $periodicite;
+        $this->prixMensuel = $prixMensuel;
+        $this->abonnementValideLe = new \DateTimeImmutable();
+
+        return $this;
+    }
+
     public function getConditionsAccepteesLe(): ?\DateTimeImmutable
     {
         return $this->conditionsAccepteesLe;

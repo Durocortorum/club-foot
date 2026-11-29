@@ -42,6 +42,8 @@ class InscriptionType extends AbstractType
                 'invalid_message' => 'Les deux mots de passe sont différents.',
                 'constraints' => [$requis, new Length(min: 10, minMessage: '10 caractères au moins.', max: 4096)],
             ])
+            ->add('codeEssai', TextType::class, ['label' => 'Code d\'essai (facultatif)', 'required' => false, 'constraints' => [new Length(max: 40)],
+                'help' => 'Un code reçu de notre part allonge l\'essai gratuit.', 'attr' => ['autocomplete' => 'off', 'placeholder' => 'ex. NICO-60']])
             ->add('paiementEnLigne', CheckboxType::class, [
                 'label' => 'Option paiement en ligne : les familles paient les cotisations depuis leur espace, par carte, en une ou plusieurs fois (HelloAsso, gratuit pour le club, argent versé directement au club).',
                 'required' => false,

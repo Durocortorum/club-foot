@@ -303,6 +303,16 @@
       <li>Depuis la fiche d'un joueur, page « Performances par poste » pour une saison : un onglet par poste joué, avec matchs, minutes, note moyenne et taux de victoire ; tableau comparant tous ses postes.</li>
       <li>Profil du joueur à ce poste (radar des passes, duels, contrôles, frappes et têtes réussis, d'après les matchs suivis en direct), comparé à l'ensemble de ses postes ; courbe de la note moyenne mois par mois ; « En bref » : quelques phrases de synthèse écrites automatiquement.</li>
     </ul>
+    <h3>Abonnements, essai gratuit et codes d'essai (29 novembre)</h3>
+    <ul>
+      <li>Formules et prix dans un fichier de réglages (config/packages/abonnements.yaml, proposition du document « Formules et tarifs ») : Découverte (gratuite, 1 équipe, 25 joueurs), Équipe (prix par équipe, 1 à 3 équipes), École de foot, Essentiel, Club, Performance, prix selon le palier de licenciés (jusqu'à 100, 101 à 300, au-delà), et quatre options (boutique et paiement en ligne, match en direct, séances automatiques, infirmerie).</li>
+      <li>Page « Abonnement » (administrateur du club, menu du compte) : taille du club comptée à partir des joueurs (licenciés actifs, équipes, école de foot seule), formules possibles avec leur prix (les autres grisées avec la raison), options (gratuites si déjà comprises), paiement au mois ou à la saison (10 mois), total calculé en direct, acceptation des conditions de vente, validation : e-mail récapitulatif à l'éditeur (pour la facture) et au club.</li>
+      <li>Essai gratuit de 30 jours à l'inscription ; bandeau sur l'accueil de l'administrateur (jours restants, puis essai terminé) avec le lien « Choisir ma formule ».</li>
+      <li>Codes d'essai : créés par l'éditeur (code, nombre de jours, nombre de clubs, date limite, note) ; tapés par le club à l'inscription ou sur la page Abonnement, ils ajoutent des jours d'essai avec toutes les fonctions ; un code ne sert qu'une fois par club.</li>
+      <li>Page « Éditeur » (comptes listés dans le réglage EDITEUR_EMAILS) : création des codes, utilisations et clubs qui les ont pris, liste de tous les clubs avec leur taille, leur formule, leur essai et leur prix.</li>
+      <li>Pas encore : le paiement de l'abonnement en ligne (facture et virement pour l'instant) et la limitation des fonctions selon la formule (tout reste ouvert).</li>
+    </ul>
+
     <h3>Sauvegardes de nuit et restauration d'un club (28 novembre)</h3>
     <ul>
       <li>Sauvegarde automatique de toute la base chaque nuit (script sauvegarde-nuit.sh, tâche planifiée dans le panneau de l'hébergeur) : un fichier par jour, gardé 30 jours, avec un journal ; les sauvegardes faites avant chaque mise à jour restent à part et ne sont jamais effacées.</li>

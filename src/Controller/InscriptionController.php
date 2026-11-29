@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class InscriptionController extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription', methods: ['GET', 'POST'])]
-    public function inscription(Request $request, UtilisateurRepository $utilisateurs, CreationClub $creation, Security $security): Response
+    public function inscription(Request $request, UtilisateurRepository $utilisateurs, CreationClub $creation, Security $security, \App\Service\Abonnements $abonnements, \Doctrine\ORM\EntityManagerInterface $em): Response
     {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_accueil');
@@ -41,7 +41,14 @@ class InscriptionController extends AbstractController
                 $version = $this->getParameter('legal')['version'];
                 $club = (new Club())->setNom($donnees['club'])->setPaiementEnLigne((bool) $donnees['paiementEnLigne'])->accepterConditions($version);
                 $administrateur = (new Utilisateur())->setEmail($email)->setPrenom(trim($donnees['prenom']))->setNom(trim($donnees['nom']))->accepterConditions($version);
+                // Essai gratuit (30 jours), allongé par un code d'essai s'il est valable.
+                $abonnements->demarrerEssai($club);
                 $creation->creer($club, $administrateur, $donnees['motDePasse']);
+                if ($saisie = trim((string) $donnees['codeEssai'])) {
+                    $erreur = $abonnements->appliquerCode($club, $saisie);
+                    $em->flush();
+                    $this->addFlash($erreur ? 'erreur' : 'info', $erreur ? 'Code d\'essai non appliqué : ' . $erreur . ' Vous pourrez le saisir dans « Abonnement ».' : \sprintf('Code d\'essai appliqué : essai gratuit jusqu\'au %s.', $club->getEssaiJusquAu()->format('d/m/Y')));
+                }
                 $security->login($administrateur, 'form_login', 'main');
                 if ($club->isPaiementEnLigne()) {
                     // Option paiement en ligne : dernière étape, la connexion du compte HelloAsso du club.

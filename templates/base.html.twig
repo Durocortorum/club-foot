@@ -101,10 +101,13 @@
                         <a href="{{ path('app_categorie_index') }}" class="{{ route starts with 'app_categorie' ? 'actif' }}">Catégories</a>
                         <a href="{{ path('app_club') }}" class="{{ route == 'app_club' ? 'actif' }}" title="Logo et couleurs du club">Apparence</a>
                         <a href="{{ path('app_paiement_en_ligne') }}" class="{{ route starts with 'app_paiement_en_ligne' ? 'actif' }}" title="Paiement en ligne des cotisations (HelloAsso)">Paiement en ligne</a>
+                        <a href="{{ path('app_abonnement') }}" class="{{ route starts with 'app_abonnement' ? 'actif' }}" title="Formule, options et prix de l'abonnement du club">Abonnement</a>
                     {% elseif is_granted('ROLE_MEDECIN') %}
                         {% set nb_demandes = demandes_medicales() %}
                         <a href="{{ path('app_utilisateur_droits') }}" class="{{ route starts with 'app_utilisateur' ? 'actif' }}" title="Donner les droits médicaux">Droits médicaux{% if nb_demandes %} <span class="pastille alerte">{{ nb_demandes }}</span>{% endif %}</a>
                     {% endif %}
+                    {# Compte de l'éditeur de l'application (réglage EDITEUR_EMAILS), quel que soit son rôle dans son club. #}
+                    {% if est_editeur() %}<a href="{{ path('app_editeur') }}" class="{{ route == 'app_editeur' ? 'actif' }}" title="Codes d'essai et clubs (éditeur)">Éditeur</a>{% endif %}
                     {% set medical_fin = medical_jusqu_a() %}
                     {% if medical_fin %}
                         <form method="post" action="{{ path('app_medical_fermer') }}" class="en-ligne medical-ouvert" title="Accès aux données médicales ouvert par code e-mail">

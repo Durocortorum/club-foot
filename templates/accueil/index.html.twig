@@ -57,6 +57,17 @@
         </dl>
     </section>
 
+    {# Abonnement : essai gratuit en cours ou terminé (administrateur ; pas pour le club de démonstration). #}
+    {% set club_abo = app.user.club %}
+    {% if is_granted('ROLE_ADMIN') and club_abo and club_abo.nom != constant('App\\Command\\ClubDemoCommand::NOM') %}
+        {% if club_abo.enEssai %}
+            {% set reste = date(club_abo.essaiJusquAu).diff(date('today')).days %}
+            <p class="flash flash-info">🎁 Essai gratuit jusqu'au {{ club_abo.essaiJusquAu|date('d/m/Y') }} ({{ reste }} jour{{ reste > 1 ? 's' }}). <a href="{{ path('app_abonnement') }}">Choisir ma formule</a></p>
+        {% elseif club_abo.essaiTermine %}
+            <p class="flash flash-erreur">L'essai gratuit est terminé depuis le {{ club_abo.essaiJusquAu|date('d/m/Y') }}. <a href="{{ path('app_abonnement') }}">Choisir ma formule</a> pour continuer.</p>
+        {% endif %}
+    {% endif %}
+
     {% if recuperations %}
         <p class="flash flash-info">🔁 {{ recuperations }} {{ recuperations > 1 ? 'clubs demandent' : 'club demande' }} l'historique d'un de vos anciens joueurs (famille sans adresse e-mail). <a href="{{ path('app_recuperations') }}">Voir et répondre</a></p>
     {% endif %}
