@@ -203,7 +203,7 @@ class TacheTest extends WebTestCase
 
         $this->client->loginUser($em->find(Utilisateur::class, $parent->getId()));
         $crawler = $this->client->request('GET', '/espace');
-        self::assertStringContainsString('Laver les maillots', $crawler->filter('#taches + .liste-taches')->text());
+        self::assertStringContainsString('Laver les maillots', $crawler->filter('[id^="taches-"] + .liste-taches')->text());
         $this->client->submit($crawler->selectButton("✓ C'est fait")->form());
         self::assertEmailCount(1);
         $email = self::getMailerMessage();

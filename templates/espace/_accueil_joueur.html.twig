@@ -42,6 +42,41 @@
         {% elseif prochaine %}<span class="espace-statut attente" title="Réponse attendue">!</span>{% endif %}
         <span class="espace-carte-fleche" aria-hidden="true">›</span>
     </a>
+    {% set jours = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'] %}
+    {# Prochains entraînements : le premier, et l'absence signalée s'il y en a une. #}
+    {% if e.entrainements %}
+        {% set en = e.entrainements|first %}
+        <a href="#entrainements-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone vert">{{ i.icone('seance') }}</span>
+            <span class="espace-carte-texte"><strong>Entraînements</strong><span>Prochain : {{ jours[en.date|date('w')] }} {{ en.date|date('d/m') }} · {{ en.horaire }}{{ en.annule ? ' (annulé)' }}</span></span>
+            {% if en.absenceDe(j) %}<span class="espace-statut absent" title="Absence signalée">✗</span>{% endif %}
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {% if e.matchs %}
+        {% set mt = e.matchs|first %}
+        <a href="#matchs-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone bleu">{{ i.icone('ballon') }}</span>
+            <span class="espace-carte-texte"><strong>Prochains matchs</strong><span>{{ jours[mt.date|date('w')] }} {{ mt.date|date('d/m') }}{{ mt.heure ? ' à ' ~ mt.heure }} · {{ mt.adversaire }}</span></span>
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {# État de forme du jour (à renseigner chaque jour) et effort ressenti (séances à noter). #}
+    {% set ef = e.etat_forme %}
+    <a href="#etat-forme-{{ j.id }}" class="espace-carte">
+        <span class="espace-carte-icone vert">{{ i.icone('forme') }}</span>
+        <span class="espace-carte-texte"><strong>État de forme</strong><span>{{ ef ? 'Aujourd\'hui : ' ~ ef.etatLibelle : 'À renseigner aujourd\'hui (quelques secondes)' }}</span></span>
+        {% if not ef %}<span class="espace-statut attente" title="À renseigner">!</span>{% endif %}
+        <span class="espace-carte-fleche" aria-hidden="true">›</span>
+    </a>
+    {% if e.a_noter or e.ressentis %}
+        <a href="#ressenti-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone or">{{ i.icone('ressenti') }}</span>
+            <span class="espace-carte-texte"><strong>Effort ressenti</strong><span>{{ e.a_noter ? e.a_noter|length ~ ' ' ~ accord(e.a_noter|length, 'séance') ~ ' à noter' : 'Dernier : ' ~ (e.ressentis|first).rpe ~ '/10' }}</span></span>
+            {% if e.a_noter %}<span class="espace-statut attente" title="Séance à noter">!</span>{% endif %}
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
     {# Le calendrier est dans la barre du bas ; les statistiques, ici pour chaque joueur. #}
     {% if e.stats %}
         <a href="#statistiques-{{ j.id }}" class="espace-carte">
@@ -61,6 +96,48 @@
         <a href="{{ path('app_espace_equipe', {joueur: j.id}) }}" class="espace-carte">
             <span class="espace-carte-icone bleu">{{ i.icone('joueurs') }}</span>
             <span class="espace-carte-texte"><strong>Mon équipe</strong><span>Effectif, éducateurs…</span></span>
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {% if e.objectifs %}
+        <a href="#objectifs-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone or">{{ i.icone('synthese') }}</span>
+            <span class="espace-carte-texte"><strong>Objectifs de la saison</strong><span>{{ e.objectifs|length }} {{ accord(e.objectifs|length, 'objectif') }} · {{ e.objectifs|filter(o => o.atteint)|length }} {{ accord(e.objectifs|filter(o => o.atteint)|length, 'atteint') }}</span></span>
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {# Club : cotisation, stages, amendes, tâches confiées. #}
+    {% set co = e.cotisation %}
+    {% if co and co.du > 0 %}
+        <a href="#cotisation-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone bleu">{{ i.icone('cotisations') }}</span>
+            <span class="espace-carte-texte"><strong>Cotisation {{ co.saison }}</strong><span>{{ co.reste > 0 ? 'Reste à payer : ' ~ co.reste|number_format(2, ',', ' ') ~ ' €' : 'Payée' }}</span></span>
+            <span class="espace-statut {{ co.reste > 0 ? 'attente' : 'present' }}" title="{{ co.reste > 0 ? 'Reste à payer' : 'Payée' }}">{{ co.reste > 0 ? '!' : '✓' }}</span>
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {% if e.stages %}
+        <a href="#stages-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone vert">{{ i.icone('stages') }}</span>
+            <span class="espace-carte-texte"><strong>Stages</strong><span>{{ e.stages|length }} {{ accord(e.stages|length, 'stage proposé', 'stages proposés') }} · {{ e.stages|filter(s => s.inscription(j))|length }} {{ accord(e.stages|filter(s => s.inscription(j))|length, 'inscription') }}</span></span>
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {% if e.amendes %}
+        {% set a_payer = e.amendes|filter(s => s.amendeAPayer) %}
+        <a href="#amendes-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone or">{{ i.icone('carton') }}</span>
+            <span class="espace-carte-texte"><strong>Amendes</strong><span>{{ a_payer ? a_payer|reduce((t, s) => t + s.amende, 0)|number_format(2, ',', ' ') ~ ' € à payer' : 'Tout est réglé' }}</span></span>
+            {% if a_payer %}<span class="espace-statut attente" title="À payer">!</span>{% endif %}
+            <span class="espace-carte-fleche" aria-hidden="true">›</span>
+        </a>
+    {% endif %}
+    {% if e.taches %}
+        {% set a_faire = e.taches|filter(t => not t.faite) %}
+        <a href="#taches-{{ j.id }}" class="espace-carte">
+            <span class="espace-carte-icone bleu">{{ i.icone('actions') }}</span>
+            <span class="espace-carte-texte"><strong>Tâches confiées</strong><span>{{ a_faire ? a_faire|length ~ ' à faire' : 'Toutes faites' }}</span></span>
+            {% if a_faire %}<span class="espace-statut attente" title="À faire">!</span>{% endif %}
             <span class="espace-carte-fleche" aria-hidden="true">›</span>
         </a>
     {% endif %}

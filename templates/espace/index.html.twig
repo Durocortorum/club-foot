@@ -145,7 +145,7 @@
             {% if e.taches %}
                 </section>
                 <section class="carte espace-rubrique">
-                <h3 id="taches">Tâches confiées à {{ j.prenom }}</h3>
+                <h3 id="taches-{{ j.id }}">Tâches confiées à {{ j.prenom }}</h3>
                 <ul class="liste-taches">
                     {% for t in e.taches %}
                         <li>
@@ -325,7 +325,7 @@
 
             </section>
             <section class="carte espace-rubrique">
-            <h3>Prochains matchs</h3>
+            <h3 id="matchs-{{ j.id }}">Prochains matchs</h3>
             {% if e.matchs %}
                 <ul class="liste-simple">
                     {% for r in e.matchs %}
@@ -343,7 +343,7 @@
             {% if e.objectifs %}
                 </section>
                 <section class="carte espace-rubrique">
-                <h3>🎯 Objectifs de la saison</h3>
+                <h3 id="objectifs-{{ j.id }}">🎯 Objectifs de la saison</h3>
                 {% for o in e.objectifs %}
                     <div class="objectif {{ o.atteint ? 'atteint' }}">
                         <div class="objectif-tete">
