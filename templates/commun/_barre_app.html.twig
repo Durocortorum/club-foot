@@ -40,7 +40,22 @@
             {% if r.messages ?? false %}<span class="pastille alerte" data-controller="nouvelles" data-nouvelles-url-value="{{ path('app_messages_etat') }}" {{ non_lus ? '' : 'hidden' }}>{{ non_lus ?: '' }}</span>{% endif %}
         </a>
     {% endfor %}
-    <button type="button" class="barre-plus" aria-expanded="false" aria-controls="navigation" data-menu-target="bouton" data-action="menu#basculer">
+    {# Pastille de « Plus » : ce qui attend dans le menu complet (tâches confiées, commandes de la boutique, demandes
+       d'accès médical, historiques demandés par un autre club) ; elle disparaît quand c'est traité. #}
+    {% set a_voir = [] %}
+    {% if is_granted('ROLE_ENCADREMENT') and not is_granted('ROLE_MEDICAL_SEUL') %}
+        {% set t = taches_ouvertes().miennes %}
+        {% if t %}{% set a_voir = a_voir|merge([t ~ ' ' ~ (t > 1 ? 'tâches confiées' : 'tâche confiée')]) %}{% endif %}
+        {% set b = is_granted('ROLE_FINANCES_LECTURE') ? boutique_a_traiter() : 0 %}
+        {% if b %}{% set a_voir = a_voir|merge([b ~ ' ' ~ (b > 1 ? 'commandes' : 'commande') ~ ' de la boutique']) %}{% endif %}
+        {% set r = recuperations_a_valider() %}
+        {% if r %}{% set a_voir = a_voir|merge([r ~ ' ' ~ (r > 1 ? 'historiques demandés' : 'historique demandé')]) %}{% endif %}
+    {% endif %}
+    {% set d = is_granted('ROLE_ADMIN') or is_granted('ROLE_MEDECIN') ? demandes_medicales() : 0 %}
+    {% if d %}{% set a_voir = a_voir|merge([d ~ ' ' ~ (d > 1 ? 'demandes' : 'demande') ~ ' d\'accès médical']) %}{% endif %}
+    {% set total_plus = a_voir|reduce((s, x) => s + (x|split(' ')|first), 0) %}
+    <button type="button" class="barre-plus" aria-expanded="false" aria-controls="navigation" data-menu-target="bouton" data-action="menu#basculer" {% if total_plus %}title="À voir : {{ a_voir|join(', ') }}"{% endif %}>
         {{ i.icone('plus') }}<span>Plus</span>
+        {% if total_plus %}<span class="pastille alerte">{{ total_plus }}</span>{% endif %}
     </button>
 </nav>

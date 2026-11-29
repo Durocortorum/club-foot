@@ -108,6 +108,8 @@ h2.titre-leger { font-weight: 400; }
     .barre-app a:hover, .barre-app button:hover, .barre-bas a:hover { text-decoration: none; }
     .icone-barre { width: 1.45rem; height: 1.45rem; flex: none; }
     .barre-app .pastille { position: absolute; top: .2rem; right: 16%; min-width: 1.1rem; padding: 0 .3rem; font-size: .68rem; }
+    /* Sur la barre sombre : pastille rouge vif, chiffre blanc, liseré de la couleur de la barre (bien visible). */
+    .barre-app .pastille, .barre-app .pastille.alerte, .barre-bas .pastille, .barre-bas .pastille.alerte { background: #e5383b; color: #fff; font-weight: 800; border: 0; box-shadow: 0 0 0 2px #0f1626; }
     .entete.ouvert .barre-plus { background: rgb(255 255 255 / .14); color: #fff; }
     /* La page s'arrête au-dessus des barres ; le bouton d'aide « ? » remonte au-dessus. */
     body:has(.barre-app) { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom)); }
