@@ -29,7 +29,7 @@ class AccesRefuse implements AccessDeniedHandlerInterface
     public function handle(Request $request, AccessDeniedException $accessDeniedException): ?Response
     {
         $utilisateur = $this->security->getUser();
-        if ($utilisateur instanceof Utilisateur && null === $this->clubCourant->club()) {
+        if ($utilisateur instanceof Utilisateur && $utilisateur->getClub() && null === $this->clubCourant->club()) {
             // Refus au niveau du pare-feu : le club n'est pas encore activé (ClubSubscriber), il faut ses couleurs et son logo.
             $this->clubCourant->activer($utilisateur->getClub());
             Rencontre::reconnaitreClub($utilisateur->getClub()->getNom());

@@ -18,6 +18,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Les droits par section (Infirmerie, Formation...) sont des rôles Symfony.
  */
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
+// Compte de l'éditeur de l'application (EDITEUR_EMAILS) : il peut n'appartenir à aucun club.
+#[ORM\AssociationOverrides([new ORM\AssociationOverride(name: 'club', joinColumns: [new ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')])])]
 #[UniqueEntity('email', message: 'Un compte existe déjà avec cette adresse e-mail.', repositoryMethod: 'tousClubs')]
 class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
@@ -302,7 +304,9 @@ class Utilisateur implements AppartientAuClub, UserInterface, PasswordAuthentica
         // Un compte famille n'a jamais de droit de l'encadrement, même s'il en restait en base.
         // Un droit médical arrivé à échéance ne compte plus.
         // Compte qui n'a que du médical (médecin, kiné...) : seulement l'Infirmerie, pas les pages de l'encadrement.
+        // Compte sans club (éditeur de l'application) : seulement la page Éditeur.
         $roles = match (true) {
+            null === $this->club => ['ROLE_SANS_CLUB'],
             $this->famille => ['ROLE_FAMILLE'],
             $this->isMedicalSeul() => [...$this->rolesEnVigueur(), 'ROLE_MEDICAL_SEUL'],
             default => [...$this->rolesEnVigueur(), 'ROLE_ENCADREMENT'],

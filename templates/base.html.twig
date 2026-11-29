@@ -40,7 +40,10 @@
                 {# Tiroir : sur ordinateur, transparent (menu et compte dans l'en-tête) ; sur téléphone, panneau ouvert par « Plus ». #}
                 <div class="voile-menu"></div>
                 <div class="tiroir">
-                {% if is_granted('ROLE_MEDICAL_SEUL') %}
+                {% if is_granted('ROLE_SANS_CLUB') %}
+                {# Compte de l'éditeur sans club : seulement la page Éditeur. #}
+                <nav class="menu menu-court" id="navigation"></nav>
+                {% elseif is_granted('ROLE_MEDICAL_SEUL') %}
                 {# Compte médical seul (médecin, kiné...) : l'Infirmerie et les dossiers médicaux, rien d'autre. #}
                 <nav class="menu menu-court" id="navigation">
                     {% if is_granted('ROLE_INFIRMERIE_LECTURE') %}<a href="{{ path('app_infirmerie_index') }}" class="{{ route starts with 'app_infirmerie' or route starts with 'app_blessure' or route starts with 'app_contact' ? 'actif' }}"><span class="ico" aria-hidden="true">🩹</span> Infirmerie</a>{% endif %}
@@ -116,11 +119,11 @@
                             <button type="submit" class="lien-bouton">Fermer</button>
                         </form>
                     {% endif %}
-                    <a href="{{ path('app_mon_compte') }}" title="Mon compte : changer mon mot de passe">{{ app.user }}</a>
+                    {% if is_granted('ROLE_SANS_CLUB') %}<span>{{ app.user }}</span>{% else %}<a href="{{ path('app_mon_compte') }}" title="Mon compte : changer mon mot de passe">{{ app.user }}</a>{% endif %}
                     <a href="{{ path('app_deconnexion') }}">Déconnexion</a>
                 </div>
                 </div>
-                {{ include('commun/_barre_app.html.twig') }}
+                {% if not is_granted('ROLE_SANS_CLUB') %}{{ include('commun/_barre_app.html.twig') }}{% endif %}
             </header>
         {% endif %}
 

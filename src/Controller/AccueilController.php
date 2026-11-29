@@ -33,6 +33,9 @@ class AccueilController extends AbstractController
         PaiementsEnLigne $paiementsEnLigne,
         \App\Service\RecuperationJoueur $recuperation,
     ): Response {
+        if ($this->isGranted('ROLE_SANS_CLUB')) {
+            return $this->redirectToRoute('app_editeur');
+        }
         if ($this->isGranted('ROLE_MEDICAL_SEUL')) {
             return $this->redirectToRoute($this->isGranted('ROLE_INFIRMERIE_LECTURE') ? 'app_infirmerie_index' : 'app_dossier_medical_index');
         }

@@ -38,6 +38,9 @@ class ClubListener
         }
         $club = $this->clubCourant->club();
         if (null === $entite->getClub()) {
+            if ($entite instanceof \App\Entity\Utilisateur && null === $club) {
+                return; // compte sans club : l'éditeur de l'application
+            }
             $entite->setClub($club ?? throw new \LogicException(\sprintf('Aucun club pour enregistrer %s.', $entite::class)));
         } elseif ($club && $entite->getClub()->getId() !== $club->getId()) {
             throw new \LogicException(\sprintf('Écriture refusée : %s appartient à un autre club.', $entite::class));

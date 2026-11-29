@@ -35,6 +35,9 @@ class ClubSubscriber implements EventSubscriberInterface
             return;
         }
         $club = $utilisateur->getClub();
+        if (null === $club) {
+            return; // compte sans club (éditeur de l'application)
+        }
         $this->clubCourant->activer($club);
         Rencontre::reconnaitreClub($club->getNom());
     }

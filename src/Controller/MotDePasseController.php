@@ -64,7 +64,7 @@ class MotDePasseController extends AbstractController
             if ($compte && $acces->emailActif() && !str_ends_with($email, '.invalid')) {
                 $lien = $this->generateUrl('app_mot_de_passe_nouveau', ['jeton' => $compte->jetonReinitialisation()], UrlGeneratorInterface::ABSOLUTE_URL);
                 $em->flush();
-                $club = $compte->getClub();
+                $club = $compte->getClub() ?? new \App\Entity\Club(); // compte sans club : nom de l'application
                 try {
                     $mailer->send($courriel->message($club, (string) $compte->getEmail(), $club->getNom() . ' : nouveau mot de passe', [
                         'titre' => 'Choisir un nouveau mot de passe',
@@ -98,7 +98,9 @@ class MotDePasseController extends AbstractController
         if (!$compte || !$compte->isJetonValide()) {
             return $this->render('security/mot_de_passe_lien_invalide.html.twig', [], new Response('', Response::HTTP_GONE));
         }
-        $clubCourant->activer($compte->getClub());
+        if ($compte->getClub()) {
+            $clubCourant->activer($compte->getClub());
+        }
 
         $form = $this->createFormBuilder()
             ->add('motDePasse', RepeatedType::class, [

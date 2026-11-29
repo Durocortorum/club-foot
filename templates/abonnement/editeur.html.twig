@@ -5,6 +5,7 @@
 {% block body %}
     <h1>Éditeur de l'application</h1>
     <p class="discret">Page réservée à l'éditeur : codes d'essai gratuit et abonnements de tous les clubs.</p>
+    {% if is_granted('ROLE_SANS_CLUB') %}<p class="petit"><a href="{{ path('app_deconnexion') }}">Déconnexion</a></p>{% endif %}
 
     <section class="carte bloc">
         <h2>Créer un code d'essai</h2>
