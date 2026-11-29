@@ -97,7 +97,7 @@ class FichesCompleteesTest extends WebTestCase
         $crawler = $client->followRedirect();
         $fiche = $crawler->filter('main')->text();
         self::assertStringContainsString('Équipes U15', $fiche);
-        self::assertStringContainsString('DiplômeBMF (obtenu le 15/06/2021)', $fiche);
+        self::assertStringContainsString("Diplôme d'entraîneurBMF (obtenu le 15/06/2021)", $fiche);
         self::assertStringContainsString('Permis B · conducteur du club : contrôlé', $fiche);
         $educateur = $em->getRepository(Educateur::class)->findOneBy(['club' => $club]);
         self::assertSame(['U15'], $educateur->getEquipes()->map(fn (Categorie $c) => $c->getNom())->toArray());
