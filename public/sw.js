@@ -77,13 +77,15 @@ self.addEventListener('push', (event) => {
     } catch (e) {
         donnees = { texte: event.data ? event.data.text() : '' };
     }
-    event.waitUntil(self.registration.showNotification(donnees.titre || 'Club', {
+    // Pastille sur l'icône de l'application : quelque chose de nouveau (le nombre exact est recalculé à l'ouverture).
+    const pastille = 'setAppBadge' in self.navigator ? self.navigator.setAppBadge().catch(() => {}) : Promise.resolve();
+    event.waitUntil(Promise.all([pastille, self.registration.showNotification(donnees.titre || 'Club', {
         body: donnees.texte || '',
         data: { url: donnees.url || '/' },
         tag: donnees.url || undefined,
         renotify: true,
         lang: 'fr',
-    }));
+    })]));
 });
 
 self.addEventListener('notificationclick', (event) => {

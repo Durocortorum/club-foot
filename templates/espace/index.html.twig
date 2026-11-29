@@ -19,6 +19,14 @@
 
     {# Accueil « Mon espace » : carte de chaque joueur et ses rubriques en grandes cartes (le détail suit plus bas). #}
     {% for e in enfants %}{{ include('espace/_accueil_joueur.html.twig', {e: e, premier_enfant: loop.first}) }}{% endfor %}
+    {# Chiffre sur l'icône de l'application : total des pastilles « à faire » des cartes (et messages non lus). #}
+    {% set a_faire = non_lus %}
+    {% for e in enfants %}
+        {% set a_faire = a_faire + e.convocations|filter(c => not c.reponse)|length + (e.etat_forme ? 0 : 1) + e.a_noter|length
+            + (e.amendes|filter(s => s.amendeAPayer) ? 1 : 0) + (e.cotisation and e.cotisation.du > 0 and e.cotisation.reste > 0 ? 1 : 0)
+            + e.taches|filter(t => not t.faite)|length %}
+    {% endfor %}
+    <span data-controller="pastille-appli" data-pastille-appli-nombre-value="{{ a_faire }}" hidden></span>
     {# Réglage du compte : e-mails reçus (Mon compte → Mes e-mails). #}
     {% import 'commun/_icones.html.twig' as ic %}
     {% set coupes = app.user.emailsCoupes|length %}
