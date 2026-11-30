@@ -24,7 +24,7 @@ class MisesAJourFff
     }
 
     /**
-     * @return list<array{categorie: Categorie, sans_score: int, classement: bool, page_calendrier: ?string, page_classement: ?string}>
+     * @return list<array{categorie: Categorie, sans_score: int, classement: bool, page_calendrier: ?string, page_classement: ?string, page_poule: ?string}>
      */
     public function aFaire(): array
     {
@@ -58,7 +58,7 @@ class MisesAJourFff
                 || (!$classement && $c->getPageFffClassement());
             if ($sansScore || $enRetard) {
                 $liste[] = ['categorie' => $c, 'sans_score' => $sansScore, 'classement' => $enRetard,
-                    'page_calendrier' => $c->getPageFffCalendrier(), 'page_classement' => $c->getPageFffClassement()];
+                    'page_calendrier' => $c->getPageFffCalendrier(), 'page_classement' => $c->getPageFffClassement(), 'page_poule' => $c->getPageFffPoule()];
             }
         }
 

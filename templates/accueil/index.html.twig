@@ -152,7 +152,8 @@
                         <span class="maj-fff-equipe"><strong>{{ m.categorie.nom }}</strong>
                             <span class="discret petit">{{ [m.sans_score ? m.sans_score ~ (m.sans_score > 1 ? ' scores manquants' : ' score manquant') : null, m.classement ? 'classement à mettre à jour' : null]|filter(v => v)|join(' · ') }}</span></span>
                         <span class="maj-fff-actions">
-                            {% if m.page_calendrier %}<a class="bouton petit" href="{{ m.page_calendrier }}" target="_blank" rel="noopener">Page FFF ↗</a>{% endif %}
+                            {% if m.page_calendrier %}<a class="bouton petit" href="{{ m.page_calendrier }}" target="_blank" rel="noopener">Page Saison ↗</a>{% endif %}
+                            {% if m.page_poule %}<a class="bouton petit" href="{{ m.page_poule }}" target="_blank" rel="noopener">Page de la poule ↗</a>{% endif %}
                             <a class="bouton petit principal" href="{{ path('app_championnat', {categorie: m.categorie.id, importer: 1}) }}#importer">Importer depuis la FFF</a>
                             {% if m.sans_score %}<a class="bouton petit" href="{{ path('app_rencontre_index', {categorie: m.categorie.id}) }}">Saisir les scores</a>{% endif %}
                         </span>

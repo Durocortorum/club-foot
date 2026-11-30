@@ -113,6 +113,19 @@ class ImportFffTest extends WebTestCase
         self::assertSame([2, 1], [$match->getButsDomicile(), $match->getButsExterieur()]);
         $client->request('GET', '/');
         self::assertSelectorNotExists('.maj-fff');
+
+        // Adresses des pages FFF enregistrées une fois dans la page Championnat : boutons « Ouvrir la page… ».
+        $poule = 'https://epreuves.fff.fr/competition/engagement/123-u17-d1/phase/1/1/resultats-et-calendrier';
+        $crawler = $client->request('GET', '/championnat?categorie=' . $categorie->getId());
+        $client->submit($crawler->selectButton('Enregistrer les adresses')->form(['page_saison' => $page, 'page_poule' => 'https://exemple.test/autre']));
+        $crawler = $client->followRedirect();
+        self::assertSelectorTextContains('.flash-erreur', 'page poule');
+        $client->submit($crawler->selectButton('Enregistrer les adresses')->form(['page_saison' => $page, 'page_poule' => $poule]));
+        $crawler = $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'Adresses FFF');
+        self::assertSame($page, $crawler->filter('.pages-fff-liens a')->eq(0)->attr('href'));
+        self::assertSame($poule, $crawler->filter('.pages-fff-liens a')->eq(1)->attr('href'));
+        self::assertNotNull($crawler->filter('#importer details[open]')->getNode(0), 'case d\'import ouverte');
     }
 
     public function testTexteDuBoutonLuParLesImports(): void

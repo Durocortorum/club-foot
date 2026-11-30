@@ -87,6 +87,30 @@
                 <span class="bouton principal">Importer {{ categorie }} depuis la FFF (classement, matchs, calendrier)</span>
                 <span class="petit rappel-import"><strong>À refaire régulièrement</strong>, par exemple chaque dimanche soir après les matchs.{% if officiel %}<br>Dernière mise à jour du classement : <strong>{{ classement.misAJourLe|date('d/m/Y') }}</strong>{% endif %}</span>
             </summary>
+            {# Pages FFF de l'équipe retenues : on les ouvre d'un clic, il ne reste qu'à copier-coller. #}
+            {% set pages_fff = categorie.pageFffCalendrier or categorie.pageFffPoule %}
+            <div class="pages-fff">
+                {% if pages_fff %}
+                    <p class="actions-ligne pages-fff-liens"><strong>1.</strong>
+                        {% if categorie.pageFffCalendrier %}<a class="bouton principal" href="{{ categorie.pageFffCalendrier }}" target="_blank" rel="noopener">Ouvrir la page Saison de {{ categorie }} ↗</a>{% endif %}
+                        {% if categorie.pageFffPoule %}<a class="bouton" href="{{ categorie.pageFffPoule }}" target="_blank" rel="noopener">Ouvrir la page de la poule ↗</a>{% endif %}
+                    </p>
+                {% endif %}
+                <details class="pages-fff-reglage" {{ pages_fff ? '' : 'open' }}>
+                    <summary class="petit">{{ pages_fff ? 'Modifier les adresses des pages FFF' : 'Une seule fois : enregistrez les adresses des pages FFF de ' ~ categorie ~ ', pour les ouvrir ensuite d\'un clic' }}</summary>
+                    <form method="post" action="{{ path('app_championnat_pages_fff') }}" class="formulaire">
+                        <input type="hidden" name="_token" value="{{ csrf_token('pages-fff') }}">
+                        <input type="hidden" name="categorie" value="{{ categorie.id }}">
+                        <input type="hidden" name="saison" value="{{ saison }}">
+                        <p class="petit discret">Sur le site de la FFF, ouvrez la page, cliquez dans la <strong>barre d'adresse</strong> tout en haut du navigateur, copiez l'adresse (<strong>Ctrl+C</strong>), puis collez-la ici (<strong>Ctrl+V</strong>).</p>
+                        <div class="champs">
+                            <div class="champ"><label for="page-saison">Page « Saison » de l'équipe</label><input type="text" inputmode="url" autocomplete="off" id="page-saison" name="page_saison" value="{{ categorie.pageFffCalendrier }}" placeholder="https://epreuves.fff.fr/…/saison" maxlength="255"></div>
+                            <div class="champ"><label for="page-poule">Page de la poule (facultatif)</label><input type="text" inputmode="url" autocomplete="off" id="page-poule" name="page_poule" value="{{ categorie.pageFffPoule }}" placeholder="https://epreuves.fff.fr/competition/…" maxlength="255"></div>
+                        </div>
+                        <div class="actions-ligne"><button class="bouton petit principal">Enregistrer les adresses</button></div>
+                    </form>
+                </details>
+            </div>
             <form method="post" action="{{ path('app_championnat_importer') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('importer-fff') }}">
                 <input type="hidden" name="categorie" value="{{ categorie.id }}">

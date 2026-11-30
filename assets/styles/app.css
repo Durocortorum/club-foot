@@ -2964,3 +2964,9 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .maj-fff-liste li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .55rem .7rem; border-radius: 10px; background: var(--fond); }
 .maj-fff-equipe { display: flex; flex-direction: column; }
 .maj-fff-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pages-fff { margin: .8rem 0; padding: .7rem .9rem; border-radius: 10px; background: var(--fond); }
+.pages-fff-liens { margin: 0 0 .5rem; align-items: center; }
+.pages-fff-reglage > summary { cursor: pointer; color: var(--bleu, #1d6fd8); }
+.pages-fff-reglage[open] > summary { margin-bottom: .5rem; }
+.pages-fff .champs { grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) { .pages-fff .champs { grid-template-columns: 1fr; } }

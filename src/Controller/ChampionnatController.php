@@ -348,6 +348,38 @@ class ChampionnatController extends AbstractController
         return [$categorie, $saison];
     }
 
+    /**
+     * Adresses des pages FFF de l'équipe (onglet « Saison », page de la poule), collées une fois : ensuite les boutons
+     * « Ouvrir la page… » y mènent directement. Le serveur ne lit pas ces pages (la FFF le refuse) : il retient l'adresse.
+     */
+    #[Route('/championnat/pages-fff', name: 'app_championnat_pages_fff', methods: ['POST'])]
+    public function pagesFff(Request $request, CategorieRepository $categories, EntityManagerInterface $em): Response
+    {
+        $p = $request->getPayload();
+        $categorie = $categories->find($p->getInt('categorie')) ?? throw $this->createNotFoundException();
+        $this->verifierEquipe($categorie);
+        if (!$this->isCsrfTokenValid('pages-fff', $p->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $erreurs = [];
+        foreach (['page_saison' => 'setPageFffCalendrier', 'page_poule' => 'setPageFffPoule'] as $champ => $methode) {
+            $adresse = trim($p->getString($champ));
+            if ('' === $adresse) {
+                $categorie->$methode(null);
+            } elseif (preg_match('#^https://([a-z0-9-]+\.)*fff\.fr/#i', $adresse) && \strlen($adresse) <= 255) {
+                $categorie->$methode($adresse);
+            } else {
+                $erreurs[] = 'page_saison' === $champ ? 'Saison' : 'poule';
+            }
+        }
+        $em->flush();
+        $this->addFlash($erreurs ? 'erreur' : 'succes', $erreurs
+            ? \sprintf('Adresse non retenue (page %s) : copiez l\'adresse d\'une page du site de la FFF, qui commence par https:// et contient fff.fr.', implode(' et ', $erreurs))
+            : \sprintf('Adresses FFF de %s enregistrées : les boutons « Ouvrir la page » y mènent maintenant directement.', $categorie));
+
+        return $this->redirectToRoute('app_championnat', ['categorie' => $categorie->getId(), 'saison' => $p->getString('saison'), 'importer' => 1, '_fragment' => 'importer']);
+    }
+
     private function verifierEquipe(Categorie $categorie): void
     {
         $secteurs = $this->activite->secteursMatchsModifiables();

@@ -91,6 +91,10 @@ class Categorie implements AppartientAuClub
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $pageFffClassement = null;
 
+    /** Page de la poule sur le site de la FFF (matchs et scores de toutes les équipes du groupe). */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $pageFffPoule = null;
+
     /** Dernier import du calendrier et des résultats (FFF ou copier-coller), pour le rappel de mise à jour. */
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $resultatsMisAJourLe = null;
@@ -255,6 +259,18 @@ class Categorie implements AppartientAuClub
     public function setPageFffClassement(?string $page): static
     {
         $this->pageFffClassement = $page;
+
+        return $this;
+    }
+
+    public function getPageFffPoule(): ?string
+    {
+        return $this->pageFffPoule;
+    }
+
+    public function setPageFffPoule(?string $page): static
+    {
+        $this->pageFffPoule = $page;
 
         return $this;
     }
