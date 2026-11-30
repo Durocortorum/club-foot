@@ -48,8 +48,8 @@
      l'autre page, puis affichera Club Foot. */
   var fenetre = null;
   if (pages.some(function (u) { return u !== ici; })) {
-    var l = Math.max(0, (screen.availWidth - 480) / 2), t = Math.max(0, (screen.availHeight - 380) / 2);
-    fenetre = window.open('about:blank', 'clubfoot', 'width=480,height=380,left=' + l + ',top=' + t);
+    var l = Math.max(0, (screen.availWidth - 1000) / 2), t = Math.max(0, (screen.availHeight - 760) / 2);
+    fenetre = window.open('about:blank', 'clubfoot', 'width=1000,height=760,left=' + l + ',top=' + t);
   }
   var progression = function (i, fraction, etape) {
     var pct = Math.min(99, Math.round(100 * (i + Math.min(0.97, fraction)) / pages.length));
@@ -124,6 +124,7 @@
     }
     if (!fenetre || fenetre.closed) { textes.push(''); return suivante(i + 1); }
     fenetre.location.href = pages[i];
+    try { fenetre.focus(); } catch (e) { /* rien */ }
     setTimeout(function () { lire(fenetre, i, function (t) { textes.push(t); suivante(i + 1); }); }, 1500);
   };
   voile(document);
