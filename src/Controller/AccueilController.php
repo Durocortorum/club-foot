@@ -32,6 +32,7 @@ class AccueilController extends AbstractController
         VehiculeRepository $vehicules,
         PaiementsEnLigne $paiementsEnLigne,
         \App\Service\RecuperationJoueur $recuperation,
+        \App\Service\MisesAJourFff $misesAJourFff,
     ): Response {
         if ($this->isGranted('ROLE_SANS_CLUB')) {
             return $this->redirectToRoute('app_editeur');
@@ -74,6 +75,8 @@ class AccueilController extends AbstractController
             'stages' => $stages->entre($aujourdhui, $aujourdhui->modify('+' . TableauAccueil::HORIZON . ' days'), $equipes),
             'libelles' => Categorie::SECTEURS,
             'etapes' => $etapes,
+            // Résultats et classements de championnat à mettre à jour (avec les pages FFF retenues).
+            'mises_a_jour_fff' => $misesAJourFff->aFaire(),
             // Ancien club : historiques demandés par d'autres clubs (familles sans adresse e-mail), à valider.
             'recuperations' => $this->isGranted('ROLE_ADMIN') ? \count($recuperation->aValiderPar($this->getUser()->getClub())) : 0,
             'etapes_faites' => \count(array_filter($etapes, fn (array $e) => $e['fait'])),

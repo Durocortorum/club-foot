@@ -258,6 +258,7 @@ class RencontreController extends AbstractController
         $scores = !$request->isMethod('POST') || $donnees->getBoolean('scores');
         $analyse = null;
         $deja = [];
+        $aCompleter = []; // matchs déjà enregistrés sans score, dont le calendrier donne le score
 
         if ($request->isMethod('POST') && $this->isCsrfTokenValid('importer-matchs', $donnees->getString('_token'))) {
             if (!$categorie) {
@@ -276,6 +277,10 @@ class RencontreController extends AbstractController
                 foreach ($analyse['matchs'] as $i => $m) {
                     if ($existant = $rencontres->findOneBy(['categorie' => $categorie, 'date' => $m['date']])) {
                         $deja[$i] = $existant;
+                        // Résultat arrivé depuis l'import du calendrier : score à ajouter (même lieu, pas encore de score).
+                        if ($scores && null !== $m['butsDomicile'] && null === $existant->getButsDomicile() && $existant->isADomicile() === $m['aDomicile']) {
+                            $aCompleter[$i] = $existant;
+                        }
                     }
                 }
             }
@@ -301,6 +306,21 @@ class RencontreController extends AbstractController
                     $em->persist($r);
                     $crees[] = $r;
                 }
+                // Scores des matchs déjà enregistrés (cochés dans l'aperçu).
+                $completes = 0;
+                $aMettre = array_map('intval', $donnees->all('scores_maj'));
+                foreach ($aCompleter as $i => $existant) {
+                    if (\in_array($i, $aMettre, true)) {
+                        $existant->setButsDomicile($analyse['matchs'][$i]['butsDomicile'])->setButsExterieur($analyse['matchs'][$i]['butsExterieur']);
+                        ++$completes;
+                    }
+                }
+                $em->flush();
+                // Page FFF de l'équipe (bouton « ➜ Club Foot ») : retenue pour le rappel de mise à jour.
+                if ($pageFff = $this->pageFff($donnees->getString('fff_src'))) {
+                    $categorie->setPageFffCalendrier($pageFff);
+                }
+                $categorie->setResultatsMisAJourLe(new \DateTimeImmutable());
                 $em->flush();
                 // Retenu pour pouvoir annuler tout l'import depuis la liste des matchs.
                 $request->getSession()->set(self::DERNIER_IMPORT, [
@@ -308,7 +328,8 @@ class RencontreController extends AbstractController
                     'categorie' => (string) $categorie,
                     'le' => time(),
                 ]);
-                $this->addFlash('succes', \sprintf('%d match%s importé%s pour %s.', \count($crees), \count($crees) > 1 ? 's' : '', \count($crees) > 1 ? 's' : '', $categorie));
+                $this->addFlash('succes', \sprintf('%d match%s importé%s pour %s%s.', \count($crees), \count($crees) > 1 ? 's' : '', \count($crees) > 1 ? 's' : '', $categorie,
+                    $completes ? \sprintf(', %d score%s ajouté%s', $completes, $completes > 1 ? 's' : '', $completes > 1 ? 's' : '') : ''));
 
                 return $this->redirectToRoute('app_rencontre_index', [
                     'categorie' => $categorie->getId(),
@@ -326,7 +347,15 @@ class RencontreController extends AbstractController
             'scores' => $scores,
             'analyse' => $analyse,
             'deja' => $deja,
+            'a_completer' => $aCompleter,
+            'fff_src' => $donnees->getString('fff_src'),
         ]);
+    }
+
+    /** Adresse d'une page du site de la FFF (epreuves.fff.fr), ou null. */
+    private function pageFff(string $adresse): ?string
+    {
+        return preg_match('#^https://epreuves\.fff\.fr/#', $adresse) && \strlen($adresse) <= 255 ? $adresse : null;
     }
 
     /**

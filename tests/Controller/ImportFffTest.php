@@ -23,6 +23,7 @@ class ImportFffTest extends WebTestCase
         if ($this->clubId) {
             $connexion = static::getContainer()->get(EntityManagerInterface::class)->getConnection();
             $connexion->executeStatement('DELETE FROM utilisateur WHERE club_id = ?', [$this->clubId]);
+            $connexion->executeStatement('DELETE FROM rencontre WHERE club_id = ?', [$this->clubId]);
             $connexion->executeStatement('DELETE FROM categorie WHERE club_id = ?', [$this->clubId]);
             $connexion->executeStatement('DELETE FROM club WHERE id = ?', [$this->clubId]);
         }
@@ -51,6 +52,66 @@ class ImportFffTest extends WebTestCase
         // Formulaire prêt pour les deux imports (jetons des deux formulaires).
         self::assertNotEmpty($crawler->filter('input[data-calendrier]')->attr('data-calendrier'));
         self::assertNotEmpty($crawler->filter('input[data-classement]')->attr('data-classement'));
+    }
+
+    /**
+     * Réimport depuis la FFF : les scores arrivés depuis sont ajoutés aux matchs déjà enregistrés ; la page FFF de
+     * l'équipe est retenue, et l'accueil rappelle les scores manquants avec un lien vers elle.
+     */
+    public function testScoresAjoutesEtRappel(): void
+    {
+        $client = static::createClient();
+        $id = bin2hex(random_bytes(4));
+        $admin = (new Utilisateur())->setEmail("admin-$id@exemple.test")->setNom('Test')->setPrenom('Admin');
+        $club = (new Club())->setNom("Club Test $id");
+        static::getContainer()->get(CreationClub::class)->creer($club, $admin, 'motdepasse-admin');
+        $this->clubId = $club->getId();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $categorie = $em->getRepository(\App\Entity\Categorie::class)->findOneBy(['club' => $club, 'nom' => 'U17']);
+        $page = 'https://epreuves.fff.fr/competition/club/1-test/equipe/2026_1_U17_1/saison';
+        $j1 = (new \DateTimeImmutable('today -10 days'))->format('d/m/Y');
+        $j2 = (new \DateTimeImmutable('today -3 days'))->format('d/m/Y');
+        $calendrier = fn (string $milieu) => implode("\n\n", [
+            "$j1 - 15h00\nCHAMPIONNAT U17 D1 Journée 1\nFC ALPHA\n1 - 2\nREIMS U17",
+            "$j2 - 15h00\nCHAMPIONNAT U17 D1 Journée 2\nREIMS U17\n$milieu\nFC BETA",
+        ]);
+        $client->loginUser($admin);
+        $envoyer = function (string $texte, string $action, array $plus = []) use ($client, $categorie, $page) {
+            $crawler = $client->request('GET', '/matchs/importer');
+            $client->request('POST', '/matchs/importer', [
+                '_token' => $crawler->filter('form input[name="_token"]')->first()->attr('value'),
+                'texte' => $texte, 'action' => $action, 'categorie' => $categorie->getId(), 'competition' => 'Championnat',
+                'scores' => '1', 'saison' => '', 'fff_src' => $page,
+            ] + $plus);
+        };
+
+        // Premier import : le 2e match n'a pas encore de score.
+        $envoyer($calendrier('15:00'), 'importer', ['lignes' => ['0', '1']]);
+        $em->clear();
+        $categorie = $em->find(\App\Entity\Categorie::class, $categorie->getId());
+        self::assertSame($page, $categorie->getPageFffCalendrier());
+        self::assertNotNull($categorie->getResultatsMisAJourLe());
+        $matchs = $em->getRepository(\App\Entity\Rencontre::class)->findBy(['categorie' => $categorie], ['date' => 'ASC']);
+        self::assertCount(2, $matchs);
+        self::assertNull($matchs[1]->getButsDomicile());
+
+        // Accueil : rappel du score manquant, avec la page FFF.
+        $crawler = $client->request('GET', '/');
+        self::assertSelectorTextContains('.maj-fff', 'U17');
+        self::assertSelectorTextContains('.maj-fff', '1 score manquant');
+        self::assertSame($page, $crawler->filter('.maj-fff a.principal')->attr('href'));
+
+        // Réimport : le score arrivé depuis est proposé, puis ajouté.
+        $envoyer($calendrier('2 - 1'), 'analyser');
+        self::assertSelectorTextContains('#apercu', 'score à ajouter');
+        $envoyer($calendrier('2 - 1'), 'importer', ['scores_maj' => ['1']]);
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', '1 score ajouté');
+        $em->clear();
+        $match = $em->find(\App\Entity\Rencontre::class, $matchs[1]->getId());
+        self::assertSame([2, 1], [$match->getButsDomicile(), $match->getButsExterieur()]);
+        $client->request('GET', '/');
+        self::assertSelectorNotExists('.maj-fff');
     }
 
     public function testTexteDuBoutonLuParLesImports(): void

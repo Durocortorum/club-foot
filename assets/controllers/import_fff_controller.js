@@ -6,7 +6,7 @@ import { Controller } from '@hotwired/stimulus';
  * dans ce navigateur), puis envoie le texte à l'import des matchs ou du classement habituel.
  */
 export default class extends Controller {
-    static targets = ['recu', 'titre', 'resume', 'formulaire', 'jeton', 'texte', 'action', 'categorie'];
+    static targets = ['recu', 'titre', 'resume', 'formulaire', 'jeton', 'texte', 'action', 'categorie', 'source'];
     static values = { calendrier: String, classement: String };
 
     connect() {
@@ -22,6 +22,8 @@ export default class extends Controller {
         this.jetonTarget.value = this.jetonTarget.dataset[type];
         this.actionTarget.value = calendrier ? 'analyser' : 'lire';
         this.texteTarget.value = texte;
+        // Page FFF de l'équipe : retenue par Club Foot pour le rappel de mise à jour (bouton « Ouvrir la page FFF »).
+        this.sourceTarget.value = this.src;
         const nombre = calendrier ? texte.split(/\n\s*\n/).length : texte.split('\n').length;
         this.titreTarget.textContent = calendrier ? 'Calendrier reçu de la FFF' : 'Classement reçu de la FFF';
         this.resumeTarget.textContent = (p.get('titre') ? p.get('titre') + ' · ' : '')

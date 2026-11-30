@@ -128,6 +128,7 @@
                 <input type="hidden" name="categorie" value="{{ categorie.id }}">
                 <input type="hidden" name="saison" value="{{ saison }}">
                 <textarea name="texte" hidden>{{ texte }}</textarea>
+                {% if fff_src %}<input type="hidden" name="fff_src" value="{{ fff_src }}">{% endif %}
                 <h3>{{ apercu|length }} équipes reconnues</h3>
                 <p class="discret petit">Vérifiez avant d'enregistrer : le classement actuel sera remplacé.</p>
                 {{ t.tableau(apercu) }}

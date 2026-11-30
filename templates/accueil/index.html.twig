@@ -139,6 +139,35 @@
     {% endif %}
     </div>
 
+    {# Rappel : résultats et classements de championnat à mettre à jour, avec les pages FFF retenues par « ➜ Club Foot ». #}
+    {% if mises_a_jour_fff %}
+        <section class="carte maj-fff">
+            <div class="premiers-pas-entete">
+                <h2><span aria-hidden="true">🔄</span> Résultats et classements à mettre à jour</h2>
+            </div>
+            <p class="discret petit">Ouvrez la page de l'équipe sur le site de la FFF, puis cliquez sur <strong>« ➜ Club Foot »</strong> dans vos favoris : les scores et le classement arrivent en un clic. <a href="{{ path('app_import_fff') }}">Installer le bouton</a></p>
+            <ul class="maj-fff-liste">
+                {% for m in mises_a_jour_fff %}
+                    <li>
+                        <span class="maj-fff-equipe"><strong>{{ m.categorie.nom }}</strong>
+                            <span class="discret petit">{{ [m.sans_score ? m.sans_score ~ (m.sans_score > 1 ? ' scores manquants' : ' score manquant') : null, m.classement ? 'classement à mettre à jour' : null]|filter(v => v)|join(' · ') }}</span></span>
+                        <span class="maj-fff-actions">
+                            {% if m.sans_score %}
+                                {% if m.page_calendrier %}<a class="bouton petit principal" href="{{ m.page_calendrier }}" target="_blank" rel="noopener">Résultats sur la FFF ↗</a>
+                                {% else %}<a class="bouton petit" href="{{ path('app_import_fff') }}">Importer les résultats</a>{% endif %}
+                                <a class="bouton petit" href="{{ path('app_rencontre_index', {categorie: m.categorie.id}) }}">Saisir les scores</a>
+                            {% endif %}
+                            {% if m.classement %}
+                                {% if m.page_classement %}<a class="bouton petit principal" href="{{ m.page_classement }}" target="_blank" rel="noopener">Classement sur la FFF ↗</a>
+                                {% else %}<a class="bouton petit" href="{{ path('app_championnat', {categorie: m.categorie.id}) }}">Mettre à jour le classement</a>{% endif %}
+                            {% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     {# La semaine en trois cartes. #}
     <div class="accueil-cartes">
         <section class="carte accueil-carte">

@@ -21,6 +21,7 @@
             <form method="post" class="formulaire" data-import-fff-target="formulaire" data-action="import-fff#envoyer" data-turbo="false">
                 <input type="hidden" name="_token" value="" data-import-fff-target="jeton" data-calendrier="{{ csrf_token('importer-matchs') }}" data-classement="{{ csrf_token('classement') }}">
                 <input type="hidden" name="texte" data-import-fff-target="texte">
+                <input type="hidden" name="fff_src" data-import-fff-target="source">
                 <input type="hidden" name="action" data-import-fff-target="action">
                 <input type="hidden" name="competition" value="Championnat">
                 <input type="hidden" name="scores" value="1">

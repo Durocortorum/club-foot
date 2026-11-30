@@ -84,6 +84,17 @@ class Categorie implements AppartientAuClub
     #[Assert\Range(min: 10, max: 120)]
     private ?int $dureeMatch = null;
 
+    /** Pages de l'équipe sur le site de la FFF (« Saison » et « Classement détaillé »), retenues par le bouton « ➜ Club Foot ». */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $pageFffCalendrier = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $pageFffClassement = null;
+
+    /** Dernier import du calendrier et des résultats (FFF ou copier-coller), pour le rappel de mise à jour. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $resultatsMisAJourLe = null;
+
     /**
      * Éducateur responsable des matchs choisi à la main par l'administrateur. Vide : le ou les éducateurs de
      * l'équipe (fiches Encadrement) qui ont un compte, voir ResponsablesMatchs.
@@ -222,6 +233,42 @@ class Categorie implements AppartientAuClub
     public static function nomFeminin(?string $nom): bool
     {
         return (bool) preg_match('/f[ée]minin|\bfilles?\b|\bf\d*$/iu', trim((string) $nom));
+    }
+
+    public function getPageFffCalendrier(): ?string
+    {
+        return $this->pageFffCalendrier;
+    }
+
+    public function setPageFffCalendrier(?string $page): static
+    {
+        $this->pageFffCalendrier = $page;
+
+        return $this;
+    }
+
+    public function getPageFffClassement(): ?string
+    {
+        return $this->pageFffClassement;
+    }
+
+    public function setPageFffClassement(?string $page): static
+    {
+        $this->pageFffClassement = $page;
+
+        return $this;
+    }
+
+    public function getResultatsMisAJourLe(): ?\DateTimeImmutable
+    {
+        return $this->resultatsMisAJourLe;
+    }
+
+    public function setResultatsMisAJourLe(?\DateTimeImmutable $le): static
+    {
+        $this->resultatsMisAJourLe = $le;
+
+        return $this;
     }
 
     public function getDureeMatch(): ?int

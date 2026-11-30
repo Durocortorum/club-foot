@@ -63,6 +63,10 @@ class ChampionnatController extends AbstractController
                 $this->verifierEquipe($categorie); // droit « modifier » du secteur
                 $classement ??= (new Classement($categorie, $saison))->setClub($categorie->getClub());
                 $em->persist($classement->setLignes($apercu));
+                // Page « Classement détaillé » de la FFF (bouton « ➜ Club Foot ») : retenue pour le rappel de mise à jour.
+                if (preg_match('#^https://epreuves\.fff\.fr/#', $src = $donnees->getString('fff_src')) && \strlen($src) <= 255) {
+                    $categorie->setPageFffClassement($src);
+                }
                 $em->flush();
                 $this->addFlash('succes', \sprintf('Classement %s enregistré (%d équipes).', $categorie, \count($apercu)));
 
@@ -107,6 +111,7 @@ class ChampionnatController extends AbstractController
             'equipes' => $this->equipesDeLaPoule($classement, $resultats),
             'apercu' => $apercu ? $this->marquerLeClub($apercu) : null,
             'texte' => $texte,
+            'fff_src' => $request->isMethod('POST') ? $donnees->getString('fff_src') : '',
             'matchs' => $matchs,
             'forme' => \array_slice($joues, -5),
             'prochain' => $prochain,

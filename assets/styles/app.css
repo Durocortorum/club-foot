@@ -2957,3 +2957,10 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 @keyframes visite-monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (max-width: 480px) { .visite-diapo { padding: 1.8rem 1.1rem .8rem; } .visite-pied { padding: .8rem; flex-wrap: wrap; } .visite-points-nav { order: -1; flex-basis: 100%; } .visite-pied .bouton { white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .visite[open], .visite-diapo.active .visite-icone, .visite-diapo.active .visite-points li { animation: none; } .visite-diapo { transition: none; } }
+/* Accueil : résultats et classements de championnat à mettre à jour (pages FFF retenues). */
+.maj-fff { margin: 1rem 0 1.5rem; border-left: 4px solid #f0a500; }
+.maj-fff h2 { margin: 0; font-size: 1.1rem; }
+.maj-fff-liste { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.maj-fff-liste li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .55rem .7rem; border-radius: 10px; background: var(--fond); }
+.maj-fff-equipe { display: flex; flex-direction: column; }
+.maj-fff-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
