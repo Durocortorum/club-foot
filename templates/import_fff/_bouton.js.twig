@@ -16,8 +16,8 @@
   var hauteur = 0, stable = 0, tours = 0;
   var envoyer = function () {
     window.scrollTo(0, 0);
-    var texte = (document.body.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
     info.remove();
+    var texte = (document.body.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
     window.__clubFoot = 0;
     if (texte.length < 50) {
       alert('Club Foot : la page semble vide. Attendez qu\'elle soit affichée, puis cliquez de nouveau sur ce bouton.');
@@ -33,13 +33,17 @@
     /* Nouvel onglet ; s'il est bloqué par le navigateur, dans le même onglet. */
     if (!window.open(adresse, '_blank')) { location.href = adresse; }
   };
-  /* Défilement jusqu'en bas, jusqu'à ce que la page ne grandisse plus (matchs chargés au fur et à mesure). */
+  /* Défilement jusqu'en bas, jusqu'à ce que la page ne grandisse plus pendant 4 secondes (la FFF charge les
+     semaines suivantes au fur et à mesure, parfois lentement) ; un petit retour en arrière relance le chargement. */
   var descendre = function () {
-    window.scrollTo(0, document.body.scrollHeight);
-    tours++;
-    if (document.body.scrollHeight === hauteur) { stable++; } else { stable = 0; hauteur = document.body.scrollHeight; }
-    info.textContent = 'Club Foot : lecture de la page… ' + Math.min(99, tours * 6) + ' %';
-    if (stable >= 3 || tours >= 40) { setTimeout(envoyer, 300); } else { setTimeout(descendre, 400); }
+    window.scrollTo(0, document.body.scrollHeight - window.innerHeight - 400);
+    setTimeout(function () {
+      window.scrollTo(0, document.body.scrollHeight);
+      tours++;
+      if (document.body.scrollHeight === hauteur) { stable++; } else { stable = 0; hauteur = document.body.scrollHeight; }
+      info.textContent = 'Club Foot : lecture de la page… ne touchez à rien (' + tours + ')';
+      if (stable >= 5 || tours >= 90) { setTimeout(envoyer, 500); } else { setTimeout(descendre, 650); }
+    }, 150);
   };
   descendre();
 })();
