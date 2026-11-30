@@ -52,6 +52,10 @@ export default class extends Controller {
         this.texteTarget.value = texte;
         this.sourceTarget.value = this.src;
         this.titreTarget.textContent = 'Page reçue de la FFF';
+        const bouton = this.formulaireTarget.querySelector('button[type="submit"]');
+        if (bouton) {
+            bouton.textContent = 'Importer'; // import direct, sans aperçu
+        }
         const sansFin = (u) => u.replace(/\/+$/, '');
         const base = (u) => sansFin(u).replace(/\/[^/]*$/, '');
         const pages = this.pagesValue || {};

@@ -29,7 +29,9 @@
     p.set('src', location.href.split('#')[0]);
     var h = document.querySelector('h1');
     p.set('titre', ((h && h.textContent) || document.title).replace(/\s+/g, ' ').trim());
-    window.open(A + '#' + p.toString(), '_blank');
+    var adresse = A + '#' + p.toString();
+    /* Nouvel onglet ; s'il est bloqué par le navigateur, dans le même onglet. */
+    if (!window.open(adresse, '_blank')) { location.href = adresse; }
   };
   /* Défilement jusqu'en bas, jusqu'à ce que la page ne grandisse plus (matchs chargés au fur et à mesure). */
   var descendre = function () {
