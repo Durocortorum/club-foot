@@ -1,24 +1,23 @@
 {#
   Code du bouton « ➜ Club Foot » (favori) : sur une page du site de la FFF, dans le navigateur de l'utilisateur.
   Sur un des onglets d'une équipe ou d'une poule (« Résultats / calendrier », « Classement détaillé », « Saison »),
-  il lit les deux pages utiles, « Saison » (tous les matchs et scores) et « Classement détaillé » : celle qui est
-  affichée directement, l'autre dans une petite fenêtre ouverte au moment du clic (la FFF refuse d'être affichée
-  dans un cadre). Chaque page est défilée jusqu'en bas (les semaines s'affichent au fur et à mesure), puis son texte
-  est lu comme Ctrl+A et Ctrl+C. Pendant ce temps, un écran Club Foot avec le pourcentage recouvre les pages (on ne
-  les voit pas défiler). Les pages, séparées par « ===== CLUB FOOT PAGE ===== », sont ouvertes dans Club Foot
-  (page import_fff, dans la petite fenêtre agrandie), qui les envoie à l'import unique de la page Championnat.
-  Ailleurs (autre page FFF), seule la page affichée est lue.
+  il lit les deux pages utiles, « Saison » (tous les matchs et scores) et « Classement détaillé », dans la même page :
+  le site de la FFF change d'onglet sans recharger la page, le bouton clique donc lui-même sur chaque onglet. Chaque
+  page est défilée jusqu'en bas (les semaines s'affichent au fur et à mesure), puis son texte est lu comme Ctrl+A et
+  Ctrl+C. Pendant ce temps, un écran Club Foot avec le pourcentage recouvre la page. Les pages, séparées par
+  « ===== CLUB FOOT PAGE ===== », sont ouvertes dans Club Foot (page import_fff), qui les envoie à l'import unique
+  de la page Championnat. Sans ces onglets (autre page FFF), seule la page affichée est lue.
   Les données passent dans l'ancre (#…) de l'adresse : elles ne sont envoyées à aucun serveur au passage.
 #}
 (function () {
   var A = {{ adresse|json_encode|raw }};
   if (window.__clubFoot) { return; }
   window.__clubFoot = 1;
-  /* Écran de progression qui recouvre une page (la page FFF et la petite fenêtre). */
-  var voile = function (doc) {
-    var v = doc.getElementById('clubfoot-voile');
-    if (v || !doc.body) { return v; }
-    v = doc.createElement('div');
+  /* Écran de progression qui recouvre la page. */
+  var voile = function () {
+    var v = document.getElementById('clubfoot-voile');
+    if (v) { return v; }
+    v = document.createElement('div');
     v.id = 'clubfoot-voile';
     v.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#f3f6fb;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,system-ui,sans-serif;color:#1d1d1f';
     v.innerHTML = '<div style="width:min(420px,86vw);text-align:center"><div style="font:800 26px sans-serif;color:#1d6fd8">➜ Club Foot</div>'
@@ -26,107 +25,97 @@
       + '<div style="height:14px;border-radius:99px;background:#dde5f2;overflow:hidden"><div class="cf-barre" style="height:100%;width:0;background:#1d6fd8;border-radius:99px;transition:width .4s"></div></div>'
       + '<div class="cf-pct" style="margin-top:10px;font:700 22px sans-serif">0 %</div>'
       + '<div class="cf-etape" style="margin-top:6px;font-size:14px;color:#5f6368">Lecture des matchs et du classement</div>'
-      + '<div style="margin-top:18px;font-size:13px;color:#5f6368">Ne fermez pas cette page, ça prend moins d\'une minute.</div></div>';
-    doc.body.appendChild(v);
+      + '<div style="margin-top:18px;font-size:13px;color:#5f6368">Ne touchez à rien, ça prend moins d\'une minute.</div></div>';
+    document.body.appendChild(v);
     return v;
   };
   var pourcent = 0;
-  var afficher = function (doc, pct, etape) {
-    var v = voile(doc);
-    if (!v) { return; }
-    v.querySelector('.cf-barre').style.width = pct + '%';
-    v.querySelector('.cf-pct').textContent = pct + ' %';
+  var afficher = function (pct, etape) {
+    var v = voile();
+    pourcent = Math.max(pourcent, pct);
+    v.querySelector('.cf-barre').style.width = pourcent + '%';
+    v.querySelector('.cf-pct').textContent = pourcent + ' %';
     if (etape) { v.querySelector('.cf-etape').textContent = etape; }
   };
-  var ici = location.href.split('#')[0].split('?')[0].replace(/\/+$/, '');
-  var dernier = ici.split('/').pop();
-  var onglet = /^(accueil|saison|classement|statistiques|calendrier|resultats?|resultats?-et-calendrier|resultat-calendrier)$/.test(dernier);
-  var racine = onglet ? ici.replace(/\/[^\/]*$/, '') : null;
-  var pages = racine ? [racine + '/saison', racine + '/classement'] : [ici];
-  var noms = { saison: 'des matchs et des scores', classement: 'du classement' };
-  /* Petite fenêtre au centre, ouverte tout de suite (pendant le clic, sinon le navigateur la bloque) : elle lira
-     l'autre page, puis affichera Club Foot. */
-  var fenetre = null;
-  if (pages.some(function (u) { return u !== ici; })) {
-    var l = Math.max(0, (screen.availWidth - 1000) / 2), t = Math.max(0, (screen.availHeight - 760) / 2);
-    fenetre = window.open('about:blank', 'clubfoot', 'width=1000,height=760,left=' + l + ',top=' + t);
-  }
-  var progression = function (i, fraction, etape) {
-    var pct = Math.min(99, Math.round(100 * (i + Math.min(0.97, fraction)) / pages.length));
-    pourcent = Math.max(pourcent, pct);
-    afficher(document, pourcent, etape);
-    try { if (fenetre && !fenetre.closed) { afficher(fenetre.document, pourcent, etape); } } catch (e) { /* page en chargement */ }
+  var adresse = function () { return location.href.split('#')[0].split('?')[0].replace(/\/+$/, ''); };
+  var depart = adresse();
+  /* Lien d'un onglet de la page (« saison », « classement »), d'après la fin de son adresse. */
+  var onglet = function (nom) {
+    var liens = Array.prototype.filter.call(document.querySelectorAll('a[href]'), function (a) {
+      return a.href.split('#')[0].split('?')[0].replace(/\/+$/, '').split('/').pop() === nom;
+    });
+    return liens[0] || null;
   };
+  var etapes = [];
+  if (onglet('saison') || /\/saison$/.test(depart)) { etapes.push({ nom: 'saison', libelle: 'Lecture des matchs et des scores' }); }
+  if (onglet('classement') || /\/classement$/.test(depart)) { etapes.push({ nom: 'classement', libelle: 'Lecture du classement' }); }
+  if (!etapes.length) { etapes.push({ nom: null, libelle: 'Lecture de la page' }); }
   var textes = [];
-  /* Lit une fenêtre en la défilant jusqu'en bas, jusqu'à ce qu'elle ne grandisse plus pendant 4 secondes ; un petit
-     retour en arrière relance le chargement des semaines suivantes. L'écran de progression est retiré juste avant
-     la lecture du texte. */
-  var lire = function (win, i, fin) {
+  /* Défile la page jusqu'en bas, jusqu'à ce qu'elle ne grandisse plus pendant 4 secondes ; un petit retour en arrière
+     relance le chargement des semaines suivantes. L'écran est retiré juste le temps de lire le texte. */
+  var lire = function (i, fin) {
     var hauteur = 0, stable = 0, tours = 0;
     var pas = function () {
-      var b;
-      try { b = win.document.body; } catch (e) { b = null; }
-      if (!b || win.document.readyState !== 'complete') { if (++tours > 60) { return fin(''); } progression(i, tours / 60 * 0.3); return setTimeout(pas, 500); }
-      voile(win.document);
-      win.scrollTo(0, b.scrollHeight - win.innerHeight - 400);
+      var b = document.body;
+      window.scrollTo(0, b.scrollHeight - window.innerHeight - 400);
       setTimeout(function () {
-        win.scrollTo(0, b.scrollHeight);
+        window.scrollTo(0, b.scrollHeight);
         tours++;
         if (b.scrollHeight === hauteur && (b.innerText || '').length > 300) { stable++; } else { stable = 0; hauteur = b.scrollHeight; }
-        progression(i, 0.3 + 0.7 * Math.max(stable / 5, Math.min(tours / 40, 0.8)));
+        afficher(Math.min(99, Math.round(100 * (i + 0.15 + 0.8 * Math.max(stable / 5, Math.min(tours / 40, 0.8))) / etapes.length)));
         if (stable >= 5 || tours >= 90) {
-          win.scrollTo(0, 0);
-          var v = win.document.getElementById('clubfoot-voile');
+          window.scrollTo(0, 0);
+          var v = document.getElementById('clubfoot-voile');
           if (v) { v.remove(); }
           var texte = b.innerText || '';
-          if (win === window) { voile(document); afficher(document, pourcent); }
+          voile();
+          afficher(pourcent);
           fin(texte);
         } else { setTimeout(pas, 650); }
       }, 150);
     };
     pas();
   };
+  /* Va sur l'onglet voulu (clic sur son lien : la FFF change de page sans recharger), puis attend qu'il s'affiche. */
+  var allerA = function (nom, fin) {
+    if (!nom || adresse().split('/').pop() === nom) { return fin(); }
+    var lien = onglet(nom);
+    if (!lien) { return fin(); }
+    lien.click();
+    var essais = 0;
+    var attendre = function () {
+      essais++;
+      if ((adresse().split('/').pop() === nom && essais >= 4) || essais > 40) { return setTimeout(fin, 1200); }
+      setTimeout(attendre, 300);
+    };
+    attendre();
+  };
   var envoyer = function () {
     window.__clubFoot = 0;
     var texte = textes.map(function (t) { return t.replace(/\n{3,}/g, '\n\n').trim(); })
       .filter(function (t) { return t.length >= 50; }).join('\n===== CLUB FOOT PAGE =====\n');
-    var v = document.getElementById('clubfoot-voile');
     if (!texte) {
+      var v = document.getElementById('clubfoot-voile');
       if (v) { v.remove(); }
-      if (fenetre) { fenetre.close(); }
       alert('Club Foot : la page semble vide. Attendez qu\'elle soit affichée, puis cliquez de nouveau sur ce bouton.');
       return;
     }
     var p = new URLSearchParams();
     p.set('type', 'page');
     p.set('texte', texte);
-    p.set('src', ici);
+    p.set('src', adresse());
     var h = document.querySelector('h1');
     p.set('titre', ((h && h.textContent) || document.title).replace(/\s+/g, ' ').trim());
-    var adresse = A + '#' + p.toString();
-    afficher(document, 100, 'Terminé : Club Foot enregistre l\'import…');
-    setTimeout(function () { if (v) { v.remove(); } }, 2500);
-    /* Club Foot s'affiche dans la petite fenêtre agrandie, sinon dans un nouvel onglet, sinon dans cet onglet. */
-    if (fenetre && !fenetre.closed) {
-      try { fenetre.resizeTo(1150, 850); fenetre.moveTo(Math.max(0, (screen.availWidth - 1150) / 2), Math.max(0, (screen.availHeight - 850) / 2)); } catch (e) { /* taille gardée */ }
-      fenetre.location.href = adresse;
-      fenetre.focus();
-      return;
-    }
-    if (!window.open(adresse, '_blank')) { location.href = adresse; }
+    afficher(100, 'Terminé : ouverture de Club Foot…');
+    /* Club Foot s'ouvre dans cet onglet (la page FFF reste accessible avec « Précédent »). */
+    location.href = A + '#' + p.toString();
   };
   var suivante = function (i) {
-    if (i >= pages.length) { return envoyer(); }
-    var etape = 'Lecture ' + (noms[pages[i].split('/').pop()] || 'de la page') + ' (' + (i + 1) + ' sur ' + pages.length + ')';
-    progression(i, 0, etape);
-    if (pages[i] === ici) {
-      return lire(window, i, function (t) { textes.push(t); suivante(i + 1); });
-    }
-    if (!fenetre || fenetre.closed) { textes.push(''); return suivante(i + 1); }
-    fenetre.location.href = pages[i];
-    try { fenetre.focus(); } catch (e) { /* rien */ }
-    setTimeout(function () { lire(fenetre, i, function (t) { textes.push(t); suivante(i + 1); }); }, 1500);
+    if (i >= etapes.length) { return envoyer(); }
+    afficher(Math.round(100 * i / etapes.length), etapes[i].libelle + ' (' + (i + 1) + ' sur ' + etapes.length + ')');
+    allerA(etapes[i].nom, function () { lire(i, function (t) { textes.push(t); suivante(i + 1); }); });
   };
-  voile(document);
+  voile();
+  afficher(0);
   suivante(0);
 })();
