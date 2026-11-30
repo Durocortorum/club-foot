@@ -64,6 +64,11 @@ class ImportClassement
             $stats = $e['apres'];
             $ligne = \is_array($stats[4] ?? null) ? $this->transfermarkt($stats) : $this->fff($stats);
             if (!$ligne) {
+                // Ligne incomplète après le tableau (FFF : « FG » et des zéros sous le classement) : on s'arrête là.
+                if (\count($lignes) >= 2) {
+                    break;
+                }
+
                 return [];
             }
             $lignes[] = ['rang' => \is_int($rang) ? $rang : \count($lignes) + 1, 'equipe' => $e['nom']] + $ligne['ligne'];

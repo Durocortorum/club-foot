@@ -170,4 +170,21 @@ class ImportFffTest extends WebTestCase
         self::assertSame(['rang' => 4, 'equipe' => 'MONTFERMEIL FC', 'points' => 17, 'joues' => 10], array_intersect_key($lignes[3], array_flip(['rang', 'equipe', 'points', 'joues'])));
         self::assertSame([5, 2, 3, 13, 8], [$lignes[3]['gagnes'], $lignes[3]['nuls'], $lignes[3]['perdus'], $lignes[3]['pour'], $lignes[3]['contre']]);
     }
+
+    /**
+     * Page « Classement détaillé » lue par le nouveau bouton (texte de toute la page) : nom de l'équipe sur sa propre
+     * ligne, progression éventuelle avant lui, et une ligne « FG » pleine de zéros sous le tableau, à ignorer.
+     */
+    public function testClassementDeToutePage(): void
+    {
+        $texte = "U15 RÉGIONAL 2\nCLASSEMENT\nChoisissez une poule\nPOULE A\n\tPr.\tEquipe\tPts\tJ.\tG.\tN.\tP.\tF.\tP/Bo.\tBp.\tBc.\tDiff.\tSérie en cours\n"
+            . "1\t\t\nEPERNAY CHAMPAGNE RC\n\t26\t10\t8\t2\t0\t0\t0\t34\t4\t30\t\n\n"
+            . "2\t\t\nCHAMPAGNE ARC\n\t21\t9\t7\t0\t2\t0\t0\t28\t14\t14\t\n\n"
+            . "3\t\n1\n\t\nCHARTREUX AS\n\t18\t9\t5\t3\t1\t0\t0\t28\t12\t16\t\n\n"
+            . "FG\n0\n0\n0\n0\n0\n0\n0\n0\n0\nNOS RÉSEAUX SOCIAUX";
+        $lignes = (new ImportClassement())->analyser($texte);
+        self::assertSame(['EPERNAY CHAMPAGNE RC', 'CHAMPAGNE ARC', 'CHARTREUX AS'], array_column($lignes, 'equipe'));
+        self::assertSame([1, 2, 3], array_column($lignes, 'rang'));
+        self::assertSame([26, 21, 18], array_column($lignes, 'points'));
+    }
 }
