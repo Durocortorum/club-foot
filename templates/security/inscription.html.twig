@@ -45,7 +45,17 @@
                 </div>
             {% endfor %}
         </div>
-        <p class="discret petit">Options possibles : {{ options|map(o => o.nom ~ ' (+ ' ~ o.prix ~ ' €)')|join(', ') }}. Elles sont comprises dans les formules les plus complètes.</p>
+        <h2 class="inscription-infos-titre">Les options</h2>
+        <p class="discret petit">À ajouter à votre formule si vous en avez besoin. Une option déjà comprise dans votre formule n'est pas facturée.</p>
+        <div class="inscription-formules options">
+            {% for o in options %}
+                <div class="inscription-formule option">
+                    <strong>{{ o.nom }}</strong>
+                    <span class="inscription-formule-prix">+ {{ o.prix }} € par mois</span>
+                    {% if o.inclus_dans %}<span class="discret petit">Déjà comprise dans {{ o.inclus_dans|length > 1 ? 'les formules' : 'la formule' }} {{ o.inclus_dans|map(c => formules[c].nom ?? c)|join(' et ') }}</span>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
     </section>
 
     <div class="connexion">
