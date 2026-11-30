@@ -113,10 +113,14 @@
         </div>
     {% endif %}
 
+    {# Visite guidée animée : toute seule à la première visite d'un nouveau club, sinon par le bouton. #}
+    <div data-controller="visite" data-visite-cle-value="visite-vue-{{ app.user.id }}" data-visite-auto-value="{{ etapes_faites < etapes|length ? 'true' : 'false' }}">
+    {{ include('accueil/_visite.html.twig') }}
     {% if etapes_faites < etapes|length %}
         <section class="carte premiers-pas">
             <div class="premiers-pas-entete">
                 <h2>Premiers pas</h2>
+                <button type="button" class="bouton petit visite-ouvrir" data-action="visite#ouvrir">▶ Découvrir l'application</button>
                 <span class="discret petit">{{ etapes_faites }} sur {{ etapes|length }}</span>
                 <span class="jauge large"><span style="width: {{ (100 * etapes_faites / etapes|length)|round }}%"></span></span>
             </div>
@@ -130,7 +134,10 @@
                 {% endfor %}
             </ol>
         </section>
+    {% else %}
+        <p class="visite-lien"><button type="button" class="lien-bouton" data-action="visite#ouvrir">▶ Revoir la présentation de l'application</button></p>
     {% endif %}
+    </div>
 
     {# La semaine en trois cartes. #}
     <div class="accueil-cartes">

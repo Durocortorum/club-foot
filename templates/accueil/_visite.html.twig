@@ -1,0 +1,50 @@
+{#
+    Visite guidée animée de l'application (accueil de l'encadrement) : une diapositive par grand sujet, avec ce
+    qu'on y fait et un bouton vers la page. Ouverte toute seule à la première visite d'un nouveau club (auto),
+    sinon par le bouton « Découvrir l'application ». La diapositive « Le club » n'est montrée qu'à l'administrateur.
+#}
+{% import 'commun/_icones.html.twig' as ic %}
+{% set diapos = [
+    {icone: 'ballon', couleur: 'bleu', titre: 'Bienvenue dans ' ~ apparence.club.nom ~ ' !', texte: 'Tout votre club au même endroit, sur ordinateur, tablette et téléphone. En quelques diapositives, voici ce que vous pouvez faire.',
+        points: ['Chacun ne voit que ce qui le concerne', 'Les familles ont leur propre espace', 'Vos données sont sauvegardées chaque nuit'], lien: null},
+    is_granted('ROLE_ADMIN') ? {icone: 'organigramme', couleur: 'or', titre: 'Le club', texte: 'Vous êtes l\'administrateur : vous réglez le club et vous ouvrez l\'accès aux autres.',
+        points: ['Logo et couleurs du club, pour tous les membres', 'Catégories : gardez celles de votre club', 'Un compte pour chaque éducateur, avec ses droits par secteur'], lien: {url: path('app_club'), libelle: 'Logo et couleurs'}} : null,
+    {icone: 'equipe', couleur: 'vert', titre: 'Les éducateurs', texte: 'Toute l\'équipe d\'encadrement : éducateurs, dirigeants, bénévoles, arbitres.',
+        points: ['Une fiche par personne : rôle, diplôme, équipes', 'Chaque éducateur suit ses propres équipes', 'Organigramme et numéros utiles du club'], lien: {url: path('app_intervenant_index', {type: 'educateurs'}), libelle: 'Voir l\'encadrement'}},
+    {icone: 'joueurs', couleur: 'bleu', titre: 'Les joueurs', texte: 'Les fiches de tous vos licenciés, équipe par équipe.',
+        points: ['Ajout un par un, ou tous d\'un coup depuis Excel', 'Surclassements, autorisations, état de forme', 'Statistiques et progression de chaque joueur'], lien: {url: path('app_joueur_index'), libelle: 'Voir les joueurs'}},
+    {icone: 'accueil', couleur: 'vert', titre: 'Les familles', texte: 'Parents et joueurs ont leur espace, sur leur téléphone.',
+        points: ['Invitation par e-mail depuis la fiche du joueur', 'Convocations, horaires et messages du club', 'Une réponse en un clic, une pastille rappelle ce qui reste à faire'], lien: {url: path('app_joueur_index'), libelle: 'Inviter depuis une fiche'}},
+    {icone: 'calendrier', couleur: 'or', titre: 'Matchs et convocations', texte: 'Le calendrier de toutes les équipes et les convocations.',
+        points: ['Convocations envoyées en un clic', 'Réponses des familles en direct, absents signalés', 'Feuille de match, classement, statistiques notées pendant le match'], lien: {url: path('app_rencontre_index'), libelle: 'Voir les matchs'}},
+    {icone: 'seance', couleur: 'bleu', titre: 'Les entraînements', texte: 'Préparer et suivre les séances.',
+        points: ['Séance prête en 30 secondes selon le thème', 'Adaptée au nombre de joueurs présents, avec des ateliers', 'Présences, bibliothèque d\'exercices animés'], lien: {url: path('app_seance_index'), libelle: 'Voir les entraînements'}},
+    {icone: 'messages', couleur: 'vert', titre: 'Et aussi…', texte: 'Tout ce qui fait vivre le club au quotidien.',
+        points: ['Messagerie avec les familles et les collègues', 'Transport, tâches des bénévoles, boutique, sponsors', 'Infirmerie, recrutement, scolarité, discipline'], lien: {url: path('app_message_index'), libelle: 'Voir les messages'}},
+]|filter(d => d) %}
+<dialog class="visite" data-visite-target="dialogue" aria-labelledby="visite-titre-0"
+        data-action="keydown->visite#clavier touchstart->visite#debutGlisse touchend->visite#finGlisse close->visite#marquer">
+    <button type="button" class="visite-fermer" data-action="visite#fermer" aria-label="Fermer la présentation">×</button>
+    <div class="visite-diapos">
+        {% for d in diapos %}
+            <section class="visite-diapo" data-visite-target="diapo" aria-labelledby="visite-titre-{{ loop.index0 }}">
+                <span class="visite-icone {{ d.couleur }}">{{ ic.icone(d.icone) }}</span>
+                <h2 id="visite-titre-{{ loop.index0 }}">{{ d.titre }}</h2>
+                <p class="visite-texte">{{ d.texte }}</p>
+                <ul class="visite-points">
+                    {% for p in d.points %}<li>{{ p }}</li>{% endfor %}
+                </ul>
+                {% if d.lien %}<a class="bouton petit" href="{{ d.lien.url }}" data-action="visite#marquer">{{ d.lien.libelle }} →</a>{% endif %}
+            </section>
+        {% endfor %}
+    </div>
+    <div class="visite-pied">
+        <button type="button" class="bouton" data-visite-target="precedent" data-action="visite#precedent">← Précédent</button>
+        <div class="visite-points-nav" role="group" aria-label="Diapositives">
+            {% for d in diapos %}
+                <button type="button" class="visite-point" data-visite-target="point" data-index="{{ loop.index0 }}" data-action="visite#aller" aria-label="Diapositive {{ loop.index }} : {{ d.titre }}"></button>
+            {% endfor %}
+        </div>
+        <button type="button" class="bouton principal" data-visite-target="suivant" data-action="visite#suivant" autofocus>Suivant →</button>
+    </div>
+</dialog>

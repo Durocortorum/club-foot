@@ -2919,3 +2919,41 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .fiche-club-editeur dt { color: var(--gris); }
 .fiche-club-editeur dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .fiche-club-editeur { grid-template-columns: 1fr; } .fiche-club-editeur dd { margin-bottom: .3rem; } }
+/* Visite guidée de l'application (accueil) : diapositives animées dans une fenêtre. */
+.visite { width: min(560px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 24px 60px rgb(0 0 0 / .25); background: #fff; color: var(--encre); overflow: hidden; }
+.visite::backdrop { background: rgb(15 23 42 / .55); backdrop-filter: blur(2px); }
+.visite[open] { animation: visite-ouvre .3s ease-out; }
+.visite-fermer { position: absolute; top: .5rem; right: .6rem; z-index: 2; border: 0; background: none; font-size: 1.7rem; line-height: 1; color: var(--gris); cursor: pointer; padding: .2rem .5rem; border-radius: 8px; }
+.visite-fermer:hover { background: var(--fond, #f3f4f6); color: var(--encre); }
+.visite-diapos { display: grid; overflow: hidden; }
+.visite-diapo { grid-area: 1 / 1; padding: 2rem 1.8rem 1rem; text-align: center; opacity: 0; visibility: hidden; transform: translateX(40px); transition: opacity .35s ease, transform .35s ease, visibility .35s; }
+.visite-diapo.avant { transform: translateX(-40px); }
+.visite-diapo.active { opacity: 1; visibility: visible; transform: none; }
+.visite-diapo h2 { margin: .8rem 0 .3rem; font-size: 1.35rem; }
+.visite-texte { color: var(--gris); margin: 0 0 .9rem; }
+.visite-icone { display: inline-grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 18px; }
+.visite-icone .icone-barre, .visite-icone svg { width: 2.2rem; height: 2.2rem; }
+.visite-icone.bleu { background: #e8f0fe; color: #1f5fd1; }
+.visite-icone.vert { background: #e6f4ea; color: var(--succes); }
+.visite-icone.or { background: #fff4d6; color: #c98a00; }
+.visite-diapo.active .visite-icone { animation: visite-pop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.visite-points { list-style: none; margin: 0 auto 1rem; padding: 0; max-width: 26rem; text-align: left; display: grid; gap: .45rem; }
+.visite-points li { position: relative; padding: .5rem .7rem .5rem 2.1rem; border-radius: 10px; background: var(--fond, #f6f7f9); }
+.visite-points li::before { content: "✓"; position: absolute; left: .7rem; top: .5rem; color: var(--succes); font-weight: 800; }
+.visite-diapo.active .visite-points li { animation: visite-monte .4s ease-out both; }
+.visite-diapo.active .visite-points li:nth-child(1) { animation-delay: .15s; }
+.visite-diapo.active .visite-points li:nth-child(2) { animation-delay: .27s; }
+.visite-diapo.active .visite-points li:nth-child(3) { animation-delay: .39s; }
+.visite-diapo.active .visite-points li:nth-child(4) { animation-delay: .51s; }
+.visite-pied { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .9rem 1.2rem 1.1rem; border-top: 1px solid var(--bordure); }
+.visite-pied .bouton:disabled { visibility: hidden; }
+.visite-points-nav { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; }
+.visite-point { width: .6rem; height: .6rem; padding: 0; border: 0; border-radius: 999px; background: var(--bordure); cursor: pointer; transition: width .25s, background .25s; }
+.visite-point.actif { width: 1.6rem; background: var(--rouge); }
+.visite-ouvrir { margin-left: auto; }
+.visite-lien { margin: .2rem 0 1rem; text-align: right; font-size: .9rem; }
+@keyframes visite-ouvre { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes visite-pop { 0% { transform: scale(.4) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes visite-monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .visite-diapo { padding: 1.8rem 1.1rem .8rem; } .visite-pied { padding: .8rem; flex-wrap: wrap; } .visite-points-nav { order: -1; flex-basis: 100%; } .visite-pied .bouton { white-space: nowrap; } }
+@media (prefers-reduced-motion: reduce) { .visite[open], .visite-diapo.active .visite-icone, .visite-diapo.active .visite-points li { animation: none; } .visite-diapo { transition: none; } }
