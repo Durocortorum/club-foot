@@ -230,6 +230,9 @@ class ChampionnatController extends AbstractController
         if ($poule['ajoutes'] || $poule['scores']) {
             $bilan[] = \sprintf('matchs de la poule : %d %s, %d %s', $poule['ajoutes'], $poule['ajoutes'] > 1 ? 'ajoutés' : 'ajouté', $poule['scores'], $poule['scores'] > 1 ? 'scores mis à jour' : 'score mis à jour');
         }
+        if ($bilan && $nombreLus && !$club['ajoutes'] && !$club['scores'] && !$poule['ajoutes'] && !$poule['scores']) {
+            $bilan[] = \sprintf('%d matchs lus, déjà à jour', $nombreLus);
+        }
         if (!$bilan) {
             $this->addFlash($nombreLus ? 'info' : 'erreur', $nombreLus
                 ? 'Rien de nouveau : ces matchs et leurs scores étaient déjà enregistrés.'
