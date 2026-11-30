@@ -40,7 +40,7 @@
   };
   var ici = location.href.split('#')[0].split('?')[0].replace(/\/+$/, '');
   var dernier = ici.split('/').pop();
-  var onglet = /^(saison|classement|calendrier|resultats?|resultats?-et-calendrier|resultat-calendrier)$/.test(dernier);
+  var onglet = /^(accueil|saison|classement|statistiques|calendrier|resultats?|resultats?-et-calendrier|resultat-calendrier)$/.test(dernier);
   var racine = onglet ? ici.replace(/\/[^\/]*$/, '') : null;
   var pages = racine ? [racine + '/saison', racine + '/classement'] : [ici];
   var noms = { saison: 'des matchs et des scores', classement: 'du classement' };
