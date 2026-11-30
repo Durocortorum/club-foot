@@ -11,10 +11,10 @@ parameters:
             ecole:       { nom: 'École de foot', resume: 'U6 à U11, plateaux', prix: [10, 15, ~], ecole_seule: true }
             essentiel:   { nom: 'Essentiel', resume: 'la vie de la semaine : équipes, convocations, entraînements, messagerie, espace famille', prix: [15, 20, 30] }
             club:        { nom: 'Club', resume: 'Essentiel + cotisations, paiement en ligne, boutique, stages, transport, sponsors, discipline', prix: [30, 40, 60] }
-            performance: { nom: 'Performance', resume: 'Club + match en direct, séances automatiques, tests, état de forme, recrutement, scolarité, infirmerie', prix: [50, 65, 95] }
+            performance: { nom: 'Performance', resume: 'Club + statistiques notées pendant le match, séances automatiques, tests, état de forme, recrutement, scolarité, infirmerie', prix: [50, 65, 95] }
         options:
             boutique: { nom: 'Boutique et paiement en ligne', prix: 8, inclus_dans: [club, performance] }
-            direct:   { nom: 'Match en direct et statistiques avancées', prix: 10, inclus_dans: [performance] }
+            direct:   { nom: 'Statistiques notées pendant le match (sur tablette ou téléphone)', prix: 10, inclus_dans: [performance] }
             seances:  { nom: 'Séances automatiques et bibliothèque d''exercices', prix: 8, inclus_dans: [performance] }
             medical:  { nom: 'Infirmerie et suivi médical', prix: 8, inclus_dans: [performance] }
         # Comptes de l'éditeur (page Éditeur : codes d'essai, clubs abonnés) : adresses e-mail, dans .env.local.
