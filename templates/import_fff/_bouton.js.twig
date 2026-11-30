@@ -1,8 +1,11 @@
 {#
-  Code du bouton « ➜ Club Foot » (favori) : sur une page du site de la FFF (onglet « Saison » d'une équipe,
-  classement, page de la poule), dans le navigateur de l'utilisateur. Il fait défiler la page jusqu'en bas (les
-  matchs ne s'affichent qu'au fur et à mesure), lit tout le texte de la page, comme Ctrl+A puis Ctrl+C, et l'ouvre
-  dans Club Foot (page import_fff), qui l'envoie à l'import unique de la page Championnat.
+  Code du bouton « ➜ Club Foot » (favori) : sur une page du site de la FFF, dans le navigateur de l'utilisateur.
+  Sur un des onglets d'une équipe ou d'une poule (« Résultats / calendrier », « Classement détaillé », « Saison »),
+  il lit les deux pages utiles, « Saison » (tous les matchs et scores) et « Classement détaillé » : celle qui est
+  affichée directement, l'autre dans un cadre invisible de la même adresse. Chaque page est défilée jusqu'en bas
+  (les semaines s'affichent au fur et à mesure), puis son texte est lu comme Ctrl+A et Ctrl+C. Les pages, séparées
+  par « ===== CLUB FOOT PAGE ===== », sont ouvertes dans Club Foot (page import_fff), qui les envoie à l'import
+  unique de la page Championnat. Ailleurs (autre page FFF), seule la page affichée est lue.
   Les données passent dans l'ancre (#…) de l'adresse : elles ne sont envoyées à aucun serveur au passage.
 #}
 (function () {
@@ -10,40 +13,67 @@
   if (window.__clubFoot) { return; }
   window.__clubFoot = 1;
   var info = document.createElement('div');
-  info.textContent = 'Club Foot : lecture de la page…';
   info.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;background:#1d6fd8;color:#fff;padding:10px 14px;border-radius:10px;font:600 15px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  var message = function (t) { info.textContent = 'Club Foot : ' + t; };
+  message('lecture…');
   document.body.appendChild(info);
-  var hauteur = 0, stable = 0, tours = 0;
+  var ici = location.href.split('#')[0].split('?')[0].replace(/\/+$/, '');
+  var dernier = ici.split('/').pop();
+  var onglet = /^(saison|classement|calendrier|resultats?|resultats?-et-calendrier|resultat-calendrier)$/.test(dernier);
+  var racine = onglet ? ici.replace(/\/[^\/]*$/, '') : null;
+  var pages = racine ? [racine + '/saison', racine + '/classement'] : [ici];
+  var textes = [];
+  /* Lit une fenêtre (la page elle-même ou le cadre invisible) en la défilant jusqu'en bas, jusqu'à ce qu'elle ne
+     grandisse plus pendant 4 secondes ; un petit retour en arrière relance le chargement des semaines suivantes. */
+  var lire = function (win, fin) {
+    var hauteur = 0, stable = 0, tours = 0;
+    var pas = function () {
+      var b;
+      try { b = win.document.body; } catch (e) { return fin(''); }
+      if (!b) { if (++tours > 60) { return fin(''); } return setTimeout(pas, 500); }
+      win.scrollTo(0, b.scrollHeight - win.innerHeight - 400);
+      setTimeout(function () {
+        win.scrollTo(0, b.scrollHeight);
+        tours++;
+        if (b.scrollHeight === hauteur && (b.innerText || '').length > 300) { stable++; } else { stable = 0; hauteur = b.scrollHeight; }
+        if (stable >= 5 || tours >= 90) { win.scrollTo(0, 0); fin(b.innerText || ''); } else { setTimeout(pas, 650); }
+      }, 150);
+    };
+    pas();
+  };
   var envoyer = function () {
-    window.scrollTo(0, 0);
     info.remove();
-    var texte = (document.body.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
     window.__clubFoot = 0;
-    if (texte.length < 50) {
+    var texte = textes.map(function (t) { return t.replace(/Club Foot : [^\n]*/g, '').replace(/\n{3,}/g, '\n\n').trim(); })
+      .filter(function (t) { return t.length >= 50; }).join('\n===== CLUB FOOT PAGE =====\n');
+    if (!texte) {
       alert('Club Foot : la page semble vide. Attendez qu\'elle soit affichée, puis cliquez de nouveau sur ce bouton.');
       return;
     }
     var p = new URLSearchParams();
     p.set('type', 'page');
     p.set('texte', texte);
-    p.set('src', location.href.split('#')[0]);
+    p.set('src', ici);
     var h = document.querySelector('h1');
     p.set('titre', ((h && h.textContent) || document.title).replace(/\s+/g, ' ').trim());
     var adresse = A + '#' + p.toString();
-    /* Nouvel onglet ; s'il est bloqué par le navigateur, dans le même onglet. */
+    /* Nouvel onglet ; s'il est bloqué par le navigateur (lecture longue), dans le même onglet. */
     if (!window.open(adresse, '_blank')) { location.href = adresse; }
   };
-  /* Défilement jusqu'en bas, jusqu'à ce que la page ne grandisse plus pendant 4 secondes (la FFF charge les
-     semaines suivantes au fur et à mesure, parfois lentement) ; un petit retour en arrière relance le chargement. */
-  var descendre = function () {
-    window.scrollTo(0, document.body.scrollHeight - window.innerHeight - 400);
-    setTimeout(function () {
-      window.scrollTo(0, document.body.scrollHeight);
-      tours++;
-      if (document.body.scrollHeight === hauteur) { stable++; } else { stable = 0; hauteur = document.body.scrollHeight; }
-      info.textContent = 'Club Foot : lecture de la page… ne touchez à rien (' + tours + ')';
-      if (stable >= 5 || tours >= 90) { setTimeout(envoyer, 500); } else { setTimeout(descendre, 650); }
-    }, 150);
+  var suivante = function (i) {
+    if (i >= pages.length) { return envoyer(); }
+    message('lecture de la page ' + (i + 1) + ' sur ' + pages.length + '… ne touchez à rien');
+    if (pages[i] === ici) {
+      return lire(window, function (t) { textes.push(t); suivante(i + 1); });
+    }
+    var cadre = document.createElement('iframe');
+    cadre.style.cssText = 'position:fixed;left:-20000px;top:0;width:1280px;height:900px;border:0';
+    var fini = false;
+    var terminer = function (t) { if (fini) { return; } fini = true; textes.push(t); cadre.remove(); suivante(i + 1); };
+    var garde = setTimeout(function () { terminer(''); }, 60000);
+    cadre.onload = function () { setTimeout(function () { lire(cadre.contentWindow, function (t) { clearTimeout(garde); terminer(t); }); }, 1500); };
+    cadre.src = pages[i];
+    document.body.appendChild(cadre);
   };
-  descendre();
+  suivante(0);
 })();

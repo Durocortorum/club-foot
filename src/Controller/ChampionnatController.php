@@ -190,20 +190,29 @@ class ChampionnatController extends AbstractController
             $em->flush(); // même si la page n'apporte rien de nouveau
         }
 
-        // Classement : reconnu à ses colonnes (points, joués, gagnés…), qui doivent toutes tenir debout.
-        if ($lignes = $importClassement->analyser($texte)) {
-            $classement = $classements->findOneBy(['categorie' => $categorie, 'saison' => $saison])
-                ?? (new Classement($categorie, $saison))->setClub($categorie->getClub());
-            $em->persist($classement->setLignes($lignes));
-            $bilan[] = \sprintf('classement enregistré (%d équipes)', \count($lignes));
-        } else {
+        // Le bouton « ➜ Club Foot » peut envoyer plusieurs pages d'un coup (Saison et Classement détaillé), séparées
+        // par une ligne « ===== CLUB FOOT PAGE ===== » : chacune est lue à part.
+        $club = ['ajoutes' => 0, 'scores' => 0];
+        $poule = ['ajoutes' => 0, 'scores' => 0];
+        $nombreLus = 0;
+        foreach (preg_split('/^=+ ?CLUB FOOT PAGE ?=+\s*$/mu', $texte) ?: [$texte] as $partie) {
+            if ('' === trim($partie)) {
+                continue;
+            }
+            // Classement : reconnu à ses colonnes (points, joués, gagnés…), qui doivent toutes tenir debout.
+            if ($lignes = $importClassement->analyser($partie)) {
+                $classement = $classements->findOneBy(['categorie' => $categorie, 'saison' => $saison])
+                    ?? (new Classement($categorie, $saison))->setClub($categorie->getClub());
+                $em->persist($classement->setLignes($lignes));
+                $bilan[] = \sprintf('classement enregistré (%d équipes)', \count($lignes));
+                continue;
+            }
             // Matchs (une page de classement n'en contient pas : on ne la relit pas comme des matchs).
-            $lus = $importMatchs->analyser($texte)['matchs'];
+            $lus = $importMatchs->analyser($partie)['matchs'];
             [$debut, $fin] = Rencontre::bornesSaison($saison);
             $lus = array_values(array_filter($lus, fn (array $m) => $m['date'] >= $debut && $m['date'] <= $fin));
+            $nombreLus += \count($lus);
             $nom = mb_strtoupper((string) $categorie->getClub()->getNom());
-            $club = ['ajoutes' => 0, 'scores' => 0];
-            $poule = ['ajoutes' => 0, 'scores' => 0];
             $existants = $resultats->findBy(['categorie' => $categorie, 'saison' => $saison]);
             foreach ($lus as $m) {
                 $domicileClub = Rencontre::estLeClub($m['domicile']);
@@ -213,17 +222,18 @@ class ChampionnatController extends AbstractController
                     $this->matchDeLaPoule($m, $categorie, $saison, $existants, $em, $poule);
                 }
             }
-            if ($club['ajoutes'] || $club['scores']) {
-                $bilan[] = \sprintf('vos matchs : %d %s, %d %s', $club['ajoutes'], $club['ajoutes'] > 1 ? 'ajoutés' : 'ajouté', $club['scores'], $club['scores'] > 1 ? 'scores ajoutés' : 'score ajouté');
-            }
-            if ($poule['ajoutes'] || $poule['scores']) {
-                $bilan[] = \sprintf('matchs de la poule : %d %s, %d %s', $poule['ajoutes'], $poule['ajoutes'] > 1 ? 'ajoutés' : 'ajouté', $poule['scores'], $poule['scores'] > 1 ? 'scores mis à jour' : 'score mis à jour');
-            }
-            if (!$bilan) {
-                $this->addFlash($lus ? 'info' : 'erreur', $lus
-                    ? 'Rien de nouveau : ces matchs et leurs scores étaient déjà enregistrés.'
-                    : 'Rien de reconnu : sur la FFF, ouvrez la page « Classement » ou la page des matchs (de l\'équipe ou de la poule), faites Ctrl+A puis Ctrl+C, et collez ici.');
-            }
+            $em->flush(); // les matchs ajoutés comptent comme « existants » pour la page suivante
+        }
+        if ($club['ajoutes'] || $club['scores']) {
+            $bilan[] = \sprintf('vos matchs : %d %s, %d %s', $club['ajoutes'], $club['ajoutes'] > 1 ? 'ajoutés' : 'ajouté', $club['scores'], $club['scores'] > 1 ? 'scores ajoutés' : 'score ajouté');
+        }
+        if ($poule['ajoutes'] || $poule['scores']) {
+            $bilan[] = \sprintf('matchs de la poule : %d %s, %d %s', $poule['ajoutes'], $poule['ajoutes'] > 1 ? 'ajoutés' : 'ajouté', $poule['scores'], $poule['scores'] > 1 ? 'scores mis à jour' : 'score mis à jour');
+        }
+        if (!$bilan) {
+            $this->addFlash($nombreLus ? 'info' : 'erreur', $nombreLus
+                ? 'Rien de nouveau : ces matchs et leurs scores étaient déjà enregistrés.'
+                : 'Rien de reconnu : sur la FFF, ouvrez la page « Classement » ou la page des matchs (de l\'équipe ou de la poule), faites Ctrl+A puis Ctrl+C, et collez ici.');
         }
         $em->flush();
         if ($bilan) {

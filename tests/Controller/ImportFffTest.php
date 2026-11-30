@@ -138,6 +138,17 @@ class ImportFffTest extends WebTestCase
         $em->clear();
         self::assertSame($autrePoule, $em->find(\App\Entity\Categorie::class, $categorie->getId())->getPageFffPoule());
         $crawler = $client->request('GET', '/import-fff');
+        // Envoi combiné du bouton : page Saison et page Classement séparées, lues chacune à part.
+        $classementTexte = "CLASSEMENT\n1\t\t\nFC ALPHA\n\t6\t2\t2\t0\t0\t0\t0\t4\t1\t3\t\n\n2\t\t\nREIMS U17\n\t3\t2\t1\t0\t1\t0\t0\t3\t3\t0\t\n\n3\t\t\nFC BETA\n\t0\t2\t0\t0\t2\t0\t0\t1\t4\t-3\t\n";
+        $crawler = $client->request('GET', '/championnat?categorie=' . $categorie->getId());
+        $client->request('POST', '/championnat/importer', [
+            '_token' => $crawler->filter('form[action="/championnat/importer"] input[name="_token"]')->attr('value'),
+            'categorie' => $categorie->getId(), 'saison' => \App\Entity\Rencontre::saisonDe(new \DateTimeImmutable('today')),
+            'texte' => $calendrier('2 - 1') . "\n===== CLUB FOOT PAGE =====\n" . $classementTexte, 'fff_src' => $autrePoule,
+        ]);
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'Classement enregistré (3 équipes)');
+        $crawler = $client->request('GET', '/import-fff');
         $pages = json_decode($crawler->filter('[data-import-fff-pages-value]')->attr('data-import-fff-pages-value'), true);
         self::assertContains($autrePoule, $pages[(string) $categorie->getId()], 'la page d\'arrivée connaît la page de la poule');
     }
