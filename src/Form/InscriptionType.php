@@ -9,6 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
@@ -42,8 +43,11 @@ class InscriptionType extends AbstractType
                 'invalid_message' => 'Les deux mots de passe sont différents.',
                 'constraints' => [$requis, new Length(min: 10, minMessage: '10 caractères au moins.', max: 4096)],
             ])
-            ->add('codeEssai', TextType::class, ['label' => 'Code d\'essai (facultatif)', 'required' => false, 'constraints' => [new Length(max: 40)],
-                'help' => 'Un code reçu de notre part allonge l\'essai gratuit.', 'attr' => ['autocomplete' => 'off', 'placeholder' => 'ex. SALON-60']])
+            ->add('codeEssai', TextType::class, $options['code_obligatoire']
+                ? ['label' => 'Code d\'invitation', 'required' => true, 'constraints' => [new Length(max: 40)],
+                    'help' => 'Pour l\'instant, l\'application est ouverte à quelques clubs pilotes : tapez le code reçu de notre part.', 'attr' => ['autocomplete' => 'off', 'placeholder' => 'ex. SALON-60']]
+                : ['label' => 'Code d\'essai (facultatif)', 'required' => false, 'constraints' => [new Length(max: 40)],
+                    'help' => 'Un code reçu de notre part allonge l\'essai gratuit.', 'attr' => ['autocomplete' => 'off', 'placeholder' => 'ex. SALON-60']])
             ->add('paiementEnLigne', CheckboxType::class, [
                 'label' => 'Option paiement en ligne : les familles paient les cotisations depuis leur espace, par carte, en une ou plusieurs fois (HelloAsso, gratuit pour le club, argent versé directement au club).',
                 'required' => false,
@@ -55,5 +59,11 @@ class InscriptionType extends AbstractType
             ])
             // Piège à robots : champ invisible qu'un humain laisse vide.
             ->add('site', TextType::class, ['required' => false, 'label' => false, 'attr' => ['tabindex' => -1, 'autocomplete' => 'off', 'class' => 'piege']]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        // Phase pilote (INSCRIPTION_SUR_CODE=1) : le code d'invitation est obligatoire.
+        $resolver->setDefaults(['code_obligatoire' => false])->setAllowedTypes('code_obligatoire', 'bool');
     }
 }

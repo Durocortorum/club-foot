@@ -17,5 +17,7 @@ parameters:
             direct:   { nom: 'Statistiques notées pendant le match (sur tablette ou téléphone)', prix: 10, inclus_dans: [performance] }
             seances:  { nom: 'Séances automatiques et bibliothèque d''exercices', prix: 8, inclus_dans: [performance] }
             medical:  { nom: 'Infirmerie et suivi médical', prix: 8, inclus_dans: [performance] }
+        # Inscription seulement avec un code d'essai valable (phase pilote) : INSCRIPTION_SUR_CODE=1 dans .env.local ; 0 = ouverte à tous.
+        inscription_sur_code: '%env(bool:INSCRIPTION_SUR_CODE)%'
         # Comptes de l'éditeur (page Éditeur : codes d'essai, clubs abonnés) : adresses e-mail, dans .env.local.
         editeurs: '%env(default::EDITEUR_EMAILS)%'

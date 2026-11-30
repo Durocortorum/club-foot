@@ -25,7 +25,9 @@ class InscriptionController extends AbstractController
         if ($this->getUser()) {
             return $this->redirectToRoute('app_accueil');
         }
-        $form = $this->createForm(InscriptionType::class);
+        // Phase pilote : création d'un club seulement avec un code d'invitation valable (INSCRIPTION_SUR_CODE=1).
+        $surCode = $abonnements->inscriptionSurCode();
+        $form = $this->createForm(InscriptionType::class, null, ['code_obligatoire' => $surCode]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -35,7 +37,9 @@ class InscriptionController extends AbstractController
                 // Robot : on fait comme si tout allait bien, sans rien créer.
                 return $this->redirectToRoute('app_connexion');
             }
-            if ($utilisateurs->tousClubs(['email' => $email])) {
+            if ($surCode && ($refus = $abonnements->refusCode((string) $donnees['codeEssai']))) {
+                $form->get('codeEssai')->addError(new FormError($refus));
+            } elseif ($utilisateurs->tousClubs(['email' => $email])) {
                 $form->get('email')->addError(new FormError('Un compte existe déjà avec cette adresse e-mail. Connectez-vous, ou utilisez une autre adresse.'));
             } else {
                 $version = $this->getParameter('legal')['version'];
@@ -70,6 +74,7 @@ class InscriptionController extends AbstractController
             'formules' => $config['formules'],
             'options' => $config['options'],
             'mois_saison' => $config['mois_saison'],
+            'sur_code' => $surCode,
         ]);
     }
 }

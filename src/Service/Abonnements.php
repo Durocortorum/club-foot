@@ -127,6 +127,23 @@ class Abonnements
         return null;
     }
 
+    /** Inscription réservée aux clubs qui ont un code d'essai valable (phase pilote, INSCRIPTION_SUR_CODE=1). */
+    public function inscriptionSurCode(): bool
+    {
+        return (bool) ($this->config['inscription_sur_code'] ?? false);
+    }
+
+    /** Raison pour laquelle un code ne peut pas servir à une inscription, ou null s'il est valable. */
+    public function refusCode(string $saisie): ?string
+    {
+        $code = '' !== trim($saisie) ? $this->em->getRepository(CodeEssai::class)->findOneBy(['code' => CodeEssai::normaliser($saisie)]) : null;
+        if (!$code) {
+            return '' === trim($saisie) ? 'Un code d\'invitation est nécessaire pour créer un club.' : 'Code inconnu : vérifiez l\'orthographe.';
+        }
+
+        return $code->refus();
+    }
+
     /** Ce compte est-il l'éditeur de l'application (adresses dans EDITEUR_EMAILS) ? */
     public function estEditeur(?Utilisateur $u): bool
     {

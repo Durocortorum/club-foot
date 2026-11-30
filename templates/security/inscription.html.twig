@@ -16,7 +16,11 @@
             </div>
             <div class="espace-carte">
                 <span class="espace-carte-icone or">{{ ic.icone('cle') }}</span>
-                <span class="espace-carte-texte"><strong>Un code d'essai ?</strong><span>Tapez-le dans le formulaire : il ajoute des jours d'essai gratuit.</span></span>
+                {% if sur_code %}
+                    <span class="espace-carte-texte"><strong>Sur invitation, pour l'instant</strong><span>L'application est ouverte à quelques clubs pilotes : il faut le code d'invitation que nous vous avons donné. Vous voulez en faire partie ? Écrivez-nous : <a href="mailto:{{ legal.email }}">{{ legal.email }}</a>.</span></span>
+                {% else %}
+                    <span class="espace-carte-texte"><strong>Un code d'essai ?</strong><span>Tapez-le dans le formulaire : il ajoute des jours d'essai gratuit.</span></span>
+                {% endif %}
             </div>
             <div class="espace-carte">
                 <span class="espace-carte-icone bleu">{{ ic.icone('equipe') }}</span>
