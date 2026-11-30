@@ -68,7 +68,14 @@ export default class extends Controller {
                 equipe = localStorage.getItem('fff-equipe:' + this.cle()) || '';
             } catch (e) { /* stockage indisponible */ }
         }
-        const option = equipe ? this.categorieTarget.querySelector(`option[value="${CSS.escape(equipe)}"]`) : null;
+        let option = equipe ? this.categorieTarget.querySelector(`option[value="${CSS.escape(equipe)}"]`) : null;
+        if (!option && titre) {
+            // Équipe pas encore connue : celle dont le nom figure dans le titre de la page FFF (« U15 RÉGIONAL 2 » → U15).
+            const mot = (nom) => new RegExp('(^|[^A-Z0-9])' + nom.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Z0-9])');
+            option = Array.from(this.categorieTarget.options).filter((o) => o.value && mot(o.textContent.trim()).test(titre.toUpperCase()))
+                .sort((a, b) => b.textContent.length - a.textContent.length)[0] || null;
+            equipe = option ? option.value : '';
+        }
         if (option) {
             this.categorieTarget.value = equipe;
         }
