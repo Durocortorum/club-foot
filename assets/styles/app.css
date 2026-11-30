@@ -2913,3 +2913,9 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 #formulaire { scroll-margin-top: 1rem; }
 .inscription-formule.option { border-style: dashed; }
 .inscription-formules.options { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.suppression-club { border-top: 1px solid var(--bordure); padding-top: .6rem; }
+.suppression-club input[type=text] { flex: 1; min-width: 12rem; }
+.fiche-club-editeur { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .9rem; margin: .5rem 0 .2rem; font-size: .9rem; }
+.fiche-club-editeur dt { color: var(--gris); }
+.fiche-club-editeur dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .fiche-club-editeur { grid-template-columns: 1fr; } .fiche-club-editeur dd { margin-bottom: .3rem; } }

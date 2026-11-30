@@ -197,6 +197,18 @@ class Club
         return $this;
     }
 
+    /** Plus de formule (retiré par l'éditeur) : le club revient à son essai, ou à « essai terminé ». */
+    public function resilier(): static
+    {
+        $this->formule = null;
+        $this->optionsAbonnement = null;
+        $this->periodicite = null;
+        $this->prixMensuel = null;
+        $this->abonnementValideLe = null;
+
+        return $this;
+    }
+
     public function getConditionsAccepteesLe(): ?\DateTimeImmutable
     {
         return $this->conditionsAccepteesLe;

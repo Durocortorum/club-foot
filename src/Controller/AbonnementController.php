@@ -121,8 +121,18 @@ class AbonnementController extends AbstractController
         $clubCourant->desactiver();
         $clubs = $this->em->getRepository(Club::class)->findBy([], ['nom' => 'ASC']);
         $tailles = [];
+        $comptes = [];
         foreach ($clubs as $c) {
             $tailles[$c->getId()] = $this->abonnements->taille($c);
+            // Comptes du club : qui l'a inscrit (premier administrateur créé), les administrateurs, le nombre de comptes.
+            $lignes = $this->em->getConnection()->fetchAllAssociative('SELECT id, prenom, nom, email, roles, famille FROM utilisateur WHERE club_id = ? ORDER BY id', [$c->getId()]);
+            $admins = array_values(array_filter($lignes, fn ($u) => !$u['famille'] && \in_array('ROLE_ADMIN', json_decode((string) $u['roles'], true) ?: [], true)));
+            $comptes[$c->getId()] = [
+                'inscrit_par' => $admins[0] ?? null,
+                'autres_admins' => \array_slice($admins, 1),
+                'encadrement' => \count(array_filter($lignes, fn ($u) => !$u['famille'])),
+                'familles' => \count(array_filter($lignes, fn ($u) => (bool) $u['famille'])),
+            ];
         }
         if ($courant) {
             $clubCourant->activer($courant);
@@ -132,6 +142,7 @@ class AbonnementController extends AbstractController
             'codes' => $this->em->getRepository(CodeEssai::class)->findBy([], ['creeLe' => 'DESC']),
             'clubs' => $clubs,
             'tailles' => $tailles,
+            'comptes' => $comptes,
             'formules' => $this->abonnements->config()['formules'],
         ]);
     }
@@ -160,6 +171,52 @@ class AbonnementController extends AbstractController
         $this->em->remove($code);
         $this->em->flush();
         $this->addFlash('succes', \sprintf('Code « %s » supprimé. Les clubs qui l\'avaient utilisé gardent leurs jours d\'essai.', $code->getCode()));
+
+        return $this->redirectToRoute('app_editeur');
+    }
+
+    /**
+     * Modifier un club : fin de l'essai (prolonger, raccourcir), formule et prix posés à la main (geste commercial,
+     * club qui paie autrement) ou retirés.
+     */
+    #[Route('/editeur/club/{id}/modifier', name: 'app_editeur_club_modifier', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function modifierClub(Request $request, Club $club): Response
+    {
+        $this->verifierEditeur($request, 'editeur-club-' . $club->getId());
+        $p = $request->getPayload();
+        $club->setEssaiJusquAu(\DateTimeImmutable::createFromFormat('!Y-m-d', $p->getString('essai')) ?: null);
+        $formules = $this->abonnements->config()['formules'];
+        $formule = $p->getString('formule');
+        if ('' === $formule) {
+            $club->resilier();
+        } elseif (isset($formules[$formule])) {
+            $options = $formule === $club->getFormule() ? $club->getOptionsAbonnement() : [];
+            $prix = '' !== $p->getString('prix') ? max(0, $p->getInt('prix')) : ($this->abonnements->prix($club, $formule, $options) ?? 0);
+            $periodicite = 'saison' === $p->getString('periodicite') ? 'saison' : 'mois';
+            if ($formule !== $club->getFormule() || $prix !== $club->getPrixMensuel() || $periodicite !== $club->getPeriodicite()) {
+                $club->abonner($formule, $options, $periodicite, $prix);
+            }
+        }
+        $this->em->flush();
+        $this->addFlash('succes', \sprintf('Club « %s » modifié.', $club->getNom()));
+
+        return $this->redirectToRoute('app_editeur');
+    }
+
+    /** Supprimer un club et toutes ses données : il faut retaper son nom ; jamais le club de démonstration. */
+    #[Route('/editeur/club/{id}/supprimer', name: 'app_editeur_club_supprimer', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function supprimerClub(Request $request, Club $club, \App\Service\SuppressionClub $suppression): Response
+    {
+        $this->verifierEditeur($request, 'editeur-club-' . $club->getId());
+        $nom = (string) $club->getNom();
+        if (\App\Command\ClubDemoCommand::NOM === $nom) {
+            $this->addFlash('erreur', 'Le club de démonstration ne se supprime pas : il revient à l\'origine chaque nuit.');
+        } elseif (mb_strtolower(trim($request->getPayload()->getString('confirmation'))) !== mb_strtolower($nom)) {
+            $this->addFlash('erreur', \sprintf('Club « %s » non supprimé : tapez exactement son nom pour confirmer.', $nom));
+        } else {
+            $suppression->supprimer((int) $club->getId());
+            $this->addFlash('succes', \sprintf('Club « %s » supprimé, avec toutes ses données et ses comptes.', $nom));
+        }
 
         return $this->redirectToRoute('app_editeur');
     }

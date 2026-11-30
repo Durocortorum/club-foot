@@ -68,28 +68,67 @@
 
     <section class="carte bloc">
         <h2>Clubs <span class="compteur">{{ clubs|length }}</span></h2>
-        <div class="table-defile">
-            <table class="liste">
-                <thead><tr><th>Club</th><th>Taille</th><th>Abonnement</th><th>Prix</th><th>Inscrit</th></tr></thead>
-                <tbody>
-                    {% for k in clubs %}
-                        {% set t = tailles[k.id] %}
-                        <tr>
-                            <td><strong>{{ k.nom }}</strong>{% if k.emailContact %}<br><span class="discret petit">{{ k.emailContact }}</span>{% endif %}</td>
-                            <td>{{ t.licencies }} lic. · {{ t.equipes }} éq.</td>
-                            <td>
-                                {% if k.formule %}<span class="pastille succes">{{ formules[k.formule].nom ?? k.formule }}</span>{% if k.optionsAbonnement %} <span class="petit">+ {{ k.optionsAbonnement|join(', ') }}</span>{% endif %}
-                                {% elseif k.enEssai %}<span class="pastille">essai jusqu'au {{ k.essaiJusquAu|date('d/m') }}</span>{% if k.codeEssai %} <span class="petit">{{ k.codeEssai }}</span>{% endif %}
-                                {% elseif k.essaiTermine %}<span class="pastille alerte">essai terminé le {{ k.essaiJusquAu|date('d/m') }}</span>
-                                {% elseif k.nom == constant('App\\Command\\ClubDemoCommand::NOM') %}<span class="discret">Club de démonstration (gratuit)</span>
-                                {% else %}<span class="discret">Aucun (club créé avant les abonnements)</span>{% endif %}
-                            </td>
-                            <td>{{ k.prixMensuel is not null ? k.prixMensuel ~ ' €/mois' ~ (k.periodicite == 'saison' ? ' (saison)') : '' }}</td>
-                            <td class="petit">{{ k.conditionsAccepteesLe ? k.conditionsAccepteesLe|date('d/m/Y') : '' }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+        <ul class="codes-essai">
+            {% for k in clubs %}
+                {% set t = tailles[k.id] %}
+                {% set demo = k.nom == constant('App\\Command\\ClubDemoCommand::NOM') %}
+                <li class="code-essai club-editeur">
+                    <div class="code-essai-ligne">
+                        <strong class="code-essai-nom">{{ k.nom }}</strong>
+                        <span>{{ t.licencies }} lic. · {{ t.equipes }} éq.</span>
+                        {% if k.formule %}<span class="pastille succes">{{ formules[k.formule].nom ?? k.formule }}</span>{% if k.optionsAbonnement %} <span class="petit">+ {{ k.optionsAbonnement|join(', ') }}</span>{% endif %}
+                        {% elseif k.enEssai %}<span class="pastille">essai jusqu'au {{ k.essaiJusquAu|date('d/m/Y') }}</span>{% if k.codeEssai %} <span class="petit">{{ k.codeEssai }}</span>{% endif %}
+                        {% elseif k.essaiTermine %}<span class="pastille alerte">essai terminé le {{ k.essaiJusquAu|date('d/m/Y') }}</span>
+                        {% elseif demo %}<span class="discret">Club de démonstration (gratuit)</span>
+                        {% else %}<span class="discret">Aucun (club créé avant les abonnements)</span>{% endif %}
+                        {% if k.prixMensuel is not null %}<strong>{{ k.prixMensuel }} €/mois{{ k.periodicite == 'saison' ? ' (saison)' }}</strong>{% endif %}
+                    </div>
+                    {% set co = comptes[k.id] %}
+                    <dl class="fiche-club-editeur">
+                        <dt>Inscrit par</dt>
+                        <dd>{% if co.inscrit_par %}{{ co.inscrit_par.prenom }} {{ co.inscrit_par.nom }} · <a href="mailto:{{ co.inscrit_par.email }}">{{ co.inscrit_par.email }}</a>{% else %}<span class="discret">—</span>{% endif %}{{ k.conditionsAccepteesLe ? ', le ' ~ k.conditionsAccepteesLe|date('d/m/Y') }}</dd>
+                        {% if co.autres_admins %}<dt>Autres administrateurs</dt><dd>{% for a in co.autres_admins %}{{ a.prenom }} {{ a.nom }} · <a href="mailto:{{ a.email }}">{{ a.email }}</a>{{ not loop.last ? ' ; ' }}{% endfor %}</dd>{% endif %}
+                        <dt>Contact du club</dt>
+                        <dd>{{ [k.emailContact ? '<a href="mailto:' ~ k.emailContact|e ~ '">' ~ k.emailContact|e ~ '</a>' : null, k.telephone|e, k.adresse|e, k.siteWeb and k.siteWeb starts with 'http' ? '<a href="' ~ k.siteWeb|e ~ '" target="_blank" rel="noopener">' ~ k.siteWeb|e ~ '</a>' : null]|filter(v => v)|join(' · ')|raw ?: '<span class="discret">non renseigné</span>' }}</dd>
+                        <dt>Comptes</dt>
+                        <dd>{{ co.encadrement }} encadrement · {{ co.familles }} {{ co.familles > 1 ? 'familles' : 'famille' }} · {{ t.licencies }} licenciés · {{ t.equipes }} {{ t.equipes > 1 ? 'équipes' : 'équipe' }}</dd>
+                        <dt>Paiement en ligne</dt>
+                        <dd>{{ k.paiementEnLigne ? 'activé (HelloAsso)' : 'non' }}{{ k.codeEssai ? ' · code d\'essai ' ~ k.codeEssai }}</dd>
+                    </dl>
+                    {% if not demo %}
+                        <details class="code-essai-modifier">
+                            <summary class="bouton petit">Modifier</summary>
+                            <form method="post" action="{{ path('app_editeur_club_modifier', {id: k.id}) }}" class="formulaire">
+                                <input type="hidden" name="_token" value="{{ csrf_token('editeur-club-' ~ k.id) }}">
+                                <div class="champs">
+                                    <div class="champ"><label for="essai-{{ k.id }}">Essai gratuit jusqu'au</label><input type="date" id="essai-{{ k.id }}" name="essai" value="{{ k.essaiJusquAu ? k.essaiJusquAu|date('Y-m-d') }}"></div>
+                                    <div class="champ"><label for="formule-{{ k.id }}">Formule</label>
+                                        <select id="formule-{{ k.id }}" name="formule">
+                                            <option value="">Aucune (essai)</option>
+                                            {% for cle, f in formules %}<option value="{{ cle }}" {{ k.formule == cle ? 'selected' }}>{{ f.nom }}</option>{% endfor %}
+                                        </select></div>
+                                    <div class="champ"><label for="prix-{{ k.id }}">Prix par mois (€)</label><input type="number" id="prix-{{ k.id }}" name="prix" min="0" value="{{ k.prixMensuel }}" placeholder="calculé"></div>
+                                    <div class="champ"><label for="periodicite-{{ k.id }}">Paiement</label>
+                                        <select id="periodicite-{{ k.id }}" name="periodicite">
+                                            <option value="mois">Au mois</option>
+                                            <option value="saison" {{ k.periodicite == 'saison' ? 'selected' }}>À la saison</option>
+                                        </select></div>
+                                </div>
+                                <p class="petit discret">Prix vide : calculé selon la taille du club. « Aucune » retire l'abonnement : le club revient à son essai, ou à « essai terminé ».</p>
+                                <div class="actions-ligne"><button class="bouton principal">Enregistrer</button></div>
+                            </form>
+                            <form method="post" action="{{ path('app_editeur_club_supprimer', {id: k.id}) }}" class="formulaire suppression-club">
+                                <input type="hidden" name="_token" value="{{ csrf_token('editeur-club-' ~ k.id) }}">
+                                <p class="petit"><strong>Supprimer ce club</strong> : toutes ses données et tous ses comptes ({{ t.licencies }} licenciés) sont effacés. Il ne peut revenir qu'avec la sauvegarde de la nuit.</p>
+                                <div class="actions-ligne">
+                                    <input type="text" name="confirmation" required autocomplete="off" placeholder="Tapez « {{ k.nom }} » pour confirmer" aria-label="Nom du club à supprimer">
+                                    <button class="bouton danger petit">Supprimer définitivement</button>
+                                </div>
+                            </form>
+                        </details>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
     </section>
 {% endblock %}

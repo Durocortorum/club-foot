@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\Club;
 use App\Entity\Utilisateur;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -62,6 +63,44 @@ class EditeurSansClubTest extends WebTestCase
         $client->submit($crawler->selectButton('Supprimer ce code')->form());
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-succes', 'supprimé');
-        self::assertSelectorNotExists('.code-essai');
+        self::assertSelectorNotExists('li.code-essai:not(.club-editeur)');
+
+        // Clubs : modifier (essai, formule et prix à la main), supprimer en retapant le nom.
+        $em = static::getContainer()->get('doctrine')->getManager();
+        $club = (new Club())->setNom('FC Éditeur Test')->setEssaiJusquAu(new \DateTimeImmutable('today +10 days'));
+        $em->persist($club);
+        $em->persist((new Utilisateur())->setClub($club)->setEmail('admin-editeur@exemple.test')->setPrenom('A')->setNom('B')->setRolesAttribues(['ROLE_ADMIN'])->setPassword('x'));
+        $em->flush();
+        $id = $club->getId();
+        $crawler = $client->request('GET', '/editeur');
+        $form = $crawler->filter('form[action="/editeur/club/' . $id . '/modifier"]')->form();
+        $client->submit($form, ['essai' => (new \DateTimeImmutable('today +40 days'))->format('Y-m-d'), 'formule' => 'club', 'prix' => '25', 'periodicite' => 'saison']);
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'FC Éditeur Test');
+        $em->clear();
+        $c = $em->find(Club::class, $id);
+        self::assertSame('club', $c->getFormule());
+        self::assertSame(25, $c->getPrixMensuel());
+        self::assertSame('saison', $c->getPeriodicite());
+        self::assertSame((new \DateTimeImmutable('today +40 days'))->format('Y-m-d'), $c->getEssaiJusquAu()->format('Y-m-d'));
+
+        // « Aucune » : l'abonnement est retiré.
+        $crawler = $client->request('GET', '/editeur');
+        $client->submit($crawler->filter('form[action="/editeur/club/' . $id . '/modifier"]')->form(), ['formule' => '']);
+        $em->clear();
+        self::assertNull($em->find(Club::class, $id)->getFormule());
+
+        // Suppression : refusée sans le bon nom, faite avec.
+        $crawler = $client->request('GET', '/editeur');
+        $client->submit($crawler->filter('form[action="/editeur/club/' . $id . '/supprimer"]')->form(), ['confirmation' => 'autre']);
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-erreur', 'non supprimé');
+        $crawler = $client->request('GET', '/editeur');
+        $client->submit($crawler->filter('form[action="/editeur/club/' . $id . '/supprimer"]')->form(), ['confirmation' => 'fc éditeur test']);
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'supprimé');
+        $em->clear();
+        self::assertNull($em->find(Club::class, $id));
+        self::assertNull($em->getRepository(Utilisateur::class)->findOneBy(['email' => 'admin-editeur@exemple.test']));
     }
 }
