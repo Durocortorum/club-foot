@@ -99,7 +99,8 @@ class ImportFffTest extends WebTestCase
         $crawler = $client->request('GET', '/');
         self::assertSelectorTextContains('.maj-fff', 'U17');
         self::assertSelectorTextContains('.maj-fff', '1 score manquant');
-        self::assertSame($page, $crawler->filter('.maj-fff a.principal')->attr('href'));
+        self::assertSame($page, $crawler->filter('.maj-fff a[target="_blank"]')->attr('href'));
+        self::assertStringContainsString('/championnat?categorie=' . $categorie->getId(), $crawler->filter('.maj-fff a.principal')->attr('href'));
 
         // Réimport : le score arrivé depuis est proposé, puis ajouté.
         $envoyer($calendrier('2 - 1'), 'analyser');

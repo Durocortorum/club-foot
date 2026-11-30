@@ -81,7 +81,7 @@
     {# Une seule case pour tout ce qui vient de la FFF : classement, matchs du club, matchs de la poule. #}
     {% if modif %}
     <section class="carte bloc import-fff-unique" id="importer">
-        <details {{ not lignes and not resultats and not matchs ? 'open' }}>
+        <details {{ (not lignes and not resultats and not matchs) or app.request.query.get('importer') ? 'open' }}>
             {# Le rappel reste visible à côté du bouton, même bloc fermé. #}
             <summary class="entete-import">
                 <span class="bouton principal">Importer {{ categorie }} depuis la FFF (classement, matchs, calendrier)</span>
