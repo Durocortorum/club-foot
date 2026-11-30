@@ -87,7 +87,8 @@
                 <span class="bouton principal">Importer {{ categorie }} depuis la FFF (classement, matchs, calendrier)</span>
                 <span class="petit rappel-import"><strong>À refaire régulièrement</strong>, par exemple chaque dimanche soir après les matchs.{% if officiel %}<br>Dernière mise à jour du classement : <strong>{{ classement.misAJourLe|date('d/m/Y') }}</strong>{% endif %}</span>
             </summary>
-            {# Pages FFF de l'équipe retenues : on les ouvre d'un clic, il ne reste qu'à copier-coller. #}
+            {# Pages FFF de l'équipe retenues : on les ouvre d'un clic, il ne reste qu'à copier-coller (ou à cliquer sur « ➜ Club Foot »). #}
+            <p class="petit">⚡ <strong>Encore plus simple</strong> : avec le bouton <a href="{{ path('app_import_fff') }}">« ➜ Club Foot »</a> dans vos favoris, un seul clic sur la page FFF importe tout, sans défiler ni copier-coller.</p>
             {% set pages_fff = categorie.pageFffCalendrier or categorie.pageFffPoule %}
             <div class="pages-fff">
                 {% if pages_fff %}

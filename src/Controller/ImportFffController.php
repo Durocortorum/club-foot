@@ -40,6 +40,8 @@ class ImportFffController extends AbstractController
             'categories' => $visibles,
             'saison' => Rencontre::saisonDe(new \DateTimeImmutable('today')),
             'bouton' => 'javascript:' . rawurlencode($code),
+            // Pages FFF retenues pour chaque équipe : la page lue par le bouton désigne l'équipe toute seule.
+            'pages' => array_filter(array_combine(array_map(fn (Categorie $c) => (string) $c->getId(), $visibles), array_map(fn (Categorie $c) => array_values(array_filter([$c->getPageFffCalendrier(), $c->getPageFffPoule(), $c->getPageFffClassement()])), $visibles))),
         ]);
     }
 }

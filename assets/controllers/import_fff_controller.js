@@ -7,16 +7,20 @@ import { Controller } from '@hotwired/stimulus';
  */
 export default class extends Controller {
     static targets = ['recu', 'titre', 'resume', 'formulaire', 'jeton', 'texte', 'action', 'categorie', 'source'];
-    static values = { calendrier: String, classement: String };
+    static values = { calendrier: String, classement: String, unique: String, pages: Object };
 
     connect() {
         const p = new URLSearchParams(window.location.hash.slice(1));
         const type = p.get('type');
         const texte = p.get('texte');
-        if (!texte || !['calendrier', 'classement'].includes(type)) {
+        if (!texte || !['calendrier', 'classement', 'page'].includes(type)) {
             return;
         }
         this.src = p.get('src') || '';
+        if ('page' === type) {
+            this.pageEntiere(texte, p.get('titre'));
+            return;
+        }
         const calendrier = type === 'calendrier';
         this.formulaireTarget.action = (calendrier ? this.calendrierValue : this.classementValue) + (calendrier ? '#apercu' : '#apercu-classement');
         this.jetonTarget.value = this.jetonTarget.dataset[type];
@@ -35,6 +39,43 @@ export default class extends Controller {
             }
         } catch (e) { /* stockage indisponible : on choisit à chaque fois */ }
         this.recuTarget.hidden = false;
+        this.recuTarget.scrollIntoView({ block: 'start' });
+    }
+
+    /*
+     * Toute la page FFF (nouveau bouton) : import unique de la page Championnat (classement, matchs, poule).
+     * L'équipe est reconnue par l'adresse de la page FFF enregistrée pour elle : l'import part alors tout seul.
+     */
+    pageEntiere(texte, titre) {
+        this.formulaireTarget.action = this.uniqueValue;
+        this.jetonTarget.value = this.jetonTarget.dataset.page;
+        this.texteTarget.value = texte;
+        this.sourceTarget.value = this.src;
+        this.titreTarget.textContent = 'Page reçue de la FFF';
+        const sansFin = (u) => u.replace(/\/+$/, '');
+        const base = (u) => sansFin(u).replace(/\/[^/]*$/, '');
+        const pages = this.pagesValue || {};
+        const ids = Object.keys(pages);
+        const reconnue = ids.find((id) => pages[id].some((u) => sansFin(u) === sansFin(this.src)))
+            || ids.find((id) => pages[id].some((u) => base(u) === base(this.src)));
+        let equipe = reconnue || '';
+        if (!equipe) {
+            try {
+                equipe = localStorage.getItem('fff-equipe:' + this.cle()) || '';
+            } catch (e) { /* stockage indisponible */ }
+        }
+        const option = equipe ? this.categorieTarget.querySelector(`option[value="${CSS.escape(equipe)}"]`) : null;
+        if (option) {
+            this.categorieTarget.value = equipe;
+        }
+        this.recuTarget.hidden = false;
+        if (reconnue && option) {
+            this.resumeTarget.textContent = (titre ? titre + ' · ' : '') + 'équipe ' + option.textContent + ' : import en cours…';
+            this.envoyer();
+            this.formulaireTarget.requestSubmit();
+            return;
+        }
+        this.resumeTarget.textContent = (titre ? titre + ' · ' : '') + 'choisissez l\'équipe du club (la première fois seulement), puis continuez.';
         this.recuTarget.scrollIntoView({ block: 'start' });
     }
 

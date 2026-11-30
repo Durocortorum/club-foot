@@ -46,12 +46,14 @@ class ImportFffTest extends WebTestCase
         $lien = $crawler->filter('a.bouton-favori')->attr('href');
         self::assertStringStartsWith('javascript:', $lien);
         $code = rawurldecode(substr($lien, \strlen('javascript:')));
-        self::assertStringContainsString('app-match-score', $code);
+        self::assertStringContainsString('innerText', $code, 'lit toute la page');
+        self::assertStringContainsString('scrollTo', $code, 'fait défiler la page jusqu\x27en bas');
         self::assertStringContainsString('/import-fff', $code, 'le bouton ouvre cette page');
         self::assertStringNotContainsString("\n", $code, 'sur une seule ligne');
         // Formulaire prêt pour les deux imports (jetons des deux formulaires).
         self::assertNotEmpty($crawler->filter('input[data-calendrier]')->attr('data-calendrier'));
         self::assertNotEmpty($crawler->filter('input[data-classement]')->attr('data-classement'));
+        self::assertNotEmpty($crawler->filter('input[data-page]')->attr('data-page'), 'jeton de l\x27import unique');
     }
 
     /**
@@ -126,6 +128,18 @@ class ImportFffTest extends WebTestCase
         self::assertSame($page, $crawler->filter('.pages-fff-liens a')->eq(0)->attr('href'));
         self::assertSame($poule, $crawler->filter('.pages-fff-liens a')->eq(1)->attr('href'));
         self::assertNotNull($crawler->filter('#importer details[open]')->getNode(0), 'case d\'import ouverte');
+
+        // Page lue par le bouton : envoyée à l'import unique avec son adresse, retenue (page de la poule ici).
+        $autrePoule = 'https://epreuves.fff.fr/competition/engagement/999-u17/phase/1/2/resultats-et-calendrier';
+        $client->request('POST', '/championnat/importer', [
+            '_token' => $crawler->filter('form[action="/championnat/importer"] input[name="_token"]')->attr('value'),
+            'categorie' => $categorie->getId(), 'saison' => \App\Entity\Rencontre::saisonDe(new \DateTimeImmutable('today')), 'texte' => $calendrier('2 - 1'), 'fff_src' => $autrePoule,
+        ]);
+        $em->clear();
+        self::assertSame($autrePoule, $em->find(\App\Entity\Categorie::class, $categorie->getId())->getPageFffPoule());
+        $crawler = $client->request('GET', '/import-fff');
+        $pages = json_decode($crawler->filter('[data-import-fff-pages-value]')->attr('data-import-fff-pages-value'), true);
+        self::assertContains($autrePoule, $pages[(string) $categorie->getId()], 'la page d\'arrivée connaît la page de la poule');
     }
 
     public function testTexteDuBoutonLuParLesImports(): void

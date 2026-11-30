@@ -182,6 +182,13 @@ class ChampionnatController extends AbstractController
         }
         $texte = $p->getString('texte');
         $bilan = [];
+        // Page lue par le bouton « ➜ Club Foot » : son adresse est retenue pour l'équipe (page de la poule ou
+        // page de l'équipe), pour l'ouvrir d'un clic et reconnaître l'équipe la prochaine fois.
+        $src = $p->getString('fff_src');
+        if (preg_match('#^https://([a-z0-9-]+\.)*fff\.fr/#i', $src) && \strlen($src) <= 255 && !\in_array($src, [$categorie->getPageFffCalendrier(), $categorie->getPageFffPoule()], true)) {
+            str_contains($src, '/equipe/') || !str_contains($src, '/competition/') ? $categorie->setPageFffCalendrier($src) : $categorie->setPageFffPoule($src);
+            $em->flush(); // même si la page n'apporte rien de nouveau
+        }
 
         // Classement : reconnu à ses colonnes (points, joués, gagnés…), qui doivent toutes tenir debout.
         if ($lignes = $importClassement->analyser($texte)) {

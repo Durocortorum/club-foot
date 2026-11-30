@@ -5,7 +5,7 @@
 
 {% block body %}
     {{ m.retour(path('app_rencontre_importer'), 'Importer des matchs') }}
-    <div data-controller="import-fff" data-import-fff-calendrier-value="{{ path('app_rencontre_importer') }}" data-import-fff-classement-value="{{ path('app_championnat') }}">
+    <div data-controller="import-fff" data-import-fff-calendrier-value="{{ path('app_rencontre_importer') }}" data-import-fff-classement-value="{{ path('app_championnat') }}" data-import-fff-unique-value="{{ path('app_championnat_importer') }}" data-import-fff-pages-value="{{ pages|json_encode }}">
         <div class="titre-page">
             <div>
                 <h1>Importer depuis la FFF</h1>
@@ -19,7 +19,7 @@
             <p class="discret" data-import-fff-target="resume"></p>
             {# Sans Turbo : l'aperçu de l'import est une page ordinaire. #}
             <form method="post" class="formulaire" data-import-fff-target="formulaire" data-action="import-fff#envoyer" data-turbo="false">
-                <input type="hidden" name="_token" value="" data-import-fff-target="jeton" data-calendrier="{{ csrf_token('importer-matchs') }}" data-classement="{{ csrf_token('classement') }}">
+                <input type="hidden" name="_token" value="" data-import-fff-target="jeton" data-calendrier="{{ csrf_token('importer-matchs') }}" data-classement="{{ csrf_token('classement') }}" data-page="{{ csrf_token('importer-fff') }}">
                 <input type="hidden" name="texte" data-import-fff-target="texte">
                 <input type="hidden" name="fff_src" data-import-fff-target="source">
                 <input type="hidden" name="action" data-import-fff-target="action">
@@ -54,11 +54,11 @@
             </ol>
             <h2>L'utiliser</h2>
             <ol class="etapes-fff">
-                <li>Sur le site de la FFF (<a href="https://epreuves.fff.fr" target="_blank" rel="noopener">epreuves.fff.fr</a>), ouvrez la page d'une équipe du club, puis l'onglet <strong>Saison</strong> (tous les matchs de la saison) ou <strong>Classement détaillé</strong>, et attendez qu'il soit affiché. L'onglet « Résultats / Calendrier » ne montre qu'un mois à la fois : seuls les matchs du mois affiché seraient importés.</li>
-                <li>Cliquez sur <strong>➜ Club Foot</strong> dans la barre de favoris : Club Foot s'ouvre avec les matchs ou le classement.</li>
-                <li>Choisissez l'équipe (la première fois seulement), vérifiez l'aperçu, puis enregistrez. Les matchs déjà présents ne sont pas recréés.</li>
+                <li>Sur le site de la FFF (<a href="https://epreuves.fff.fr" target="_blank" rel="noopener">epreuves.fff.fr</a>), ouvrez la page d'une équipe du club, onglet <strong>Saison</strong> (classement, matchs et scores), ou la <strong>page de sa poule</strong> (scores de toutes les équipes). Dans la page Championnat, le bouton « Ouvrir la page Saison » y mène directement.</li>
+                <li>Cliquez sur <strong>➜ Club Foot</strong> dans la barre de favoris : la page <strong>défile toute seule jusqu'en bas</strong> (quelques secondes), puis Club Foot s'ouvre dans un nouvel onglet.</li>
+                <li>La première fois, choisissez l'équipe du club et continuez : l'adresse de la page est retenue. <strong>Les fois suivantes, l'équipe est reconnue et l'import se fait tout seul</strong> : scores, nouveaux matchs et classement.</li>
             </ol>
-            <p class="discret petit">Le bouton lit la page affichée dans votre navigateur, comme un copier-coller, et ne transmet rien d'autre. L'import par copier-coller reste possible.</p>
+            <p class="discret petit">Le bouton lit la page affichée dans votre navigateur, comme Ctrl+A et Ctrl+C, et ne transmet rien d'autre. L'import par copier-coller de la page Championnat reste possible.</p>
         </section>
     </div>
 {% endblock %}

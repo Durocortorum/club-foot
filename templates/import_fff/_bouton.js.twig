@@ -1,49 +1,43 @@
 {#
-  Code du bouton « ➜ Club Foot » (favori) : lu sur une page Calendrier ou Classement d'une équipe
-  du site de la FFF, dans le navigateur de l'utilisateur, puis ouvert dans Club Foot (page import_fff).
+  Code du bouton « ➜ Club Foot » (favori) : sur une page du site de la FFF (onglet « Saison » d'une équipe,
+  classement, page de la poule), dans le navigateur de l'utilisateur. Il fait défiler la page jusqu'en bas (les
+  matchs ne s'affichent qu'au fur et à mesure), lit tout le texte de la page, comme Ctrl+A puis Ctrl+C, et l'ouvre
+  dans Club Foot (page import_fff), qui l'envoie à l'import unique de la page Championnat.
   Les données passent dans l'ancre (#…) de l'adresse : elles ne sont envoyées à aucun serveur au passage.
-  Calendrier : un bloc de lignes par match (date, compétition, domicile, score ou heure, extérieur) ;
-  classement : une ligne par équipe, cellules séparées par des tabulations. Ce sont les formats
-  qu'ImportMatchs et ImportClassement lisent déjà pour le copier-coller.
 #}
 (function () {
   var A = {{ adresse|json_encode|raw }};
-  var t = function (e) { return ((e && e.textContent) || '').replace(/\s+/g, ' ').trim(); };
-  var type, texte;
-  if (/classement/.test(location.pathname)) {
-    type = 'classement';
-    var lignes = [];
-    document.querySelectorAll('table').forEach(function (tb) {
-      var l = Array.prototype.map.call(tb.querySelectorAll('tbody tr'), function (tr) {
-        return Array.prototype.map.call(tr.querySelectorAll('td'), t).join('\t');
-      });
-      if (l.length > lignes.length) { lignes = l; }
-    });
-    texte = lignes.join('\n');
-  } else {
-    type = 'calendrier';
-    var vus = {}, blocs = [];
-    document.querySelectorAll('app-match-score').forEach(function (m) {
-      var l = m.querySelector('a[href*="/competition/match/"]');
-      if (!l || vus[l.href]) { return; }
-      vus[l.href] = 1;
-      var eq = Array.prototype.filter.call(m.querySelectorAll('a'), function (a) { return a.querySelector('app-logo-team'); })
-        .map(function (a) { var i = a.querySelector('img'); return i && i.alt ? i.alt : t(a); });
-      var s = Array.prototype.filter.call(l.children, function (c) { return c.tagName === 'SPAN'; }).map(t);
-      var milieu = s.length === 2 && /^\d+$/.test(s[0]) && /^\d+$/.test(s[1]) ? s[0] + ' - ' + s[1] : s.join(' ');
-      var date = Array.prototype.filter.call(m.children, function (c) { return c.tagName === 'SPAN'; })[0];
-      blocs.push([t(date), t(m.querySelector('app-match-score-competition a')), eq[0] || '', milieu, eq[1] || ''].join('\n'));
-    });
-    texte = blocs.join('\n\n');
-  }
-  if (!texte) {
-    alert('Club Foot : ouvrez d\'abord l\'onglet « Saison » ou « Classement détaillé » d\'une équipe sur le site de la FFF, attendez qu\'elle soit affichée, puis cliquez sur ce bouton.');
-    return;
-  }
-  var p = new URLSearchParams();
-  p.set('type', type);
-  p.set('texte', texte);
-  p.set('src', location.href.split('#')[0]);
-  p.set('titre', t(document.querySelector('h1')) || document.title.trim());
-  window.open(A + '#' + p.toString(), '_blank');
+  if (window.__clubFoot) { return; }
+  window.__clubFoot = 1;
+  var info = document.createElement('div');
+  info.textContent = 'Club Foot : lecture de la page…';
+  info.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;background:#1d6fd8;color:#fff;padding:10px 14px;border-radius:10px;font:600 15px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  document.body.appendChild(info);
+  var hauteur = 0, stable = 0, tours = 0;
+  var envoyer = function () {
+    window.scrollTo(0, 0);
+    var texte = (document.body.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
+    info.remove();
+    window.__clubFoot = 0;
+    if (texte.length < 50) {
+      alert('Club Foot : la page semble vide. Attendez qu\'elle soit affichée, puis cliquez de nouveau sur ce bouton.');
+      return;
+    }
+    var p = new URLSearchParams();
+    p.set('type', 'page');
+    p.set('texte', texte);
+    p.set('src', location.href.split('#')[0]);
+    var h = document.querySelector('h1');
+    p.set('titre', ((h && h.textContent) || document.title).replace(/\s+/g, ' ').trim());
+    window.open(A + '#' + p.toString(), '_blank');
+  };
+  /* Défilement jusqu'en bas, jusqu'à ce que la page ne grandisse plus (matchs chargés au fur et à mesure). */
+  var descendre = function () {
+    window.scrollTo(0, document.body.scrollHeight);
+    tours++;
+    if (document.body.scrollHeight === hauteur) { stable++; } else { stable = 0; hauteur = document.body.scrollHeight; }
+    info.textContent = 'Club Foot : lecture de la page… ' + Math.min(99, tours * 6) + ' %';
+    if (stable >= 3 || tours >= 40) { setTimeout(envoyer, 300); } else { setTimeout(descendre, 400); }
+  };
+  descendre();
 })();
