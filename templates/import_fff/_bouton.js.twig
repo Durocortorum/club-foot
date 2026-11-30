@@ -46,6 +46,15 @@
     });
     return liens[0] || null;
   };
+  /* La page « Saison » ne se charge en entier que si elle est ouverte directement (pas par un clic sur l'onglet) :
+     depuis un autre onglet, on l'ouvre, et on demande de cliquer encore une fois sur le bouton. */
+  var lienSaison = onglet('saison');
+  if (lienSaison && !/\/saison$/.test(depart)) {
+    window.__clubFoot = 0;
+    alert('Club Foot : la page « Saison » va s\'ouvrir. Quand elle est affichée, cliquez encore une fois sur « ➜ Club Foot ».');
+    location.href = lienSaison.href;
+    return;
+  }
   var etapes = [];
   if (onglet('saison') || /\/saison$/.test(depart)) { etapes.push({ nom: 'saison', libelle: 'Lecture des matchs et des scores' }); }
   if (onglet('classement') || /\/classement$/.test(depart)) { etapes.push({ nom: 'classement', libelle: 'Lecture du classement' }); }
