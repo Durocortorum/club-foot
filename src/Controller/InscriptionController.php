@@ -62,6 +62,14 @@ class InscriptionController extends AbstractController
             }
         }
 
-        return $this->render('security/inscription.html.twig', ['form' => $form]);
+        // Cartes d'explication à côté du formulaire : essai, code, démarrage, fin d'essai, formules (prix lus dans abonnements.yaml).
+        $config = $abonnements->config();
+
+        return $this->render('security/inscription.html.twig', [
+            'form' => $form,
+            'formules' => $config['formules'],
+            'options' => $config['options'],
+            'mois_saison' => $config['mois_saison'],
+        ]);
     }
 }

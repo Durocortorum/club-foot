@@ -96,6 +96,6 @@ class PhaseUnFamillesTest extends WebTestCase
         // Mois suivant : navigation.
         $crawler = $client->click($crawler->filter('a[aria-label="Mois suivant"]')->link());
         self::assertResponseIsSuccessful();
-        self::assertCount(0, $crawler->filter('.cal-match.convoque'));
+        self::assertCount(0, $crawler->filter('.calendrier-jour:not(.hors-mois) .cal-match.convoque'), "Le match d'aujourd'hui peut apparaître dans les jours du mois voisin, pas dans le mois suivant.");
     }
 }

@@ -2891,3 +2891,23 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .code-essai-modifier > summary::-webkit-details-marker { display: none; }
 .code-essai-modifier[open] > summary { margin-bottom: .6rem; }
 .code-essai-modifier .formulaire { margin-bottom: .6rem; }
+/* Inscription : cartes « Comment ça marche ? » et formules à côté du formulaire (au-dessus sur téléphone). */
+.inscription-page { display: grid; gap: 1.5rem; max-width: 1180px; margin: 0 auto; align-items: start; }
+.inscription-page .connexion { min-height: 0; }
+.inscription-infos-titre { font-size: 1.25rem; margin: 0 0 .8rem; }
+.inscription-formules + p, .inscription-infos h2 + p { margin-top: 0; }
+.inscription-infos h2.inscription-infos-titre:not(:first-child) { margin-top: 1.4rem; font-size: 1.1rem; }
+.inscription-etapes { grid-template-columns: 1fr; }
+.inscription-etapes .espace-carte { align-items: flex-start; }
+.inscription-formules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: .6rem; margin: .6rem 0; }
+.inscription-formule { display: flex; flex-direction: column; gap: .15rem; padding: .7rem .8rem; border-radius: 12px; background: #fff; border: 1px solid var(--bordure); box-shadow: var(--ombre); }
+.inscription-formule.gratuite { border-color: color-mix(in srgb, var(--succes) 45%, var(--bordure)); }
+.inscription-formule-prix { font-weight: 700; color: var(--rouge); }
+.inscription-formule.gratuite .inscription-formule-prix { color: var(--succes); }
+@media (min-width: 1000px) {
+    .inscription-page { grid-template-columns: 1fr minmax(0, 560px); }
+
+}
+.inscription-aller { margin: 0 0 1rem; }
+@media (min-width: 1000px) { .inscription-aller { display: none; } }
+#formulaire { scroll-margin-top: 1rem; }

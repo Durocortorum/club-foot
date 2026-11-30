@@ -3,8 +3,53 @@
 {% block title %}Créer mon club{% endblock %}
 
 {% block body %}
+    {% import 'commun/_icones.html.twig' as ic %}
+    <div class="inscription-page">
+    {# Avant l'inscription : comment ça marche (essai, code, démarrage, fin d'essai, formules). #}
+    <section class="inscription-infos" aria-labelledby="comment-ca-marche">
+        <h2 id="comment-ca-marche" class="inscription-infos-titre">Comment ça marche ?</h2>
+        <p class="inscription-aller"><a class="bouton principal" href="#formulaire">Créer mon club ↓</a></p>
+        <div class="espace-menu inscription-etapes">
+            <div class="espace-carte">
+                <span class="espace-carte-icone vert">{{ ic.icone('calendrier') }}</span>
+                <span class="espace-carte-texte"><strong>{{ legal.essai_jours }} jours d'essai gratuit</strong><span>Toutes les fonctions, pour tout le club. Sans engagement, sans carte bancaire.</span></span>
+            </div>
+            <div class="espace-carte">
+                <span class="espace-carte-icone or">{{ ic.icone('cle') }}</span>
+                <span class="espace-carte-texte"><strong>Un code d'essai ?</strong><span>Tapez-le dans le formulaire : il ajoute des jours d'essai gratuit.</span></span>
+            </div>
+            <div class="espace-carte">
+                <span class="espace-carte-icone bleu">{{ ic.icone('equipe') }}</span>
+                <span class="espace-carte-texte"><strong>Démarrer en quelques minutes</strong><span>Les catégories U7 à Seniors sont proposées : gardez celles de votre club, supprimez les autres. Puis invitez éducateurs et familles.</span></span>
+            </div>
+            <div class="espace-carte">
+                <span class="espace-carte-icone bleu">{{ ic.icone('messages') }}</span>
+                <span class="espace-carte-texte"><strong>À la fin de l'essai</strong><span>Vous choisissez votre formule. Un e-mail vous prévient 7 jours avant et la veille. Vos données sont conservées.</span></span>
+            </div>
+        </div>
+
+        <h2 class="inscription-infos-titre">Les formules</h2>
+        <p class="discret petit">Le prix dépend de la formule et du nombre de licenciés du club. Prix par mois ; payé à la saison, {{ mois_saison }} mois seulement : juillet et août offerts.</p>
+        <div class="inscription-formules">
+            {% for cle, f in formules %}
+                {% set prix = f.prix is defined ? f.prix|filter(p => p is not null) : [] %}
+                <div class="inscription-formule {{ cle == 'decouverte' ? 'gratuite' }}">
+                    <strong>{{ f.nom }}</strong>
+                    <span class="inscription-formule-prix">
+                        {%- if f.par_equipe is defined -%}{{ f.par_equipe }} € par équipe
+                        {%- elseif prix and max(prix) == 0 -%}Gratuit
+                        {%- elseif prix -%}dès {{ min(prix) }} €
+                        {%- endif -%}
+                    </span>
+                    <span class="discret petit">{{ f.resume|slice(0, 1)|upper ~ f.resume|slice(1) }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        <p class="discret petit">Options possibles : {{ options|map(o => o.nom ~ ' (+ ' ~ o.prix ~ ' €)')|join(', ') }}. Elles sont comprises dans les formules les plus complètes.</p>
+    </section>
+
     <div class="connexion">
-        <div class="carte inscription">
+        <div class="carte inscription" id="formulaire">
             <div class="connexion-titre">
                 <img class="blason grand" src="{{ logo_club }}" alt="">
                 <h1>Créer mon club</h1>
@@ -45,5 +90,6 @@
 
             <p class="connexion-lien">Déjà inscrit ? <a href="{{ path('app_connexion') }}">Se connecter</a></p>
         </div>
+    </div>
     </div>
 {% endblock %}
