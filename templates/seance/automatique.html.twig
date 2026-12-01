@@ -1,62 +1,133 @@
 {% extends 'base.html.twig' %}
 
+{#
+    Générateur de séances (éducateurs) : thèmes en tuiles à cocher (un ou plusieurs), réglages de la séance (équipe,
+    date, durée et joueurs avec − / +), puis la séance générée à droite : schéma du premier exercice, déroulé avec
+    les durées, boutons pour l'ouvrir (modifier, PDF). Même style sombre que le « Coin Joueur ».
+#}
+{% import 'commun/_icones.html.twig' as i %}
+{% set icones = {passes: 'deplacements', finition: 'ballon', duels: 'joueurs', defense: 'equipe', transition: 'chrono', pressing: 'recherche', cpa: 'drapeau', dribble: 'actions', physique: 'forme'} %}
+
 {% block title %}Séance automatique{% endblock %}
 
 {% block body %}
     <p class="lien-retour"><a href="{{ path('app_seance_index') }}">← Entraînements</a></p>
-    <h1>Préparer une séance automatique</h1>
-    <p class="discret">Dites ce que vous voulez travailler : la séance est composée avec les exercices de la bibliothèque, au niveau de l'équipe
-        (échauffement, exercices sur vos thèmes, jeu final). Vous pourrez tout modifier, puis la télécharger en PDF.</p>
+    <div class="coin-joueur generateur" data-controller="generateur" data-generateur-durees-value="{{ durees|json_encode }}">
+        <div class="cj-tete">
+            <span class="cj-trait" aria-hidden="true"></span>
+            <span class="cj-tete-icone">{{ i.icone('seance') }}</span>
+            <div>
+                <h1>Tactique – <span class="cj-accent gen-italique">Entraînement</span></h1>
+                <p>Choisissez vos thèmes : la séance est composée avec les exercices de la bibliothèque, au niveau de l'équipe et pour le nombre de joueurs.</p>
+            </div>
+        </div>
 
-    <form method="post" class="formulaire" novalidate>
-        <input type="hidden" name="_token" value="{{ csrf_token('seance-automatique') }}">
-        <section class="carte etape">
-            <h2>La séance</h2>
-            <div class="champs">
-                <div class="champ">
-                    <label for="categorie">Équipe</label>
+        <nav class="gen-onglets" aria-label="Entraînements">
+            <a class="actif" href="{{ path('app_seance_automatique') }}" aria-current="page">{{ i.icone('seance') }} Thèmes &amp; générateur</a>
+            <a href="{{ path('app_seance_index') }}">{{ i.icone('dossiers') }} Mes séances</a>
+            <a href="{{ path('app_bibliotheque') }}">{{ i.icone('bibliotheque') }} Bibliothèque d'exercices</a>
+        </nav>
+
+        <form method="post" class="gen-grille" novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token('seance-automatique') }}">
+
+            <section class="cj-carte gen-themes" aria-labelledby="gen-themes-titre">
+                <h2 id="gen-themes-titre" class="gen-titre">Choisissez un ou plusieurs thèmes</h2>
+                {% if erreurs.themes is defined %}<p class="gen-erreur">{{ erreurs.themes }}</p>{% endif %}
+                <div class="gen-tuiles">
+                    {% for cle, libelle in themes %}
+                        <label class="gen-tuile">
+                            <input type="checkbox" name="themes[]" value="{{ cle }}" {{ cle in saisie.themes ? 'checked' }} data-action="generateur#themes" data-libelle="{{ libelle }}">
+                            <span class="gen-tuile-icone">{{ i.icone(icones[cle] ?? 'seance') }}</span>
+                            <span>{{ libelle }}</span>
+                            <span class="gen-coche" aria-hidden="true">✓</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <p class="gen-aide">Un ou deux thèmes donnent une séance plus cohérente ; avec plus, un exercice par thème.</p>
+            </section>
+
+            <section class="cj-carte gen-reglages" aria-labelledby="gen-reglages-titre">
+                <h2 id="gen-reglages-titre" class="gen-titre">Paramètres de la séance</h2>
+                <div class="gen-ligne">
+                    <label for="categorie">{{ i.icone('equipe') }} Équipe</label>
                     <select id="categorie" name="categorie">
                         <option value="">Choisir…</option>
                         {% for c in equipes %}<option value="{{ c.id }}" {{ c.id == saisie.categorie ? 'selected' }}>{{ c.nom }}</option>{% endfor %}
                     </select>
-                    {% if erreurs.categorie is defined %}<p class="erreur-champ">{{ erreurs.categorie }}</p>{% endif %}
                 </div>
-                <div class="champ">
-                    <label for="date">Date</label>
+                {% if erreurs.categorie is defined %}<p class="gen-erreur">{{ erreurs.categorie }}</p>{% endif %}
+                <div class="gen-ligne">
+                    <label for="date">{{ i.icone('calendrier') }} Date</label>
                     <input type="date" id="date" name="date" value="{{ saisie.date }}">
-                    {% if erreurs.date is defined %}<p class="erreur-champ">{{ erreurs.date }}</p>{% endif %}
                 </div>
-                <div class="champ">
-                    <label for="joueurs">Joueurs présents <span class="discret">(gardiens compris)</span></label>
-                    <input type="number" id="joueurs" name="joueurs" min="2" max="40" value="{{ saisie.joueurs }}" placeholder="ex. 14">
-                    <p class="discret petit">Prérempli avec l'effectif moins les absences signalées. Les exercices sont choisis et répartis en ateliers pour ce nombre.</p>
+                {% if erreurs.date is defined %}<p class="gen-erreur">{{ erreurs.date }}</p>{% endif %}
+                <div class="gen-ligne">
+                    <label for="duree">{{ i.icone('chrono') }} Durée totale</label>
+                    <span class="gen-compteur">
+                        <button type="button" data-action="generateur#moinsDuree" aria-label="Durée plus courte">−</button>
+                        <select id="duree" name="duree" data-generateur-target="duree">
+                            {% for d in durees %}<option value="{{ d }}" {{ d == saisie.duree ? 'selected' }}>{{ d }} min</option>{% endfor %}
+                        </select>
+                        <button type="button" data-action="generateur#plusDuree" aria-label="Durée plus longue">+</button>
+                    </span>
                 </div>
-                <div class="champ">
-                    <label for="duree">Durée totale</label>
-                    <select id="duree" name="duree">
-                        {% for d in durees %}<option value="{{ d }}" {{ d == saisie.duree ? 'selected' }}>{{ d // 60 }} h{{ d % 60 ? ' ' ~ '%02d'|format(d % 60) }}</option>{% endfor %}
-                    </select>
+                <div class="gen-ligne">
+                    <label for="joueurs">{{ i.icone('joueurs') }} Nombre de joueurs</label>
+                    <span class="gen-compteur">
+                        <button type="button" data-action="generateur#moinsJoueurs" aria-label="Un joueur de moins">−</button>
+                        <input type="number" id="joueurs" name="joueurs" min="2" max="40" value="{{ saisie.joueurs }}" placeholder="—" data-generateur-target="joueurs">
+                        <button type="button" data-action="generateur#plusJoueurs" aria-label="Un joueur de plus">+</button>
+                    </span>
                 </div>
-            </div>
-        </section>
+                <p class="gen-aide">Gardiens compris. Prérempli avec l'effectif moins les absences signalées ; les exercices sont répartis en ateliers pour ce nombre.</p>
+                <div class="gen-ligne gen-ligne-large">
+                    <label for="objectif">{{ i.icone('ecrire') }} Objectif <span class="gen-aide">(facultatif)</span></label>
+                    <input type="text" id="objectif" name="objectif" maxlength="500" value="{{ saisie.objectif }}" placeholder="ex. Mieux ressortir le ballon de derrière">
+                </div>
+                <p class="gen-choisis-titre">Thèmes sélectionnés (<span data-generateur-target="nombre">{{ saisie.themes|length }}</span>)</p>
+                <div class="gen-choisis" data-generateur-target="choisis">
+                    {% for cle in saisie.themes %}<span class="gen-puce">{{ themes[cle] }}</span>{% endfor %}
+                </div>
+                <button type="submit" class="gen-generer">▶ Préparer la séance</button>
+            </section>
 
-        <section class="carte etape">
-            <h2>Ce que vous voulez travailler</h2>
-            {% if erreurs.themes is defined %}<p class="erreur-champ">{{ erreurs.themes }}</p>{% endif %}
-            <div class="themes-seance">
-                {% for cle, libelle in themes %}
-                    <label class="case-joueur"><input type="checkbox" name="themes[]" value="{{ cle }}" {{ cle in saisie.themes ? 'checked' }}> {{ libelle }}</label>
-                {% endfor %}
-            </div>
-            <p class="discret petit">Un ou deux thèmes donnent une séance plus cohérente ; avec plus, un exercice par thème.</p>
-            <div class="champ">
-                <label for="objectif">Objectif en quelques mots <span class="discret">(facultatif)</span></label>
-                <input type="text" id="objectif" name="objectif" maxlength="500" value="{{ saisie.objectif }}" placeholder="ex. Mieux ressortir le ballon de derrière avant le match de dimanche">
-            </div>
-        </section>
-
-        <div class="barre-actions">
-            <button type="submit" class="bouton principal">⚡ Préparer la séance</button>
-        </div>
-    </form>
+            <section class="cj-carte gen-resultat" id="seance-generee" aria-labelledby="gen-resultat-titre">
+                <div class="gen-resultat-tete">
+                    <h2 id="gen-resultat-titre" class="gen-titre">Séance générée</h2>
+                    {% if generee %}
+                        <span class="gen-actions">
+                            <a class="gen-petit-bouton" href="{{ path('app_seance_modifier', {id: generee.id}) }}">✎ Modifier</a>
+                            <a class="gen-petit-bouton" href="{{ path('app_seance_voir', {id: generee.id}) }}">⬇ Ouvrir / PDF</a>
+                        </span>
+                    {% endif %}
+                </div>
+                {% if generee %}
+                    {% set exercices = generee.exercices %}
+                    {% set principal = exercices|filter(e => not (e.titre starts with 'Échauffement'))|first ?: exercices|first %}
+                    <div class="gen-apercu">
+                        {% if principal and principal.schema %}
+                            <svg class="schema-terrain gen-schema" data-controller="schema" data-schema-lecture-value="true" data-schema-schema-value="{{ principal.schema|json_encode }}" data-schema-target="svg" role="img" aria-label="Schéma : {{ principal.titre }}"></svg>
+                        {% endif %}
+                        <div class="gen-resume">
+                            <strong>{{ generee.theme }}</strong>
+                            <span>{{ i.icone('chrono') }} {{ generee.duree }} min</span>
+                            {% if saisie.joueurs %}<span>{{ i.icone('joueurs') }} {{ saisie.joueurs }} joueurs</span>{% endif %}
+                            <span>{{ i.icone('equipe') }} {{ generee.categorie }} · {{ generee.date|date('d/m/Y') }}</span>
+                        </div>
+                    </div>
+                    <ol class="gen-deroule">
+                        {% for e in exercices %}
+                            <li><a href="{{ path('app_seance_voir', {id: generee.id}) }}#exercice-{{ e.id }}"><span>{{ e.titre }}</span><span class="gen-minutes">{{ e.duree }} min</span></a></li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <div class="gen-vide">
+                        <span aria-hidden="true">{{ i.icone('seance') }}</span>
+                        <p>Choisissez vos thèmes et vos réglages, puis « Préparer la séance » : elle apparaîtra ici, déjà enregistrée dans vos séances.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </form>
+    </div>
 {% endblock %}

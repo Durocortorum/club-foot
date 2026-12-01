@@ -108,9 +108,20 @@ class SeanceController extends AbstractController
             'objectif' => '',
             'joueurs' => null,
         ];
+        // Après une génération : mêmes réglages (pour recommencer), séance affichée dans le panneau « Séance générée ».
+        $generee = null;
+        if ($id = $request->query->getInt('seance')) {
+            $generee = $em->getRepository(Seance::class)->find($id);
+            if ($generee && !\in_array($generee->getCategorie()?->getSecteur(), $secteurs, true)) {
+                $generee = null;
+            }
+        }
+        if ($generee && \is_array($memo = $request->getSession()->get('seance_auto'))) {
+            $saisie = $memo + $saisie;
+        }
         // Joueurs attendus (effectif moins les absences signalées) quand l'équipe est déjà connue.
         $connue = current(array_filter($equipes, fn ($c) => $c->getId() === (int) $saisie['categorie'])) ?: null;
-        $saisie['joueurs'] = $this->joueursAttendus($connue, \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie['date']) ?: null, $joueurs, $entrainements);
+        $saisie['joueurs'] = $saisie['joueurs'] ?: $this->joueursAttendus($connue, \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie['date']) ?: null, $joueurs, $entrainements);
         $erreurs = [];
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('seance-automatique', $request->getPayload()->getString('_token'))) {
@@ -147,9 +158,10 @@ class SeanceController extends AbstractController
                 $seance = $generateur->composer($categorie, $date, $saisie['duree'], $saisie['themes'], $saisie['objectif'] ?: null, $recents, $saisie['joueurs']);
                 $em->persist($seance);
                 $em->flush();
-                $this->addFlash('succes', \sprintf('Séance de %d minutes préparée : %d exercices. Modifiez ce que vous voulez, puis « Télécharger en PDF » pour l\'emporter au terrain.', $saisie['duree'], $seance->getExercices()->count()));
+                $this->addFlash('succes', \sprintf('Séance de %d minutes préparée et enregistrée : %d exercices. Ouvrez-la pour la modifier ou la télécharger en PDF.', $saisie['duree'], $seance->getExercices()->count()));
+                $request->getSession()->set('seance_auto', $saisie);
 
-                return $this->redirectToRoute('app_seance_voir', ['id' => $seance->getId()]);
+                return $this->redirectToRoute('app_seance_automatique', ['seance' => $seance->getId(), '_fragment' => 'seance-generee']);
             }
         }
 
@@ -159,6 +171,7 @@ class SeanceController extends AbstractController
             'erreurs' => $erreurs,
             'themes' => GenerateurSeance::THEMES,
             'durees' => GenerateurSeance::DUREES,
+            'generee' => $generee,
         ], new Response(null, $erreurs ? 422 : 200));
     }
 

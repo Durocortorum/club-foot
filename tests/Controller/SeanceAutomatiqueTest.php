@@ -50,7 +50,7 @@ class SeanceAutomatiqueTest extends WebTestCase
         $form = $crawler->selectButton('Préparer la séance')->form();
         $client->submit($form, ['categorie' => $u15->getId(), 'date' => '2026-12-02', 'duree' => '90']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('.erreur-champ', 'au moins une chose');
+        self::assertSelectorTextContains('.gen-erreur', 'au moins une chose');
 
         // U15, 1 h 30, finition et défense.
         $form = $client->getCrawler()->selectButton('Préparer la séance')->form();
@@ -61,6 +61,12 @@ class SeanceAutomatiqueTest extends WebTestCase
         self::assertResponseRedirects();
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-succes', 'Séance de 90 minutes préparée');
+        // On reste sur le générateur : la séance s'affiche à droite (déroulé), avec les mêmes réglages pour recommencer.
+        self::assertSelectorTextContains('#seance-generee', 'Échauffement');
+        self::assertSelectorTextContains('#seance-generee', '90 min');
+        self::assertSelectorExists('input[name="themes[]"][value="finition"][checked]');
+        $lien = $client->getCrawler()->filter('#seance-generee a.gen-petit-bouton')->eq(1)->attr('href');
+        $client->request('GET', $lien);
         self::assertSelectorExists('button:contains("Télécharger en PDF")');
 
         $em->clear();
