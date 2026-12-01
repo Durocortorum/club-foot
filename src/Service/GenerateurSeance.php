@@ -24,6 +24,46 @@ class GenerateurSeance
         'cpa' => 'Coups de pied arrêtés',
         'dribble' => 'Conduite et dribble',
         'physique' => 'Physique avec ballon',
+        // Thèmes tactiques (1er décembre).
+        'defendre_bloc' => 'Défendre en bloc',
+        'defendre_avancant' => 'Défendre en avançant',
+        'profondeur' => 'Gestion de la profondeur',
+        'ressortie' => 'Ressortie de balle',
+        'ailes' => 'Jeu sur les ailes',
+        'changement_aile' => 'Changement d\'aile',
+        'fixation' => 'Travail de fixation',
+        'deplacements' => 'Déplacements offensifs',
+        'centres' => 'Centres',
+        'technique' => 'Qualité technique',
+        'devant_but' => 'Travail devant le but',
+    ];
+
+    /**
+     * Thèmes tactiques ajoutés aux exercices qui existaient déjà (en plus de leurs thèmes d'origine), pour que chaque
+     * nouveau thème trouve des exercices à tous les niveaux. Les nouveaux exercices ont leurs thèmes dans la bibliothèque.
+     */
+    private const THEMES_AJOUTES = [
+        'defense_coulisser' => ['defendre_bloc'], 'for_bloc_median' => ['defendre_bloc'], 'sen_bloc_bas' => ['defendre_bloc', 'devant_but'],
+        'pre_defendre_surface' => ['defendre_bloc'], 'repli_defensif' => ['defendre_bloc'], 'couverture' => ['defendre_bloc', 'defendre_avancant'],
+        'eco_defendre_porte' => ['defendre_bloc'],
+        'pressing_haut' => ['defendre_avancant'], 'sen_pressing_442' => ['defendre_avancant'], 'for_declencheur_pressing' => ['defendre_avancant'],
+        'pre_pressing_trois' => ['defendre_avancant'], 'contre_pressing' => ['defendre_avancant'], 'eco_chasse_ballon' => ['defendre_avancant'],
+        'for_1c1_defensif' => ['defendre_avancant'], 'eco_recupere_marque' => ['defendre_avancant'],
+        'appel_profondeur' => ['profondeur', 'deplacements'], 'sen_attaque_rapide' => ['profondeur'], 'contre3c2' => ['profondeur', 'fixation'],
+        'for_contre_4c3' => ['profondeur', 'fixation'], 'jeu_long' => ['profondeur', 'changement_aile'], 'eco_passe_sprint' => ['profondeur'],
+        'sortie_balle' => ['ressortie'], 'positionnel' => ['ressortie', 'technique'], 'possession' => ['ressortie'], 'sen_conserver_renverser' => ['ressortie', 'changement_aile'],
+        'chevauchement' => ['ailes', 'centres'], 'sen_1c1_aile' => ['ailes', 'centres'], 'pre_1c1_couloir_centre' => ['ailes', 'centres'],
+        'for_match_couloirs' => ['ailes', 'centres'], 'centre' => ['ailes', 'centres', 'devant_but'], 'retrait_frappe' => ['ailes', 'centres', 'devant_but'],
+        'eco_corner_poteau' => ['centres'], 'pre_jeu_tete' => ['centres', 'devant_but'], 'sen_finition_variee' => ['centres', 'devant_but'],
+        'for_fixer_renverser' => ['changement_aile', 'fixation'],
+        'deux_contre_un' => ['fixation'], 'finition2c1' => ['fixation', 'devant_but'], 'pre_vagues' => ['fixation'], 'eco_transition_3c2' => ['fixation'],
+        'pre_2c2_appui' => ['fixation', 'deplacements'],
+        'troisieme_homme' => ['deplacements', 'technique'], 'une_deux' => ['deplacements'], 'sen_carre_dynamique' => ['deplacements', 'technique'], 'losange' => ['deplacements', 'technique'],
+        'carre_passes' => ['technique'], 'passes_y' => ['technique'], 'rondo4c1' => ['technique'], 'rondo5c2' => ['technique'], 'sen_rondo_6c3' => ['technique'],
+        'for_triangle_une_touche' => ['technique'], 'slalom' => ['technique'], 'pre_feintes_plot' => ['technique'], 'for_conduite_vitesse' => ['technique'],
+        'eco_feu_rouge' => ['technique'], 'portes' => ['technique'], 'eco_passes_cercle' => ['technique'], 'controle_frappe' => ['technique', 'devant_but'],
+        'sen_duels_surface' => ['devant_but'], 'for_eliminer_frapper' => ['devant_but'], 'pre_frappe_loin' => ['devant_but'], 'eco_frappe_zones' => ['devant_but'],
+        'eco_tir_passe' => ['devant_but'], 'duel1c1' => ['devant_but'], 'conduite_tir' => ['devant_but'],
     ];
 
     public const DUREES = [60, 75, 90, 105];
@@ -290,7 +330,7 @@ class GenerateurSeance
     /** @return list<string> */
     private function themesDe(string $cle): array
     {
-        return $this->bibliotheque->tous()[$cle]['themes'] ?? self::CLASSEMENT[$cle][1] ?? [];
+        return array_values(array_unique([...($this->bibliotheque->tous()[$cle]['themes'] ?? self::CLASSEMENT[$cle][1] ?? []), ...(self::THEMES_AJOUTES[$cle] ?? [])]));
     }
 
     /**

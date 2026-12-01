@@ -3100,3 +3100,12 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .gen-vide { display: grid; place-items: center; gap: .5rem; min-height: 12rem; padding: 1rem; text-align: center; color: #aebad0; border: 1px dashed var(--cj-trait); border-radius: 12px; }
 .gen-vide .icone-barre, .gen-vide svg { width: 2.4rem; height: 2.4rem; color: var(--cj-accent); }
 @media (max-width: 600px) { .gen-apercu { grid-template-columns: 1fr; } .gen-onglets { width: 100%; } .gen-onglets a { flex: 1 1 auto; justify-content: center; font-size: .85rem; } }
+/* Générateur : champs sombres (plus forts que le style général des listes) et libellés sur une ligne. */
+.generateur select:not([multiple]):not([size]) { color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f5c518' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(rgb(255 255 255 / .08), rgb(255 255 255 / .08));
+    border: 1px solid var(--cj-trait); box-shadow: none; }
+.generateur input[type=date], .generateur input[type=number], .generateur input[type=text] { background-color: rgb(255 255 255 / .08) !important; color: #fff; border-color: var(--cj-trait); }
+.gen-ligne label { white-space: nowrap; }
+.gen-ligne > select, .gen-ligne > input { flex: 1 1 auto; max-width: 13rem; }
+.gen-compteur select, .gen-compteur input { width: 5.6rem; padding-right: 1.6rem; }
+.gen-compteur input { padding-right: .4rem; }

@@ -10334,5 +10334,3267 @@
                 ]
             ]
         }
+    },
+    "eco_mur_glisse": {
+        "secteur": "ecole_foot",
+        "role": "c",
+        "themes": [
+            "defendre_bloc",
+            "defense"
+        ],
+        "titre": "Défendre ensemble : le mur qui glisse",
+        "duree": 12,
+        "consignes": "Organisation : carré de 20 × 15 m, 3 portes de 2 m sur la ligne du fond, 3 défenseurs se tenant à 2 m l'un de l'autre, 4 attaquants avec un ballon.\nDéroulement : les attaquants se passent le ballon devant les portes ; les 3 défenseurs glissent ensemble du côté du ballon pour fermer la porte la plus proche. Un attaquant marque en conduisant le ballon dans une porte.\nVariantes : les défenseurs se tiennent par la main (mur) ; 4 défenseurs ; un attaquant joker.\nPoints clés : rester groupés, aller tous ensemble du côté du ballon, parler (« glisse ! »).",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "zone",
+                    "x": 15,
+                    "y": 8,
+                    "w": 30,
+                    "h": 22,
+                    "c": "blanc"
+                },
+                {
+                    "t": "cone",
+                    "x": 18,
+                    "y": 30,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 22,
+                    "y": 30,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 28,
+                    "y": 30,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 32,
+                    "y": 30,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 38,
+                    "y": 30,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 42,
+                    "y": 30,
+                    "c": "orange"
+                },
+                {
+                    "t": "joueur",
+                    "x": 24,
+                    "y": 24,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 24,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 36,
+                    "y": 24,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 18,
+                    "y": 12,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 19.5,
+                    "y": 12.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 10,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 12,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 19.5,
+                    "y1": 13.5,
+                    "x2": 29.5,
+                    "y2": 11,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 30.5,
+                    "y1": 11,
+                    "x2": 41.5,
+                    "y2": 12.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 36,
+                    "y1": 24,
+                    "x2": 40,
+                    "y2": 25,
+                    "s": "course",
+                    "c": "blanc"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 30,
+                    "y1": 24,
+                    "x2": 34,
+                    "y2": 25,
+                    "s": "course",
+                    "c": "blanc"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        29.5,
+                        11
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        41.5,
+                        12.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        40,
+                        25
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        34,
+                        25
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "eco_lievre": {
+        "secteur": "ecole_foot",
+        "role": "c",
+        "themes": [
+            "profondeur",
+            "deplacements",
+            "passes"
+        ],
+        "titre": "Passe dans la course : le lièvre",
+        "duree": 12,
+        "consignes": "Organisation : couloir de 25 × 12 m, un mini-but au bout, des paires de joueurs avec un ballon.\nDéroulement : le « lièvre » part en courant vers le but ; son partenaire lui passe le ballon devant lui, dans sa course ; le lièvre contrôle sans s'arrêter et tire dans le mini-but.\nVariantes : un défenseur part en retard ; passe du pied faible ; partir au signal de l'éducateur.\nPoints clés : passer devant le joueur et pas dans ses pieds, courir vers le but, contrôler en avançant.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "zone",
+                    "x": 10,
+                    "y": 10,
+                    "w": 40,
+                    "h": 20,
+                    "c": "blanc"
+                },
+                {
+                    "t": "minibut",
+                    "x": 52,
+                    "y": 20,
+                    "r": 90
+                },
+                {
+                    "t": "joueur",
+                    "x": 14,
+                    "y": 14,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 15.5,
+                    "y": 14.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 16,
+                    "y": 24,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 16,
+                    "y1": 24,
+                    "x2": 36,
+                    "y2": 24,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 15.5,
+                    "y1": 15.5,
+                    "x2": 34,
+                    "y2": 22,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 36,
+                    "y1": 23,
+                    "x2": 50,
+                    "y2": 20,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        36,
+                        24
+                    ],
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        34,
+                        22
+                    ],
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        50,
+                        20
+                    ],
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "eco_relance_gardien": {
+        "secteur": "ecole_foot",
+        "role": "c",
+        "themes": [
+            "ressortie",
+            "passes"
+        ],
+        "titre": "Relance du gardien et sortie à deux",
+        "duree": 12,
+        "consignes": "Organisation : demi-terrain réduit de 30 × 25 m, un but avec gardien, 2 joueurs écartés, un attaquant adverse, 2 portes à la ligne médiane.\nDéroulement : le gardien relance à la main vers le joueur libre ; les deux joueurs se passent le ballon pour franchir une des portes en conduite malgré l'attaquant.\nVariantes : relance au pied ; 2 attaquants ; but si la porte est franchie en moins de 6 passes.\nPoints clés : s'écarter loin du gardien, regarder avant de recevoir, jouer du côté où il n'y a pas d'adversaire.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "but",
+                    "x": 30,
+                    "y": 36,
+                    "r": 0
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 34,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "ballon",
+                    "x": 30,
+                    "y": 32.5
+                },
+                {
+                    "t": "joueur",
+                    "x": 16,
+                    "y": 28,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 44,
+                    "y": 28,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 36,
+                    "y": 22,
+                    "c": "bleu",
+                    "n": "A"
+                },
+                {
+                    "t": "cone",
+                    "x": 14,
+                    "y": 8,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 20,
+                    "y": 8,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 40,
+                    "y": 8,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 46,
+                    "y": 8,
+                    "c": "orange"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 30,
+                    "y1": 32.5,
+                    "x2": 16,
+                    "y2": 28.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 16,
+                    "y1": 27,
+                    "x2": 17,
+                    "y2": 10,
+                    "s": "conduite",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 36,
+                    "y1": 22,
+                    "x2": 22,
+                    "y2": 25,
+                    "s": "course",
+                    "c": "blanc"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    [
+                        16,
+                        28.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        18.4,
+                        10.6
+                    ],
+                    [
+                        17,
+                        10
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        22,
+                        25
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "eco_couloirs_centre": {
+        "secteur": "ecole_foot",
+        "role": "c",
+        "themes": [
+            "ailes",
+            "centres",
+            "finition"
+        ],
+        "titre": "Les couloirs : déborder et centrer",
+        "duree": 12,
+        "consignes": "Organisation : terrain de 30 × 25 m, un but avec gardien, deux couloirs de 5 m sur les côtés, un ailier par couloir, 2 attaquants au centre.\nDéroulement : l'ailier conduit dans son couloir jusqu'au cône, centre en retrait ; un attaquant reprend dans le but.\nVariantes : centre aérien pour les plus grands ; un défenseur au centre ; l'ailier peut repiquer.\nPoints clés : conduire vite dans le couloir, lever la tête avant de centrer, attaquer le ballon.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "zone",
+                    "x": 3,
+                    "y": 4,
+                    "w": 10,
+                    "h": 36,
+                    "c": "bleu"
+                },
+                {
+                    "t": "zone",
+                    "x": 61,
+                    "y": 4,
+                    "w": 10,
+                    "h": 36,
+                    "c": "bleu"
+                },
+                {
+                    "t": "joueur",
+                    "x": 8,
+                    "y": 34,
+                    "c": "rouge",
+                    "n": "7"
+                },
+                {
+                    "t": "ballon",
+                    "x": 9.5,
+                    "y": 34.8
+                },
+                {
+                    "t": "cone",
+                    "x": 8,
+                    "y": 10,
+                    "c": "orange"
+                },
+                {
+                    "t": "joueur",
+                    "x": 32,
+                    "y": 20,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "10"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 9.5,
+                    "y1": 34.5,
+                    "x2": 9,
+                    "y2": 12,
+                    "s": "conduite",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 10.5,
+                    "y1": 12,
+                    "x2": 30,
+                    "y2": 12,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 32,
+                    "y1": 19,
+                    "x2": 31,
+                    "y2": 13,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 31,
+                    "y1": 12,
+                    "x2": 37,
+                    "y2": 3.5,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        9,
+                        12
+                    ],
+                    [
+                        10.4,
+                        12.6
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        30,
+                        12
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        31,
+                        13
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        37,
+                        3.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "eco_porte_libre": {
+        "secteur": "ecole_foot",
+        "role": "c",
+        "themes": [
+            "changement_aile",
+            "passes",
+            "technique"
+        ],
+        "titre": "Changer de côté : la porte libre",
+        "duree": 12,
+        "consignes": "Organisation : carré de 25 × 20 m, 2 portes à gauche et 2 portes à droite au fond, 4 attaquants contre 2 défenseurs.\nDéroulement : les attaquants se passent le ballon ; quand les défenseurs vont d'un côté, le ballon change de côté et un attaquant marque en conduisant dans une porte libre.\nVariantes : le changement de côté doit se faire en 2 passes au plus ; 3 défenseurs.\nPoints clés : regarder où sont les défenseurs, passer vite à l'opposé, être écarté.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "zone",
+                    "x": 12,
+                    "y": 8,
+                    "w": 36,
+                    "h": 26,
+                    "c": "blanc"
+                },
+                {
+                    "t": "cone",
+                    "x": 13,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 17,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 21,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 25,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 35,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 39,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 43,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 47,
+                    "y": 32,
+                    "c": "orange"
+                },
+                {
+                    "t": "joueur",
+                    "x": 16,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 17.5,
+                    "y": 18.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 28,
+                    "y": 14,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 44,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 18,
+                    "y": 24,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 22,
+                    "y": 22,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 17.5,
+                    "y1": 19.5,
+                    "x2": 27.5,
+                    "y2": 15,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 28.5,
+                    "y1": 15,
+                    "x2": 43.5,
+                    "y2": 18.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 44,
+                    "y1": 19,
+                    "x2": 45,
+                    "y2": 30,
+                    "s": "conduite",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        27.5,
+                        15
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        43.5,
+                        18.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        46.4,
+                        30.6
+                    ],
+                    null,
+                    [
+                        45,
+                        30
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "pre_bloc_coulisser": {
+        "secteur": "preformation",
+        "role": "c",
+        "themes": [
+            "defendre_bloc",
+            "defense"
+        ],
+        "titre": "Bloc à 4 : coulisser et fermer l'axe",
+        "duree": 18,
+        "consignes": "Organisation : demi-terrain, un but avec gardien, 4 défenseurs en ligne, 6 attaquants (2 côtés, 2 milieux, 2 attaquants) qui font circuler le ballon.\nDéroulement : les attaquants conservent devant la ligne ; le bloc coulisse côté ballon, le défenseur le plus proche sort, les autres couvrent ; récupération = sortie en conduite par la ligne médiane.\nVariantes : ajouter 2 milieux défensifs ; attaquants limités à 2 touches ; but compté double s'il vient de l'axe.\nPoints clés : distances de 8 à 10 m entre défenseurs, fermer l'axe d'abord, se parler, sortir ensemble.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 22,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 32,
+                    "y": 15,
+                    "c": "bleu",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 15,
+                    "c": "bleu",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 52,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 10,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "7"
+                },
+                {
+                    "t": "ballon",
+                    "x": 11.5,
+                    "y": 30.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "8"
+                },
+                {
+                    "t": "joueur",
+                    "x": 46,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "6"
+                },
+                {
+                    "t": "joueur",
+                    "x": 64,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "11"
+                },
+                {
+                    "t": "joueur",
+                    "x": 36,
+                    "y": 24,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 11.5,
+                    "y1": 31.5,
+                    "x2": 29.5,
+                    "y2": 32,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 22,
+                    "y1": 16,
+                    "x2": 16,
+                    "y2": 20,
+                    "s": "course",
+                    "c": "blanc"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 32,
+                    "y1": 15,
+                    "x2": 26,
+                    "y2": 17,
+                    "s": "course",
+                    "c": "blanc"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        29.5,
+                        32
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        16,
+                        20
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        26,
+                        17
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "pre_ressortie_3c2": {
+        "secteur": "preformation",
+        "role": "c",
+        "themes": [
+            "ressortie",
+            "passes"
+        ],
+        "titre": "Ressortie du gardien : 3 contre 2, passer la ligne",
+        "duree": 15,
+        "consignes": "Organisation : demi-terrain de 40 × 35 m, but avec gardien, 3 défenseurs + gardien contre 2 attaquants, une ligne de passe à 30 m avec 2 milieux en appui.\nDéroulement : le gardien relance court ; les 3 défenseurs s'écartent et font circuler pour trouver un milieu au-delà de la ligne ; si les attaquants récupèrent, ils tirent au but.\nVariantes : un 3e attaquant ; le gardien participe au pied ; le milieu doit se retourner pour valider.\nPoints clés : largeur et profondeur, angle de passe, toujours une solution courte et une solution longue.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "ballon",
+                    "x": 37,
+                    "y": 7
+                },
+                {
+                    "t": "joueur",
+                    "x": 22,
+                    "y": 10,
+                    "c": "rouge",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 52,
+                    "y": 10,
+                    "c": "rouge",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 15,
+                    "c": "rouge",
+                    "n": "6"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "A"
+                },
+                {
+                    "t": "joueur",
+                    "x": 44,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "A"
+                },
+                {
+                    "t": "joueur",
+                    "x": 28,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "8"
+                },
+                {
+                    "t": "joueur",
+                    "x": 46,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "10"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 37,
+                    "y1": 7,
+                    "x2": 22.5,
+                    "y2": 10,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 22.5,
+                    "y1": 10.5,
+                    "x2": 36.5,
+                    "y2": 15,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 37.5,
+                    "y1": 15.5,
+                    "x2": 45.5,
+                    "y2": 31.5,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    [
+                        22.5,
+                        10
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        36.5,
+                        15
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        45.5,
+                        31.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "pre_changer_aile": {
+        "secteur": "preformation",
+        "role": "c",
+        "themes": [
+            "changement_aile",
+            "passes"
+        ],
+        "titre": "Conserver et changer d'aile",
+        "duree": 15,
+        "consignes": "Organisation : zone de 40 × 30 m, 2 mini-buts sur chaque côté de la ligne du fond, 6 contre 4.\nDéroulement : les 6 attaquent un côté pour attirer les 4 défenseurs, puis changent d'aile en 2 passes maximum pour marquer dans un mini-but de l'autre côté.\nVariantes : passe longue obligatoire pour changer ; buts comptés double après un changement d'aile en une touche.\nPoints clés : attirer d'un côté, ouvrir son corps, passe tendue vers le côté opposé, joueur opposé déjà écarté.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "zone",
+                    "x": 5,
+                    "y": 5,
+                    "w": 50,
+                    "h": 30,
+                    "c": "blanc"
+                },
+                {
+                    "t": "minibut",
+                    "x": 8,
+                    "y": 36,
+                    "r": 0
+                },
+                {
+                    "t": "minibut",
+                    "x": 18,
+                    "y": 36,
+                    "r": 0
+                },
+                {
+                    "t": "minibut",
+                    "x": 42,
+                    "y": 36,
+                    "r": 0
+                },
+                {
+                    "t": "minibut",
+                    "x": 52,
+                    "y": 36,
+                    "r": 0
+                },
+                {
+                    "t": "joueur",
+                    "x": 10,
+                    "y": 14,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 11.5,
+                    "y": 14.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 20,
+                    "y": 10,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 18,
+                    "y": 24,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 50,
+                    "y": 14,
+                    "c": "rouge",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 16,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 22,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 11.5,
+                    "y1": 15.5,
+                    "x2": 29.5,
+                    "y2": 18,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 30.5,
+                    "y1": 18,
+                    "x2": 49.5,
+                    "y2": 15,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 50,
+                    "y1": 15,
+                    "x2": 51,
+                    "y2": 33,
+                    "s": "conduite",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        29.5,
+                        18
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        49.5,
+                        15
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        52.4,
+                        33.6
+                    ],
+                    null,
+                    null,
+                    null,
+                    [
+                        51,
+                        33
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "pre_fixer_donner": {
+        "secteur": "preformation",
+        "role": "c",
+        "themes": [
+            "fixation",
+            "finition",
+            "passes"
+        ],
+        "titre": "Fixer et donner : 2 contre 1 en série",
+        "duree": 15,
+        "consignes": "Organisation : demi-terrain, but avec gardien, 3 couloirs côte à côte ; dans chacun, 2 attaquants contre 1 défenseur.\nDéroulement : le porteur conduit droit sur le défenseur pour l'obliger à sortir (fixer), puis passe à son partenaire libre qui frappe ; on enchaîne les couloirs.\nVariantes : défenseur supplémentaire qui revient ; le porteur ne peut pas frapper lui-même ; 3 contre 2.\nPoints clés : conduire vers le défenseur, passer au dernier moment, partenaire écarté et en mouvement.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "8"
+                },
+                {
+                    "t": "ballon",
+                    "x": 31.5,
+                    "y": 32.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 44,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 34,
+                    "y": 20,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 31.5,
+                    "y1": 33.5,
+                    "x2": 32,
+                    "y2": 22,
+                    "s": "conduite",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 33.5,
+                    "y1": 22,
+                    "x2": 44,
+                    "y2": 18,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 44,
+                    "y1": 29,
+                    "x2": 44,
+                    "y2": 19,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 44,
+                    "y1": 18,
+                    "x2": 38,
+                    "y2": 3.5,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    [
+                        32,
+                        22
+                    ],
+                    [
+                        33.4,
+                        22.6
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        44,
+                        18
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        44,
+                        19
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        38,
+                        3.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "pre_passer_ligne": {
+        "secteur": "preformation",
+        "role": "c",
+        "themes": [
+            "profondeur",
+            "deplacements",
+            "finition"
+        ],
+        "titre": "Passer la ligne : jeu dans la profondeur",
+        "duree": 15,
+        "consignes": "Organisation : demi-terrain, but avec gardien, une ligne de 4 défenseurs à 25 m du but, 4 attaquants et 2 milieux passeurs.\nDéroulement : les milieux cherchent la passe dans le dos de la ligne au moment où un attaquant fait son appel ; hors-jeu sifflé ; l'attaquant file au but.\nVariantes : la ligne défensive peut monter (piège du hors-jeu) ; appel en diagonale obligatoire.\nPoints clés : appel au bon moment (pas trop tôt), course en diagonale, passe dans la course, contrôle vers l'avant.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 22,
+                    "y": 20,
+                    "c": "bleu",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 32,
+                    "y": 20,
+                    "c": "bleu",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 20,
+                    "c": "bleu",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 52,
+                    "y": 20,
+                    "c": "bleu",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 28,
+                    "y": 24,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 46,
+                    "y": 24,
+                    "c": "rouge",
+                    "n": "11"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 36,
+                    "c": "rouge",
+                    "n": "10"
+                },
+                {
+                    "t": "ballon",
+                    "x": 38.5,
+                    "y": 36.8
+                },
+                {
+                    "t": "fleche",
+                    "x1": 46,
+                    "y1": 23,
+                    "x2": 38,
+                    "y2": 12,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 38.5,
+                    "y1": 36.5,
+                    "x2": 38.5,
+                    "y2": 13,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 38.5,
+                    "y1": 12,
+                    "x2": 38,
+                    "y2": 3.5,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        38,
+                        12
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        38.5,
+                        13
+                    ],
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        38,
+                        3.5
+                    ],
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "pre_jonglerie": {
+        "secteur": "preformation",
+        "role": "e",
+        "themes": [
+            "technique"
+        ],
+        "titre": "Qualité technique : jonglerie et contrôles",
+        "duree": 12,
+        "consignes": "Organisation : un ballon par joueur, par deux face à face à 8 m.\nDéroulement : jonglerie libre puis imposée (pied, cuisse, tête) ; ensuite le partenaire envoie à la main : contrôle de la poitrine, de la cuisse ou du pied et passe de retour.\nVariantes : contrôle orienté pour éliminer un cône ; jonglerie à deux ; pied faible seulement.\nPoints clés : amortir, regarder le ballon jusqu'au contact, enchaîner vite contrôle et passe.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 20,
+                    "y": 15,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 21.5,
+                    "y": 15.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 32,
+                    "y": 15,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 20,
+                    "y": 25,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 32,
+                    "y": 25,
+                    "c": "rouge",
+                    "n": "4"
+                },
+                {
+                    "t": "ballon",
+                    "x": 33.5,
+                    "y": 25.8
+                },
+                {
+                    "t": "fleche",
+                    "x1": 21.5,
+                    "y1": 16.5,
+                    "x2": 31.5,
+                    "y2": 15.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "cone",
+                    "x": 26,
+                    "y": 20,
+                    "c": "orange"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    [
+                        31.5,
+                        15.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "for_ressortie_pression": {
+        "secteur": "formation",
+        "role": "c",
+        "themes": [
+            "ressortie",
+            "passes"
+        ],
+        "titre": "Ressortie sous pression : 4 + gardien contre 3",
+        "duree": 18,
+        "consignes": "Organisation : demi-terrain, but avec gardien, 4 défenseurs + gardien contre 3 attaquants qui pressent, 2 mini-buts ou 2 milieux à la ligne médiane.\nDéroulement : la ressortie part du gardien ; les défenseurs cherchent l'homme libre pour franchir la ligne médiane en conduite ou par une passe ; à la récupération, les 3 attaquent le but.\nVariantes : pressing à 4 ; le gardien doit toucher le ballon une fois ; passe longue interdite.\nPoints clés : écartement des centraux, latéraux hauts, jouer vers le joueur libre, ne pas forcer dans l'axe.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "ballon",
+                    "x": 37,
+                    "y": 7
+                },
+                {
+                    "t": "joueur",
+                    "x": 26,
+                    "y": 9,
+                    "c": "rouge",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 48,
+                    "y": 9,
+                    "c": "rouge",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 12,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 62,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 14,
+                    "c": "bleu",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 44,
+                    "y": 14,
+                    "c": "bleu",
+                    "n": "10"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 22,
+                    "c": "bleu",
+                    "n": "8"
+                },
+                {
+                    "t": "minibut",
+                    "x": 25,
+                    "y": 40,
+                    "r": 0
+                },
+                {
+                    "t": "minibut",
+                    "x": 49,
+                    "y": 40,
+                    "r": 0
+                },
+                {
+                    "t": "fleche",
+                    "x1": 37,
+                    "y1": 7,
+                    "x2": 48.5,
+                    "y2": 9.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 48.5,
+                    "y1": 10,
+                    "x2": 61.5,
+                    "y2": 18,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 62,
+                    "y1": 19,
+                    "x2": 50,
+                    "y2": 38,
+                    "s": "conduite",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    [
+                        48.5,
+                        9.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        61.5,
+                        18
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        51.4,
+                        38.6
+                    ],
+                    null,
+                    null,
+                    null,
+                    [
+                        50,
+                        38
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "for_defendre_avancant": {
+        "secteur": "formation",
+        "role": "c",
+        "themes": [
+            "defendre_avancant",
+            "defense",
+            "pressing"
+        ],
+        "titre": "Défendre en avançant : sortir et couvrir",
+        "duree": 15,
+        "consignes": "Organisation : zone de 35 × 30 m, 2 mini-buts d'un côté, une ligne de 3 portes de l'autre, 4 défenseurs contre 4 attaquants.\nDéroulement : les défenseurs sortent ensemble sur le porteur dès la passe adverse (signal : passe en retrait ou contrôle raté), le plus proche presse, les autres couvrent ; récupération = but dans un mini-but.\nVariantes : attaquants à 2 touches ; défenseurs en infériorité 3 contre 4.\nPoints clés : monter tous ensemble, presser le porteur de côté, couvrir derrière, ne pas se faire éliminer à deux.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "zone",
+                    "x": 8,
+                    "y": 5,
+                    "w": 44,
+                    "h": 30,
+                    "c": "blanc"
+                },
+                {
+                    "t": "minibut",
+                    "x": 20,
+                    "y": 4,
+                    "r": 180
+                },
+                {
+                    "t": "minibut",
+                    "x": 40,
+                    "y": 4,
+                    "r": 180
+                },
+                {
+                    "t": "cone",
+                    "x": 14,
+                    "y": 36,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 18,
+                    "y": 36,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 28,
+                    "y": 36,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 32,
+                    "y": 36,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 42,
+                    "y": 36,
+                    "c": "orange"
+                },
+                {
+                    "t": "cone",
+                    "x": 46,
+                    "y": 36,
+                    "c": "orange"
+                },
+                {
+                    "t": "joueur",
+                    "x": 18,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 15,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "D"
+                },
+                {
+                    "t": "joueur",
+                    "x": 24,
+                    "y": 28,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 25.5,
+                    "y": 28.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 38,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 18,
+                    "y1": 16,
+                    "x2": 23,
+                    "y2": 25,
+                    "s": "course",
+                    "c": "blanc"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 30,
+                    "y1": 15,
+                    "x2": 30,
+                    "y2": 22,
+                    "s": "course",
+                    "c": "blanc"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 25.5,
+                    "y1": 29.5,
+                    "x2": 37.5,
+                    "y2": 30,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        23,
+                        25
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        30,
+                        22
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        37.5,
+                        30
+                    ],
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "for_ailes_centres": {
+        "secteur": "formation",
+        "role": "c",
+        "themes": [
+            "ailes",
+            "centres",
+            "finition"
+        ],
+        "titre": "Jeu sur les ailes : couloirs et centres",
+        "duree": 18,
+        "consignes": "Organisation : demi-terrain, but avec gardien, 2 couloirs latéraux de 12 m ; dans chaque couloir un ailier et un latéral ; au centre 3 attaquants contre 2 défenseurs.\nDéroulement : le ballon part du milieu vers un couloir ; ailier et latéral combinent (une-deux, chevauchement) pour centrer ; les attaquants attaquent premier poteau, deuxième poteau et point de penalty.\nVariantes : défenseur dans le couloir ; centre en une touche ; but de la tête compté double.\nPoints clés : centrer avant que la défense soit placée, varier les centres (tendu, retrait, deuxième poteau), 3 zones attaquées.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "zone",
+                    "x": 2,
+                    "y": 4,
+                    "w": 12,
+                    "h": 44,
+                    "c": "bleu"
+                },
+                {
+                    "t": "zone",
+                    "x": 60,
+                    "y": 4,
+                    "w": 12,
+                    "h": 44,
+                    "c": "bleu"
+                },
+                {
+                    "t": "joueur",
+                    "x": 8,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "7"
+                },
+                {
+                    "t": "joueur",
+                    "x": 10,
+                    "y": 40,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "ballon",
+                    "x": 11.5,
+                    "y": 40.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 20,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "10"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 26,
+                    "c": "rouge",
+                    "n": "8"
+                },
+                {
+                    "t": "joueur",
+                    "x": 34,
+                    "y": 12,
+                    "c": "bleu",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 42,
+                    "y": 12,
+                    "c": "bleu",
+                    "n": "5"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 11.5,
+                    "y1": 40.5,
+                    "x2": 8.5,
+                    "y2": 31,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 10,
+                    "y1": 39,
+                    "x2": 9,
+                    "y2": 14,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 8.5,
+                    "y1": 30,
+                    "x2": 9,
+                    "y2": 15,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 10.5,
+                    "y1": 14,
+                    "x2": 41,
+                    "y2": 9,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        8.5,
+                        31
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        9,
+                        14
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        9,
+                        15
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        41,
+                        9
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "for_appels_croises": {
+        "secteur": "formation",
+        "role": "c",
+        "themes": [
+            "deplacements",
+            "profondeur",
+            "finition"
+        ],
+        "titre": "Déplacements offensifs : appels croisés et décrochage",
+        "duree": 15,
+        "consignes": "Organisation : demi-terrain, but avec gardien, 2 attaquants, 2 défenseurs centraux, un meneur au milieu.\nDéroulement : un attaquant décroche pour recevoir et remiser, l'autre fait un appel croisé dans le dos de la défense ; le meneur joue la passe dans la course ; frappe au but.\nVariantes : ajouter un milieu offensif qui arrive lancé ; le défenseur peut suivre le décrochage.\nPoints clés : se croiser pour gêner les défenseurs, appel et contre-appel, timing avec le porteur.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 31,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 43,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 30,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 44,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "11"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 36,
+                    "c": "rouge",
+                    "n": "10"
+                },
+                {
+                    "t": "ballon",
+                    "x": 38.5,
+                    "y": 36.8
+                },
+                {
+                    "t": "fleche",
+                    "x1": 30,
+                    "y1": 22,
+                    "x2": 34,
+                    "y2": 30,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 44,
+                    "y1": 21,
+                    "x2": 32,
+                    "y2": 10,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 38.5,
+                    "y1": 36.5,
+                    "x2": 34,
+                    "y2": 30.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 34,
+                    "y1": 30,
+                    "x2": 32.5,
+                    "y2": 11,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        34,
+                        30
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        32,
+                        10
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        34,
+                        30.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        32.5,
+                        11
+                    ],
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "sen_ligne_defensive": {
+        "secteur": "seniors",
+        "role": "c",
+        "themes": [
+            "profondeur",
+            "defendre_bloc",
+            "defense"
+        ],
+        "titre": "Gestion de la profondeur : ligne défensive et hors-jeu",
+        "duree": 18,
+        "consignes": "Organisation : demi-terrain, but avec gardien, une ligne de 4 défenseurs, 4 attaquants et 2 milieux adverses.\nDéroulement : la ligne règle sa hauteur selon le porteur : porteur sous pression = on monte ; porteur libre, tête levée = on recule (« ballon couvert / découvert ») ; les attaquants cherchent la profondeur.\nVariantes : gardien qui couvre la profondeur ; un défenseur oublie de monter (rattraper).\nPoints clés : communication du défenseur central, ligne droite, reculer avant la passe, gardien haut.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 20,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 31,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 43,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 54,
+                    "y": 18,
+                    "c": "bleu",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 28,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 46,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "11"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 34,
+                    "c": "rouge",
+                    "n": "10"
+                },
+                {
+                    "t": "ballon",
+                    "x": 38.5,
+                    "y": 34.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 30,
+                    "c": "bleu",
+                    "n": "6"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 31,
+                    "y1": 18,
+                    "x2": 31,
+                    "y2": 14,
+                    "s": "course",
+                    "c": "blanc"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 43,
+                    "y1": 18,
+                    "x2": 43,
+                    "y2": 14,
+                    "s": "course",
+                    "c": "blanc"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 46,
+                    "y1": 21,
+                    "x2": 44,
+                    "y2": 10,
+                    "s": "course",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    [
+                        31,
+                        14
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        43,
+                        14
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    [
+                        44,
+                        10
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "sen_fixer_renverser": {
+        "secteur": "seniors",
+        "role": "c",
+        "themes": [
+            "changement_aile",
+            "fixation",
+            "passes"
+        ],
+        "titre": "Fixer d'un côté, renverser de l'autre : 8 contre 6",
+        "duree": 20,
+        "consignes": "Organisation : trois quarts de terrain, but avec gardien, 8 attaquants contre 6 défenseurs + gardien.\nDéroulement : l'équipe attaque d'un côté pour attirer le bloc (fixer), puis change d'aile rapidement (jeu long ou 2 passes) pour attaquer le côté faible ; centre ou frappe.\nVariantes : but compté double après un changement d'aile de moins de 3 secondes ; défenseurs à 7.\nPoints clés : densité côté ballon, ailier opposé large et prêt, passe tendue, accélérer après le changement.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 12,
+                    "y": 26,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "ballon",
+                    "x": 13.5,
+                    "y": 26.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 20,
+                    "y": 20,
+                    "c": "rouge",
+                    "n": "7"
+                },
+                {
+                    "t": "joueur",
+                    "x": 26,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "8"
+                },
+                {
+                    "t": "joueur",
+                    "x": 36,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 64,
+                    "y": 22,
+                    "c": "rouge",
+                    "n": "11"
+                },
+                {
+                    "t": "joueur",
+                    "x": 18,
+                    "y": 16,
+                    "c": "bleu",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 26,
+                    "y": 22,
+                    "c": "bleu",
+                    "n": "6"
+                },
+                {
+                    "t": "joueur",
+                    "x": 34,
+                    "y": 14,
+                    "c": "bleu",
+                    "n": "4"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 13.5,
+                    "y1": 27.5,
+                    "x2": 25.5,
+                    "y2": 30,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 26.5,
+                    "y1": 30,
+                    "x2": 63.5,
+                    "y2": 23,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 64,
+                    "y1": 22,
+                    "x2": 62,
+                    "y2": 12,
+                    "s": "conduite",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 63.5,
+                    "y1": 12,
+                    "x2": 38,
+                    "y2": 9,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    [
+                        25.5,
+                        30
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        63.5,
+                        23
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        63.4,
+                        12.6
+                    ],
+                    null,
+                    null,
+                    null,
+                    [
+                        62,
+                        12
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    [
+                        38,
+                        9
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "sen_enchainement_but": {
+        "secteur": "seniors",
+        "role": "c",
+        "themes": [
+            "devant_but",
+            "finition"
+        ],
+        "titre": "Travail devant le but : enchaînements rapides",
+        "duree": 15,
+        "consignes": "Organisation : surface de réparation, but avec gardien, 3 postes de service (axe, gauche, droite), 2 attaquants qui tournent.\nDéroulement : l'attaquant enchaîne 3 finitions en 20 secondes : remise de l'axe et frappe, centre en retrait de gauche, centre aérien de droite ; récupération entre les séries.\nVariantes : défenseur passif puis actif ; finir en une touche ; concours entre attaquants.\nPoints clés : cadrer en priorité, choisir la surface de contact, se replacer vite, attaquer le premier poteau.",
+        "schema": {
+            "terrain": "demi",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 4.8,
+                    "c": "jaune",
+                    "n": "G"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 18,
+                    "c": "rouge",
+                    "n": "9"
+                },
+                {
+                    "t": "joueur",
+                    "x": 37,
+                    "y": 30,
+                    "c": "rouge",
+                    "n": "S1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 38.5,
+                    "y": 30.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 12,
+                    "y": 14,
+                    "c": "rouge",
+                    "n": "S2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 62,
+                    "y": 14,
+                    "c": "rouge",
+                    "n": "S3"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 38.5,
+                    "y1": 30.5,
+                    "x2": 38,
+                    "y2": 19,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 38.5,
+                    "y1": 18,
+                    "x2": 36,
+                    "y2": 3.5,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 37,
+                    "y1": 17,
+                    "x2": 30,
+                    "y2": 12,
+                    "s": "course",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 13.5,
+                    "y1": 14.5,
+                    "x2": 29,
+                    "y2": 12,
+                    "s": "passe",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        38,
+                        19
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        36,
+                        3.5
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        30,
+                        12
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    null,
+                    null,
+                    [
+                        29,
+                        12
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
+    },
+    "sen_circuit_technique": {
+        "secteur": "seniors",
+        "role": "e",
+        "themes": [
+            "technique",
+            "passes"
+        ],
+        "titre": "Qualité technique : circuit de passes et contrôles orientés",
+        "duree": 15,
+        "consignes": "Organisation : carré de 20 × 20 m, un joueur à chaque coin et 2 au milieu, 2 ballons.\nDéroulement : passes en diagonale vers le milieu, contrôle orienté pour se retourner, passe vers le coin suivant ; chacun suit sa passe ; changer de sens toutes les 3 minutes.\nVariantes : une touche pour les joueurs du milieu ; passes aériennes ; pied faible.\nPoints clés : qualité de la première touche, ouvrir son corps avant de recevoir, passe tendue au sol.",
+        "schema": {
+            "terrain": "libre",
+            "objets": [
+                {
+                    "t": "joueur",
+                    "x": 14,
+                    "y": 8,
+                    "c": "rouge",
+                    "n": "1"
+                },
+                {
+                    "t": "ballon",
+                    "x": 15.5,
+                    "y": 8.8
+                },
+                {
+                    "t": "joueur",
+                    "x": 46,
+                    "y": 8,
+                    "c": "rouge",
+                    "n": "2"
+                },
+                {
+                    "t": "joueur",
+                    "x": 14,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "3"
+                },
+                {
+                    "t": "joueur",
+                    "x": 46,
+                    "y": 32,
+                    "c": "rouge",
+                    "n": "4"
+                },
+                {
+                    "t": "joueur",
+                    "x": 26,
+                    "y": 20,
+                    "c": "rouge",
+                    "n": "5"
+                },
+                {
+                    "t": "joueur",
+                    "x": 34,
+                    "y": 20,
+                    "c": "rouge",
+                    "n": "6"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 15.5,
+                    "y1": 9.5,
+                    "x2": 25.5,
+                    "y2": 19,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 26.5,
+                    "y1": 19.5,
+                    "x2": 45.5,
+                    "y2": 9,
+                    "s": "passe",
+                    "c": "noir"
+                },
+                {
+                    "t": "fleche",
+                    "x1": 14,
+                    "y1": 9,
+                    "x2": 25,
+                    "y2": 19,
+                    "s": "course",
+                    "c": "noir"
+                }
+            ],
+            "etapes": [
+                [
+                    null,
+                    [
+                        25.5,
+                        19
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    null,
+                    [
+                        45.5,
+                        9
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                [
+                    [
+                        25,
+                        19
+                    ],
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            ]
+        }
     }
 }
