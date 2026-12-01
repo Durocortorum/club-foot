@@ -3038,3 +3038,4 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 }
 .videos-famille { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
 .videos-famille li { display: grid; gap: .4rem; }
+.espace-page.vue-accueil > section.espace-rubrique, .espace-page.vue-accueil > .detail-joueur { display: none; }
