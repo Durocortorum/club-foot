@@ -173,6 +173,63 @@
         </section>
     {% endif %}
 
+    {# Vidéo du match (lien VEO, YouTube…) et clips choisis par l'éducateur, vus par les joueurs dans leur espace. #}
+    {% if modifiable or rencontre.videoUrl or clips %}
+        <section class="carte bloc video-match" id="video">
+            <h2>🎬 Vidéo du match</h2>
+            {% if rencontre.videoUrl %}
+                <p><a class="bouton" href="{{ rencontre.videoUrl }}" target="_blank" rel="noopener">▶ Voir le match complet ↗</a></p>
+            {% endif %}
+            {% if modifiable %}
+                <form method="post" action="{{ path('app_match_video', {id: rencontre.id}) }}" class="formulaire">
+                    <input type="hidden" name="_token" value="{{ csrf_token('video-match' ~ rencontre.id) }}">
+                    <div class="champ"><label for="video-url">Lien de la vidéo complète (VEO, YouTube…)</label>
+                        <div class="actions-ligne"><input type="text" inputmode="url" id="video-url" name="video" value="{{ rencontre.videoUrl }}" placeholder="https://app.veo.co/matches/…" autocomplete="off">
+                        <button class="bouton principal">Enregistrer</button></div>
+                        <p class="petit discret">Copiez l'adresse de la vidéo et collez-la ici : les joueurs et leurs familles la voient dans leur espace. Laissez vide pour la retirer.</p></div>
+                </form>
+            {% endif %}
+            {% if clips %}
+                <h3>Clips du coach</h3>
+                <ul class="clips-match">
+                    {% for c in clips %}
+                        <li>
+                            <a href="{{ c.url }}" target="_blank" rel="noopener">▶ {{ c.titre }}</a>
+                            <span class="pastille {{ c.joueur ? '' : 'succes' }}">{{ c.joueur ? c.joueur.prenom ~ ' ' ~ c.joueur.nom|capitalize : 'Toute l\'équipe' }}</span>
+                            {% if c.duree %}<span class="discret petit">{{ c.duree }}</span>{% endif %}
+                            {% if modifiable %}
+                                <form method="post" action="{{ path('app_match_clip_supprimer', {id: c.id}) }}" class="en-ligne" data-confirmation="Retirer le clip « {{ c.titre }} » ?" data-confirmation-bouton="Retirer">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('video-match' ~ rencontre.id) }}">
+                                    <button class="lien-bouton petit">Retirer</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if modifiable %}
+                <details class="ajout-clip" {{ clips ? '' : 'open' }}>
+                    <summary class="bouton petit">+ Ajouter un clip</summary>
+                    <form method="post" action="{{ path('app_match_clip_ajouter', {id: rencontre.id}) }}" class="formulaire">
+                        <input type="hidden" name="_token" value="{{ csrf_token('video-match' ~ rencontre.id) }}">
+                        <div class="champs">
+                            <div class="champ"><label for="clip-joueur">Pour qui ?</label>
+                                <select id="clip-joueur" name="joueur">
+                                    <option value="">Toute l'équipe</option>
+                                    {% for j in joueurs_equipe %}<option value="{{ j.id }}">{{ j.prenom }} {{ j.nom|capitalize }}</option>{% endfor %}
+                                </select></div>
+                            <div class="champ"><label for="clip-titre">Titre</label><input type="text" id="clip-titre" name="titre" maxlength="120" placeholder="ex. : Mes actions du match"></div>
+                            <div class="champ"><label for="clip-url">Lien de l'extrait</label><input type="text" inputmode="url" id="clip-url" name="url" required placeholder="https://…" autocomplete="off"></div>
+                            <div class="champ"><label for="clip-duree">Durée (facultatif)</label><input type="text" id="clip-duree" name="duree" maxlength="5" placeholder="03:24"></div>
+                        </div>
+                        <div class="actions-ligne"><button class="bouton principal">Ajouter le clip</button></div>
+                        <p class="petit discret">Dans VEO, créez l'extrait (« clip »), copiez son lien de partage et collez-le ici. Le joueur choisi le voit dans « Mes actions du match » ; un clip pour toute l'équipe est vu par tous.</p>
+                    </form>
+                </details>
+            {% endif %}
+        </section>
+    {% endif %}
+
     <section class="bloc">
         <h2 class="titre-bloc">Feuille de match</h2>
         {% if rencontre.participations|length %}

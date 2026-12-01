@@ -46,6 +46,21 @@ class RencontreRepository extends ServiceEntityRepository
      *
      * @return list<Rencontre>
      */
+    /**
+     * Derniers matchs joués (jusqu'à aujourd'hui) de l'équipe, du plus récent au plus ancien.
+     *
+     * @return list<Rencontre>
+     */
+    public function derniersJoues(Categorie $categorie, int $nombre): array
+    {
+        return $this->createQueryBuilder('r')
+            ->andWhere('r.categorie = :c')->setParameter('c', $categorie)
+            ->andWhere('r.date <= :auj')->setParameter('auj', (new \DateTimeImmutable('today'))->format('Y-m-d'))
+            ->orderBy('r.date', 'DESC')
+            ->setMaxResults($nombre)
+            ->getQuery()->getResult();
+    }
+
     public function aVenir(Categorie $categorie, int $nombre): array
     {
         return $this->createQueryBuilder('r')

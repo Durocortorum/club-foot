@@ -55,17 +55,22 @@ class EspaceMessageController extends AbstractController
     }
 
     #[Route('/nouveau', name: 'app_espace_message_nouveau', methods: ['GET', 'POST'])]
-    public function nouveau(Request $request, UtilisateurRepository $utilisateurs, AccesFamille $acces): Response
+    public function nouveau(Request $request, UtilisateurRepository $utilisateurs, AccesFamille $acces, \App\Service\ContactsClub $contacts): Response
     {
         $moi = $this->famille();
         $groupes = $this->messagerie->interlocuteurs($moi, $utilisateurs->findBy(['famille' => false], ['nom' => 'ASC', 'prenom' => 'ASC']));
+        // Personnes de l'organigramme qui ont un compte (président, secrétaire…) : la famille peut leur écrire.
+        if ($bureau = $contacts->comptes()) {
+            $groupes['Organigramme du club'] = $bureau;
+        }
         $possibles = [];
         foreach ($groupes as $comptes) {
             foreach ($comptes as $u) {
                 $possibles[$u->getId()] = $u;
             }
         }
-        $saisie = ['sujet' => '', 'corps' => '', 'a' => []];
+        // « Contacter rapidement » (espace) : destinataire choisi d'avance.
+        $saisie = ['sujet' => '', 'corps' => '', 'a' => isset($possibles[$request->query->getInt('a')]) ? [$possibles[$request->query->getInt('a')]] : []];
         $erreurs = [];
 
         if ($request->isMethod('POST')) {

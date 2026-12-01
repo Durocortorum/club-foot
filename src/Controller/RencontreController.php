@@ -425,7 +425,7 @@ class RencontreController extends AbstractController
 
     #[Route('/matchs/{id}', name: 'app_rencontre_voir', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted(ActiviteVoter::VOIR, 'rencontre')]
-    public function voir(Rencontre $rencontre, ConvocationRepository $convocations, CompositionTerrain $terrain, MessageRepository $messages, \App\Service\ClassementEquipe $classementEquipe): Response
+    public function voir(Rencontre $rencontre, ConvocationRepository $convocations, CompositionTerrain $terrain, MessageRepository $messages, \App\Service\ClassementEquipe $classementEquipe, \App\Repository\ClipMatchRepository $clips, JoueurRepository $joueursRepo): Response
     {
         if ($rencontre->isPlateau()) {
             return $this->render('rencontre/plateau.html.twig', [
@@ -444,6 +444,9 @@ class RencontreController extends AbstractController
             'convocation' => $convocations->pour($rencontre),
             'compo' => $terrain->placer($rencontre),
             'comptes_rendus' => $messages->comptesRendus($rencontre),
+            // Vidéo du match et clips de l'éducateur (joueurs proposés : l'effectif de l'équipe).
+            'clips' => $clips->duMatch($rencontre),
+            'joueurs_equipe' => $rencontre->getCategorie() ? $joueursRepo->findBy(['categorie' => $rencontre->getCategorie(), 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']) : [],
             'modifiable' => $this->isGranted(ActiviteVoter::MODIFIER_MATCH, $rencontre),
             'peut_designer' => $rencontre->getCategorie() && $this->peutDesigner($rencontre->getCategorie()),
             'responsables' => $rencontre->getCategorie() ? $this->responsables->de($rencontre->getCategorie()) : null,

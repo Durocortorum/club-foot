@@ -7,7 +7,8 @@
     {# Un clic sur une carte (lien #rubrique) n'affiche que cette rubrique, avec un retour à l'accueil (espace_rubriques_controller.js). #}
     <div class="espace-page" data-controller="espace-rubriques">
     <p class="retour-rubrique"><a class="bouton" href="#accueil" data-action="espace-rubriques#retour">← Retour à l'accueil</a></p>
-    <h1 id="accueil">Bonjour {{ app.user.prenom != 'Famille' ? app.user.prenom : '' }}</h1>
+    {# Haut de l'espace « Coin Joueur » : bandeau, vidéo du match, contacts du club, raccourcis. #}
+    {{ include('espace/_coin_joueur.html.twig') }}
 
     {# Informations importantes du club, en tête tant qu'elles ne sont pas lues. #}
     {% for msg in messages_importants() %}
@@ -253,6 +254,24 @@
                 {% endif %}
             {% endif %}
 
+            {# Vidéos : derniers matchs filmés de l'équipe, vidéo complète et clips du coach (les siens et ceux de l'équipe). #}
+            {% if e.videos %}
+                </section>
+                <section class="carte espace-rubrique">
+                <h3 id="videos-{{ j.id }}">Vidéos des matchs</h3>
+                <ul class="videos-famille">
+                    {% for v in e.videos %}
+                        {% set r = v.rencontre %}
+                        <li>
+                            <strong>{{ r.date|date('d/m/Y') }} · {{ r.domicile }} – {{ r.exterieur }}{% if r.butsDomicile is not null %} ({{ r.butsDomicile }} – {{ r.butsExterieur }}){% endif %}</strong>
+                            <span class="actions-ligne">
+                                {% if r.videoUrl %}<a class="bouton petit principal" href="{{ r.videoUrl }}" target="_blank" rel="noopener">▶ Match complet ↗</a>{% endif %}
+                                {% for c in v.clips %}<a class="bouton petit" href="{{ c.url }}" target="_blank" rel="noopener">▶ {{ c.titre }}{{ c.duree ? ' · ' ~ c.duree }}{{ c.joueur ? '' : ' (équipe)' }} ↗</a>{% endfor %}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
             {% if e.convocations %}
                 </section>
                 <section class="carte espace-rubrique">

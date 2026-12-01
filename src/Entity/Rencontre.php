@@ -137,6 +137,10 @@ class Rencontre implements AppartientAuClub
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $rapport = null;
 
+    /** Vidéo du match complet (lien VEO, YouTube…), visible par les joueurs et leurs familles dans leur espace. */
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $videoUrl = null;
+
     /**
      * Plateau : petits matchs joués ce jour-là, du point de vue du club (pour mémoire, sans classement).
      *
@@ -837,6 +841,18 @@ class Rencontre implements AppartientAuClub
     public function setNote(?float $note): static
     {
         $this->note = $note;
+
+        return $this;
+    }
+
+    public function getVideoUrl(): ?string
+    {
+        return $this->videoUrl;
+    }
+
+    public function setVideoUrl(?string $url): static
+    {
+        $this->videoUrl = $url;
 
         return $this;
     }

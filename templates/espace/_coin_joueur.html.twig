@@ -1,0 +1,91 @@
+{#
+    Haut de l'espace (« Coin Joueur ») : bandeau sombre, carte « Vidéo du match » (dernier match filmé : vidéo complète
+    et clip du coach), carte « Contacts du club » (organigramme, messagerie, postes clés à joindre d'un clic), puis la
+    barre de raccourcis (convocations, entraînements, matchs, statistiques, état de forme).
+    Tutoiement pour un joueur majeur connecté avec son propre compte, vouvoiement pour les parents.
+    Variables : enfants, contacts_rapides, organigramme (de EspaceController::index).
+#}
+{% import 'commun/_icones.html.twig' as i %}
+{# Compte sans joueur rattaché (cas rare) : pas de vidéo ni de raccourcis. #}
+{% set premier = enfants ? enfants|first : null %}
+{% set joueur_seul = premier and enfants|length == 1 and not premier.joueur.mineur %}
+{# Dernier match filmé parmi les joueurs du compte. #}
+{% set video = null %}
+{% for e in enfants %}{% for v in e.videos %}{% if video is null or v.rencontre.date > video.rencontre.date %}{% set video = v|merge({joueur: e.joueur}) %}{% endif %}{% endfor %}{% endfor %}
+<section class="coin-joueur" aria-labelledby="accueil">
+    <div class="cj-tete">
+        <span class="cj-trait" aria-hidden="true"></span>
+        <span class="cj-tete-icone">{{ i.icone(joueur_seul ? 'joueurs' : 'accueil') }}</span>
+        <div>
+            <h1 id="accueil">{% if joueur_seul %}Coin <span class="cj-accent">Joueur</span>{% else %}Espace <span class="cj-accent">famille</span>{% endif %}</h1>
+            <p>{{ joueur_seul ? 'Ton espace personnel au cœur du club' : 'Bonjour' ~ (app.user.prenom != 'Famille' ? ' ' ~ app.user.prenom : '') ~ ', tout ce qui concerne ' ~ (enfants|length > 1 ? 'vos enfants' : (premier ? premier.joueur.prenom : 'votre famille')) ~ ' au club' }}</p>
+        </div>
+    </div>
+
+    <div class="cj-cartes {{ video ? '' : 'sans-video' }}">
+        {% if video %}
+            {% set r = video.rencontre %}
+            {% set clip = video.clips|first %}
+            <article class="cj-carte">
+                <div class="cj-carte-tete">
+                    <span class="cj-icone">{{ i.icone('video') }}</span>
+                    <div><h2>Vidéo du match</h2><p>{{ joueur_seul ? 'Revois le match et tes actions clés' : 'Le match et les actions de ' ~ video.joueur.prenom }}</p></div>
+                </div>
+                <div class="cj-videos">
+                    {% if r.videoUrl %}
+                        <a class="cj-video" href="{{ r.videoUrl }}" target="_blank" rel="noopener">
+                            <span class="cj-video-image terrain"><span class="cj-lecture" aria-hidden="true">▶</span>{% if 'veo' in r.videoUrl|lower %}<span class="cj-marque">VEO</span>{% endif %}</span>
+                            <span class="cj-video-pied"><span><strong>Match complet</strong><small>{{ r.domicile }} – {{ r.exterieur }} · {{ r.date|date('d/m/Y') }}</small></span><span class="cj-bouton">Voir{{ 'veo' in r.videoUrl|lower ? ' sur VEO' }}</span></span>
+                        </a>
+                    {% endif %}
+                    {% if clip %}
+                        <a class="cj-video" href="{{ clip.url }}" target="_blank" rel="noopener">
+                            <span class="cj-video-image action"><span class="cj-badge">★ Clip coach</span><span class="cj-lecture" aria-hidden="true">▶</span>{% if clip.duree %}<span class="cj-duree">{{ clip.duree }}</span>{% endif %}</span>
+                            <span class="cj-video-pied"><span><strong>{{ clip.titre }}</strong><small>{{ clip.joueur ? 'Sélectionné par le coach' : 'Pour toute l\'équipe' }}</small></span><span class="cj-bouton">▶ Regarder</span></span>
+                        </a>
+                    {% endif %}
+                </div>
+                {% set nb = enfants|reduce((t, e) => t + e.videos|reduce((u, v) => u + v.clips|length + (v.rencontre.videoUrl ? 1 : 0), 0), 0) %}
+                {% if nb > 2 %}<a class="cj-lien" href="#videos-{{ video.joueur.id }}">Toutes les vidéos ({{ nb }}) ›</a>{% endif %}
+            </article>
+        {% endif %}
+
+        <article class="cj-carte">
+            <div class="cj-carte-tete">
+                <span class="cj-icone">{{ i.icone('joueurs') }}</span>
+                <div><h2>Contacts du club</h2><p>Organigramme et messagerie</p></div>
+            </div>
+            <div class="cj-contacts">
+                {% if organigramme %}
+                    <a class="cj-contact" href="{{ path('app_espace_organigramme') }}">{{ i.icone('organigramme') }}<span>Organigramme du club</span><span class="cj-fleche" aria-hidden="true">›</span></a>
+                {% endif %}
+                <a class="cj-contact" href="{{ path('app_espace_messages') }}">{{ i.icone('messages') }}<span>Messagerie du club</span><span class="cj-fleche" aria-hidden="true">›</span></a>
+            </div>
+            {% if contacts_rapides %}
+                <p class="cj-sous-titre">Contacter rapidement</p>
+                <div class="cj-contacts">
+                    {% for c in contacts_rapides %}
+                        <a class="cj-contact" href="{{ c.compte ? path('app_espace_message_nouveau', {a: c.compte.id}) : 'mailto:' ~ c.email }}" title="Écrire à {{ c.nom }}">{{ i.icone('joueurs') }}<span>{{ c.titre }}<small>{{ c.nom }}</small></span><span class="cj-fleche" aria-hidden="true">✉</span></a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </article>
+    </div>
+
+    {# Raccourcis vers les rubriques du premier joueur (seulement celles qui existent). #}
+    {% if premier %}
+    {% set j = premier.joueur %}
+    {% set raccourcis = [
+        {ancre: 'convocations', icone: 'planning', libelle: 'Convocations', la: premier.convocations|length > 0},
+        {ancre: 'entrainements', icone: 'sifflet', libelle: 'Entraînements', la: premier.entrainements|length > 0},
+        {ancre: 'matchs', icone: 'ballon', libelle: 'Prochains matchs', la: premier.matchs|length > 0},
+        {ancre: 'statistiques', icone: 'stats', libelle: joueur_seul ? 'Mes stats' : 'Statistiques', la: premier.stats is not null},
+        {ancre: 'etat-forme', icone: 'forme', libelle: 'État de forme', la: true},
+    ]|filter(r => r.la) %}
+    <nav class="cj-raccourcis" aria-label="Raccourcis">
+        {% for r in raccourcis %}
+            <a href="#{{ r.ancre }}-{{ j.id }}">{{ i.icone(r.icone) }}<span>{{ r.libelle }}</span></a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+</section>

@@ -11,6 +11,7 @@ use App\Entity\Blessure;
 use App\Entity\But;
 use App\Entity\Categorie;
 use App\Entity\Classement;
+use App\Entity\ClipMatch;
 use App\Entity\ResultatPoule;
 use App\Entity\Club;
 use App\Entity\CommandeBoutique;
@@ -181,6 +182,7 @@ class ClubDemoCommand extends Command
         $this->etatsDeForme();
         $this->bibliothequeCpa();
         $this->actionsEnDirect($matchs);
+        $this->videos($comptes);
         $this->organisation($comptes);
         $this->em->flush();
         if (!empty($anciensMotsDePasse)) {
@@ -337,6 +339,27 @@ class ClubDemoCommand extends Command
         $this->em->flush();
 
         return [$educateurs, ['educateur' => $educ, 'educateur_seniors' => $educSeniors, 'parent' => $parent, 'joueur' => $joueur, 'president' => $this->em->getRepository(Utilisateur::class)->findOneBy(['email' => 'president@' . self::DOMAINE])]];
+    }
+
+    /**
+     * Vidéo du dernier match joué des seniors (compte joueur) et des U15 (compte parent) : match complet et clips du
+     * coach. Liens de démonstration vers le site de VEO (aucune vraie vidéo du club de démonstration).
+     *
+     * @param array<string, Utilisateur> $comptes
+     */
+    private function videos(array $comptes): void
+    {
+        $lien = 'https://www.veo.co/';
+        foreach ([$comptes['joueur']->getJoueurs()->first(), $comptes['parent']->getJoueurs()->first()] as $joueur) {
+            $match = $joueur?->getCategorie() ? ($this->em->getRepository(Rencontre::class)->derniersJoues($joueur->getCategorie(), 1)[0] ?? null) : null;
+            if (!$match) {
+                continue;
+            }
+            $match->setVideoUrl($lien);
+            $this->em->persist((new ClipMatch($match, 'Mes actions du match', $lien))->setJoueur($joueur)->setDuree('03:24')->setClub($this->club));
+            $this->em->persist((new ClipMatch($match, 'Les temps forts', $lien))->setDuree('05:10')->setClub($this->club));
+        }
+        $this->em->flush();
     }
 
     // ———————————————————————— Matchs ————————————————————————

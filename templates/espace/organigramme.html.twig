@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{#
+    Organigramme du club vu par les joueurs et les familles (lecture seule) : chaque poste, la personne qui l'occupe,
+    et un bouton pour lui écrire (messagerie du club si elle a un compte, sinon e-mail). Pas de numéro de téléphone.
+#}
+{% macro branche(poste, contacts) %}
+    {% import _self as o %}
+    {% set c = contacts[poste.id] ?? null %}
+    <li>
+        <div class="poste">
+            <span class="poste-titre">{{ poste.titre }}</span>
+            {% if c and c.nom %}
+                <span class="poste-personne"><span class="avatar">{{ c.nom|split(' ')|map(n => n|first|upper)|slice(0, 2)|join }}</span><span>{{ c.nom }}</span></span>
+                {% if c.compte %}<a class="bouton petit" href="{{ path('app_espace_message_nouveau', {a: c.compte.id}) }}">✉ Écrire</a>
+                {% elseif c.email %}<a class="bouton petit" href="mailto:{{ c.email }}">✉ Écrire</a>{% endif %}
+            {% else %}
+                <span class="poste-vacant">à pourvoir</span>
+            {% endif %}
+        </div>
+        {% if poste.enfants|length %}
+            <ul>
+                {% for enfant in poste.enfants %}{{ o.branche(enfant, contacts) }}{% endfor %}
+            </ul>
+        {% endif %}
+    </li>
+{% endmacro %}
+{% import _self as o %}
+
+{% block title %}Organigramme du club{% endblock %}
+
+{% block body %}
+    <p class="lien-retour"><a href="{{ path('app_espace') }}">← Mon espace</a></p>
+    <h1>Organigramme du club</h1>
+    <p class="discret">Qui fait quoi au club. Pour écrire à quelqu'un, utilisez son bouton « Écrire ».</p>
+    {% if racines %}
+        <div class="organigramme-defile">
+            <ul class="organigramme">
+                {% for poste in racines %}{{ o.branche(poste, contacts) }}{% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <p class="carte bloc discret">Le club n'a pas encore rempli son organigramme. Vous pouvez écrire à l'encadrement depuis vos <a href="{{ path('app_espace_message_nouveau') }}">messages</a>.</p>
+    {% endif %}
+{% endblock %}

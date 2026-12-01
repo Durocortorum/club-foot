@@ -79,6 +79,8 @@ class EspaceController extends AbstractController
         ObjectifJoueurRepository $objectifs,
         EtatFormeRepository $etatsForme,
         \App\Service\ClassementEquipe $classementEquipe,
+        \App\Repository\ClipMatchRepository $clips,
+        \App\Service\ContactsClub $contacts,
     ): Response
     {
         /** @var Utilisateur $moi */
@@ -143,6 +145,11 @@ class EspaceController extends AbstractController
                     'equipes_classees' => $classement ? \count($classement['lignes']) : 0,
                 ],
                 'joueur' => $j,
+                // Vidéo : derniers matchs de son équipe avec la vidéo complète ou des clips (les siens et ceux de l'équipe).
+                'videos' => $j->getCategorie() ? array_values(array_filter(array_map(
+                    fn (Rencontre $r) => ['rencontre' => $r, 'clips' => $clips->pourJoueur($r, $j)],
+                    $rencontres->derniersJoues($j->getCategorie(), 6),
+                ), fn (array $v) => $v['rencontre']->getVideoUrl() || $v['clips'])) : [],
                 'convocations' => $mesConvocations,
                 'taches' => $tachesParJoueur[$j->getId()] ?? [],
                 'ressentis' => $parJoueur[$j->getId()] ?? [],
@@ -183,11 +190,24 @@ class EspaceController extends AbstractController
             // Événements des 2 prochains mois pour les équipes de ses enfants ou tout le club (hors réunions internes).
             'evenements' => $evenements->entre(new \DateTimeImmutable('today'), new \DateTimeImmutable('today +60 days'), array_values($categories), true),
             'enfants' => $enfants,
+            // Contacts du club : organigramme (s'il est rempli) et postes clés à joindre d'un clic.
+            'contacts_rapides' => $contacts->rapides(),
+            'organigramme' => [] !== $contacts->racines(),
             'motifs' => Convoque::MOTIFS,
             'motifs_entrainement' => array_keys(AbsenceEntrainement::MOTIFS),
             'echelle_rpe' => Ressenti::ECHELLE,
             'echeances_max' => $paiementEnLigne?->getEcheancesMax() ?? 1,
             'paiement_en_ligne' => null !== $paiementEnLigne,
+        ]);
+    }
+
+    /** Organigramme du club pour les joueurs et les familles : postes et personnes, avec un bouton pour leur écrire. */
+    #[Route('/espace/organigramme', name: 'app_espace_organigramme', methods: ['GET'])]
+    public function organigramme(\App\Service\ContactsClub $contacts): Response
+    {
+        return $this->render('espace/organigramme.html.twig', [
+            'racines' => $contacts->racines(),
+            'contacts' => $contacts->contacts(),
         ]);
     }
 
