@@ -207,7 +207,7 @@
                                 {% else %}
                                 <td colspan="3" class="score-club">{% if r.butsDomicile is not null and r.butsExterieur is not null %}{{ r.butsDomicile }} – {{ r.butsExterieur }}{% else %}<span class="discret">à jouer</span>{% endif %}</td>
                                 {% endif %}
-                                <td class="ext">{{ r.exterieur }}{% if compte_deja and r.joue %} <span class="pastille" title="Joué avant le dernier classement officiel, qui le compte déjà">déjà dans l'officiel</span>{% endif %}</td>
+                                <td class="ext">{{ r.exterieur }}{% if compte_deja and r.joue %} <span class="pastille" title="Joué avant le dernier classement officiel, qui le compte déjà"><span class="texte-long">déjà dans l'officiel</span><span class="texte-court">✓ officiel</span></span>{% endif %}</td>
                                 <td>{% if modif %}<button class="bouton petit" form="supprimer-{{ r.id }}" title="Retirer ce match">×</button>{% endif %}</td>
                             </tr>
                         {% endfor %}

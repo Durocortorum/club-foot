@@ -1805,6 +1805,25 @@ table.droits thead th.droits-nom { z-index: 3; }
 .journee-matchs .match-club td { background: color-mix(in srgb, var(--rouge) 6%, transparent); font-weight: 600; }
 .journee-matchs .score-club { text-align: center; }
 .journee-matchs tr.deja-compte { opacity: .65; }
+.journee-matchs .texte-court { display: none; }
+/* Téléphone : chaque match tient dans la largeur (grille : domicile, score, extérieur, ×) ; « déjà dans l'officiel » sous le nom. */
+@media (max-width: 600px) {
+    .journee { padding: .4rem .55rem; }
+    .journee-matchs, .journee-matchs tbody { display: block; width: 100%; }
+    .journee-matchs tr { display: grid; grid-template-columns: minmax(0, 1fr) 2.2rem .5rem 2.2rem minmax(0, 1fr) 1.7rem; gap: .25rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--bordure); }
+    .journee-matchs tr:last-child { border-bottom: 0; }
+    .journee-matchs td { display: block; width: auto !important; min-width: 0; padding: 0; border: 0; font-size: .78rem; line-height: 1.25; overflow-wrap: break-word; hyphens: none; }
+    .journee-matchs .score-club { grid-column: span 3; }
+    .journee-matchs td.dom { text-align: right; }
+    .journee-matchs td.ext { text-align: left; }
+    .journee-matchs .match-club td { background: none; }
+    .journee-matchs tr.match-club { background: color-mix(in srgb, var(--rouge) 6%, transparent); border-radius: 8px; padding-inline: .3rem; }
+    .saisie-scores.journee-matchs input[type=number] { width: 100%; padding: .35rem 0; font-size: .95rem; }
+    .journee-matchs td.ext .pastille { display: block; width: fit-content; margin: .2rem 0 0; padding: .05rem .4rem; font-size: .68rem; white-space: nowrap; }
+    .journee-matchs .texte-long { display: none; }
+    .journee-matchs .texte-court { display: inline; }
+    .journee-matchs .bouton.petit { padding: .2rem .35rem; min-width: 0; }
+}
 
 /* Transport : échéances des véhicules, récapitulatif imprimable des frais abandonnés. */
 .echeance-proche { color: #9a5b00; font-weight: 600; }
