@@ -633,6 +633,7 @@ export default class extends Controller {
         cocher('geste', d.geste || 'tir');
         cocher('situation', d.situation || 'jeu');
         if (a.joueur) cocher('joueur', a.joueur);
+        if (nous) this.suiteBut();
         const passeur = f.querySelector('select[name=passeur]');
         if (passeur && d.passeur) passeur.value = String(d.passeur);
         // Place déjà notée : ballon, flèche (et endroit du coup franc) remis où ils étaient.
@@ -660,6 +661,60 @@ export default class extends Controller {
         return `<p class="live-libelle">${titre}</p><div class="live-joueurs">${liste.map(tuile).join('') || '<p class="discret petit">Aucun joueur.</p>'}</div>`;
     }
 
+    /**
+     * Buteur à toucher : mêmes tuiles que l'écran des actions (numéro, NOM, prénom, poste), rangées par ligne ; seulement
+     * les joueurs sur le terrain, les remplaçants sur demande.
+     */
+    grilleButeurs() {
+        const { etat, exclus, connu } = this.terrain();
+        const sur = (j) => !connu || (etat.get(j.id) && !exclus.has(j.id));
+        const tuile = (j) => `<label class="live-tuile-joueur ligne-${ligneDuPoste(j.poste)}${sur(j) ? '' : ' banc'}"><input type="radio" name="joueur" value="${j.id}">
+            <span class="num">${j.numero ?? ''}</span><span class="qui"><b>${this.echapper(j.nom)}</b><small>${this.echapper(j.prenom)}</small></span>${j.poste ? `<span class="tuile-poste">${this.echapper(j.poste)}</span>` : ''}</label>`;
+        const groupes = LIGNES.map(([code, titre]) => [code, titre, this.cfg.joueurs.filter((j) => ligneDuPoste(j.poste) === code)
+            .sort((a, b) => (a.numero ?? 999) - (b.numero ?? 999) || a.nom.localeCompare(b.nom))]).filter(([, , js]) => js.length);
+        const avecTitres = groupes.length > 1 || (groupes.length === 1 && groupes[0][0] !== 'autre');
+        const banc = this.cfg.joueurs.some((j) => !sur(j));
+        return `<div class="live-tuiles-joueurs live-grille-but" data-action="change->live#suiteBut">${avecTitres
+            ? groupes.map(([code, titre, js]) => `<p class="live-ligne-titre ligne-${code}${js.some(sur) ? '' : ' banc'}">${titre}</p>${js.map(tuile).join('')}`).join('')
+            : this.cfg.joueurs.map(tuile).join('')}${banc ? '<button type="button" class="lien-bouton petit live-tous" data-action="live#butTousJoueurs">Voir aussi les remplaçants</button>' : ''}</div>`
+            + (this.cfg.joueurs.length ? '' : '<p class="discret petit">Aucun joueur : remplissez la feuille de match ou la convocation.</p>');
+    }
+
+    butTousJoueurs(event) {
+        const grille = event.currentTarget.closest('.live-grille-but');
+        grille.classList.toggle('tous');
+        event.currentTarget.textContent = grille.classList.contains('tous') ? 'Seulement ceux sur le terrain' : 'Voir aussi les remplaçants';
+    }
+
+    /** Buteur touché (ou contre son camp) : écran suivant, tir ou tête, situation, passeur et zone. */
+    suiteBut(event) {
+        const f = this.dialogueTarget;
+        const joueur = this.joueur(Number(this.valeur('joueur')));
+        if (event?.target?.name === 'joueur' && this.valeur('geste') === 'csc') f.querySelector('input[name=geste][value=tir]').checked = true;
+        f.querySelector('[data-buteur-nom]').textContent = joueur && this.valeur('geste') !== 'csc'
+            ? `⚽ ${joueur.numero ? `${joueur.numero} · ` : ''}${this.nom(joueur)}` : '⚽ Contre son camp (adversaire)';
+        f.querySelector('[data-etape-but="buteur"]').hidden = true;
+        f.querySelector('[data-etape-but="suite"]').hidden = false;
+        f.querySelector('.live-form').dataset.etape = 'suite';
+        f.querySelector('[data-erreur]').hidden = true;
+    }
+
+    butCsc() {
+        const f = this.dialogueTarget;
+        f.querySelectorAll('input[name=joueur]').forEach((r) => { r.checked = false; });
+        const csc = f.querySelector('input[name=geste][value=csc]');
+        csc.checked = true;
+        csc.dispatchEvent(new Event('change', { bubbles: true }));
+        this.suiteBut();
+    }
+
+    changerButeur() {
+        const f = this.dialogueTarget;
+        f.querySelector('[data-etape-but="buteur"]').hidden = false;
+        f.querySelector('[data-etape-but="suite"]').hidden = true;
+        f.querySelector('.live-form').dataset.etape = 'buteur';
+    }
+
     /** Tous les joueurs du match : ceux sur le terrain d'abord, puis les autres. */
     joueursTries() {
         const { etat, connu } = this.terrain();
@@ -673,18 +728,26 @@ export default class extends Controller {
         let html = '';
         // Sur quelle action : de jeu, ou coup de pied arrêté (corner, coup franc, penalty) pour l'analyse des buts.
         const situation = `<p class="live-libelle">Sur quelle action ?</p>${this.choix('situation', [['jeu', 'Action de jeu'], ['corner', '🚩 Corner'], ['cod', '🚩 Corner direct'], ['cfd', 'Coup franc direct'], ['cfi', 'Coup franc indirect'], ['penalty', 'Penalty']])}`;
-        if (type === 'but' && nous) {
-            html = this.choix('geste', [['tir', 'Tir'], ['tete', 'Tête'], ['csc', 'Contre son camp (adversaire)']]) + situation
-                + `<div class="si-joueur">${this.grilleJoueurs('joueur', this.joueursTries(), 'Buteur')}
-                    <label class="live-libelle">Passeur décisif <small class="discret">(corner ou coup franc indirect : celui qui l'a tiré)</small> <select name="passeur"><option value="">Aucun</option>${this.joueursTries().map((id) => this.joueur(id)).map((j) => `<option value="${j.id}">${j.numero ? `${j.numero} · ` : ''}${this.echapper(this.nom(j))}</option>`).join('')}</select></label></div>`;
-        } else if (type === 'but') {
-            html = `<p class="discret">But de ${this.echapper(this.cfg.adversaire)}.</p>` + this.choix('geste', [['tir', 'Tir'], ['tete', 'Tête']]) + situation;
-        }
-        if (type === 'but') {
-            // Facultatif : ballon au départ du tir et flèche jusqu'à l'entrée dans le but (comme sur la saisie détaillée).
-            html += `<p class="live-libelle">Où ? <small class="discret">(facultatif) déplacez le ballon là où part le tir, puis la pointe de la flèche là où il entre dans le but</small></p>
+        // Facultatif : ballon au départ du tir et flèche jusqu'à l'entrée dans le but (comme sur la saisie détaillée).
+        const ou = `<p class="live-libelle">Où ? <small class="discret">(facultatif) déplacez le ballon là où part le tir, puis la pointe de la flèche là où il entre dans le but</small></p>
                 <p class="live-aide-cpa petit" data-aide-cf hidden></p>
                 <svg class="terrain-but" data-but-terrain role="img" aria-label="Demi-terrain avec le but"></svg>`;
+        if (type === 'but' && nous) {
+            // Notre but en deux écrans, comme les actions : 1. le buteur parmi les joueurs sur le terrain (tuiles par
+            // ligne) ; 2. tir ou tête, situation, passeur, puis la zone.
+            html = `<div data-etape-but="buteur">
+                    <p class="live-libelle">Qui a marqué ?</p>
+                    ${this.grilleButeurs()}
+                    <button type="button" class="bouton petit live-csc" data-action="live#butCsc">Contre son camp (adversaire)</button>
+                </div>
+                <div data-etape-but="suite" hidden>
+                    <p class="live-buteur-choisi"><span data-buteur-nom></span><button type="button" class="lien-bouton petit" data-action="live#changerButeur">← Changer</button></p>
+                    <div data-action="change->live#suiteBut">${this.choix('geste', [['tir', 'Tir'], ['tete', 'Tête'], ['csc', 'Contre son camp (adversaire)']])}</div>${situation}
+                    <div class="si-joueur"><label class="live-libelle">Passeur décisif <small class="discret">(corner ou coup franc indirect : celui qui l'a tiré)</small> <select name="passeur"><option value="">Aucun</option>${this.joueursTries().map((id) => this.joueur(id)).map((j) => `<option value="${j.id}">${j.numero ? `${j.numero} · ` : ''}${this.echapper(this.nom(j))}</option>`).join('')}</select></label></div>
+                    ${ou}
+                </div>`;
+        } else if (type === 'but') {
+            html = `<p class="discret">But de ${this.echapper(this.cfg.adversaire)}.</p>` + this.choix('geste', [['tir', 'Tir'], ['tete', 'Tête']]) + situation + ou;
         } else if (type === 'carton') {
             html = this.choix('couleur', nous ? [['J', '🟨 Jaune'], ['R', '🟥 Rouge'], ['B', '⬜ Blanc (10 min)']] : [['J', '🟨 Jaune'], ['R', '🟥 Rouge']])
                 + (nous ? this.grilleJoueurs('joueur', this.joueursTries(), 'Joueur') : '');
@@ -703,6 +766,8 @@ export default class extends Controller {
                 + (connu ? '' : '<p class="discret petit">Astuce : choisissez les titulaires (onglet « Compo ») pour ne voir que les joueurs sur le terrain.</p>');
         }
         this.dialogueTarget.querySelector('[data-zone=details]').innerHTML = html;
+        // Écran du buteur : minute et « Enregistrer » cachés tant qu'il n'est pas choisi.
+        this.dialogueTarget.querySelector('.live-form').dataset.etape = type === 'but' && nous ? 'buteur' : '';
         // Buteur et passeur : jamais le même joueur. Le buteur choisi est grisé dans la liste des passeurs ; s'il y
         // était déjà choisi, le passeur revient à « Aucun » avec un petit mot.
         const passeur = this.dialogueTarget.querySelector('select[name=passeur]');

@@ -3166,3 +3166,16 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .story-styles { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
 .story-style { border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; border-radius: 999px; padding: .3rem .8rem; font: inherit; cursor: pointer; }
 .story-style[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); font-weight: 700; }
+
+/* Fenêtre « But » (notre équipe) : 1. le buteur en tuiles par ligne, joueurs sur le terrain ; 2. détails et zone. */
+label.live-tuile-joueur { cursor: pointer; }
+.live-tuile-joueur input { position: absolute; opacity: 0; pointer-events: none; }
+.live-tuile-joueur:has(input:checked) { border-color: var(--rouge); background: color-mix(in srgb, var(--rouge) 12%, var(--carte)); box-shadow: 0 0 0 2px var(--rouge) inset; }
+.live-grille-but { max-height: 55dvh; overflow: auto; padding: 2px; }
+.live-grille-but:not(.tous) .banc { display: none; }
+.live-grille-but.tous .live-tuile-joueur.banc { opacity: .6; }
+.live-csc { margin-top: .6rem; }
+[data-etape-but][hidden] { display: none; }
+.live-form[data-etape="buteur"] .live-minute-saisie, .live-form[data-etape="buteur"] [data-action="live#valider"] { display: none; }
+.live-buteur-choisi { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 .5rem; padding: .5rem .7rem; border-radius: 10px;
+    font-weight: 700; background: color-mix(in srgb, var(--rouge) 14%, var(--carte)); border: 1px solid var(--rouge); }
