@@ -11,7 +11,7 @@ use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Assistant entraîneur (IA Mistral) : l'éducateur décrit en une phrase ce qu'il veut travailler ; l'IA en déduit les
+ * Assistant entraîneur (IA Google Gemini, gratuite, ou Mistral, payante à l'usage : réglage IA_FOURNISSEUR) : l'éducateur décrit en une phrase ce qu'il veut travailler ; l'IA en déduit les
  * thèmes du générateur, la durée, le nombre de joueurs et l'objectif, et invente un exercice sur mesure (consignes et
  * schéma). Le reste de la séance vient de la bibliothèque (GenerateurSeance).
  * Seule la phrase de l'éducateur et le niveau de l'équipe sont envoyés : aucun nom de joueur, aucune donnée personnelle.
@@ -21,7 +21,13 @@ class AssistantEntraineur
     /** Demandes par club et par jour (coût et abus). */
     public const LIMITE_JOUR = 30;
 
-    private const TERRAIN = ['largeur' => 60, 'hauteur' => 40];
+    /** Services d'IA possibles (appelés de la même façon) : adresse, modèle par défaut, nom affiché. */
+    public const FOURNISSEURS = [
+        'gemini' => ['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-2.5-flash', 'Google Gemini'],
+        'mistral' => ['https://api.mistral.ai/v1/chat/completions', 'mistral-small-latest', 'Mistral'],
+    ];
+
+    private const TERRAIN =['largeur' => 60, 'hauteur' => 40];
     private const OBJETS = ['joueur', 'ballon', 'cone', 'plot', 'minibut', 'but', 'fleche', 'mannequin'];
     private const COULEURS = ['rouge', 'bleu', 'jaune', 'orange', 'noir', 'blanc'];
 
@@ -29,14 +35,21 @@ class AssistantEntraineur
         private readonly HttpClientInterface $http,
         private readonly CacheInterface $cache,
         private readonly LoggerInterface $logger,
-        #[Autowire('%env(MISTRAL_API_KEY)%')] private readonly string $cle,
-        #[Autowire('%env(MISTRAL_MODELE)%')] private readonly string $modele,
+        #[Autowire('%env(IA_CLE)%')] private readonly string $cle,
+        #[Autowire('%env(IA_FOURNISSEUR)%')] private readonly string $fournisseur,
+        #[Autowire('%env(IA_MODELE)%')] private readonly string $modele = '',
     ) {
     }
 
     public function disponible(): bool
     {
-        return '' !== trim($this->cle);
+        return '' !== trim($this->cle) && isset(self::FOURNISSEURS[$this->fournisseur]);
+    }
+
+    /** Nom du service d'IA, affiché à l'éducateur. */
+    public function nom(): string
+    {
+        return self::FOURNISSEURS[$this->fournisseur][2] ?? 'IA';
     }
 
     /** Demandes encore possibles aujourd'hui pour ce club. */
@@ -53,7 +66,7 @@ class AssistantEntraineur
     public function interpreter(string $demande, Categorie $categorie, int $clubId): array
     {
         if (!$this->disponible()) {
-            throw new \RuntimeException('L\'assistant n\'est pas encore activé (clé Mistral à ajouter dans les réglages du serveur).');
+            throw new \RuntimeException('L\'assistant n\'est pas encore activé (clé d\'IA à ajouter dans les réglages du serveur).');
         }
         if ($this->restantes($clubId) <= 0) {
             throw new \RuntimeException(\sprintf('Les %d demandes à l\'assistant du jour sont utilisées : réessayez demain, ou cochez les thèmes vous-même.', self::LIMITE_JOUR));
@@ -61,11 +74,11 @@ class AssistantEntraineur
         $this->compter($clubId);
 
         try {
-            $reponse = $this->http->request('POST', 'https://api.mistral.ai/v1/chat/completions', [
+            $reponse = $this->http->request('POST', self::FOURNISSEURS[$this->fournisseur][0], [
                 'headers' => ['Authorization' => 'Bearer ' . trim($this->cle)],
                 'timeout' => 45,
                 'json' => [
-                    'model' => $this->modele,
+                    'model' => '' !== trim($this->modele) ? trim($this->modele) : self::FOURNISSEURS[$this->fournisseur][1],
                     'temperature' => 0.4,
                     'response_format' => ['type' => 'json_object'],
                     'messages' => [
@@ -76,13 +89,13 @@ class AssistantEntraineur
             ]);
             $code = $reponse->getStatusCode();
             $probleme = match (true) {
-                401 === $code => 'La clé Mistral est refusée : vérifiez-la dans les réglages du serveur.',
-                402 === $code => 'Le compte Mistral n\'a pas de formule active : choisissez la formule (gratuite ou payante) sur console.mistral.ai.',
-                429 === $code => 'Trop de demandes en même temps à l\'IA : réessayez dans une minute.',
+                401 === $code, 403 === $code => 'La clé de l\'IA est refusée : vérifiez-la dans les réglages du serveur.',
+                402 === $code => 'Le compte d\'IA n\'a pas de crédits : passez à Google Gemini (gratuit) dans les réglages du serveur.',
+                429 === $code => 'Trop de demandes à l\'IA pour le moment (limite de la formule gratuite) : réessayez dans une minute.',
                 default => null,
             };
             if ($probleme) {
-                $this->logger->warning('Assistant entraîneur : réponse {code} de Mistral', ['code' => $code]);
+                $this->logger->warning('Assistant entraîneur : réponse {code} de l\'IA', ['code' => $code]);
                 throw new \RuntimeException($probleme, 1);
             }
             $donnees = $reponse->toArray();

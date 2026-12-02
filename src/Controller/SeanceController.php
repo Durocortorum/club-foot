@@ -197,6 +197,7 @@ class SeanceController extends AbstractController
             'durees' => GenerateurSeance::DUREES,
             'generee' => $generee,
             'assistant' => $assistant->disponible(),
+            'assistant_nom' => $assistant->nom(),
         ], new Response(null, $erreurs ? 422 : 200));
     }
 

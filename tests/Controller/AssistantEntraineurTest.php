@@ -63,7 +63,7 @@ class AssistantEntraineurTest extends WebTestCase
 
             return new MockResponse(json_encode(['choices' => [['message' => ['content' => json_encode($reponseIa)]]]]));
         });
-        static::getContainer()->set(AssistantEntraineur::class, new AssistantEntraineur($mock, new ArrayAdapter(), new NullLogger(), 'cle-de-test', 'mistral-small-latest'));
+        static::getContainer()->set(AssistantEntraineur::class, new AssistantEntraineur($mock, new ArrayAdapter(), new NullLogger(), 'cle-de-test', 'gemini'));
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $id = bin2hex(random_bytes(4));
@@ -88,7 +88,8 @@ class AssistantEntraineurTest extends WebTestCase
             'demande' => 'Je veux un exercice pour travailler la fixation côté gauche avec 14 joueurs et une durée de 20 minutes.']);
         self::assertResponseRedirects();
         self::assertCount(1, $envois);
-        self::assertStringContainsString('api.mistral.ai', $envois[0]['url']);
+        self::assertStringContainsString('generativelanguage.googleapis.com', $envois[0]['url']);
+        self::assertSame('gemini-2.5-flash', json_decode($envois[0]['corps'], true)['model']);
         $messages = json_decode($envois[0]['corps'], true)['messages'];
         self::assertStringContainsString('fixation côté gauche', $messages[1]['content']);
         self::assertStringNotContainsString('Coach', $envois[0]['corps']);
