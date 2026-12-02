@@ -55,7 +55,7 @@ export default class extends Controller {
         'compo', 'boutonTitulaires', 'dialogue',
         'boutonAnnulerAction', 'consigneAction', 'joueursAction', 'typesAction', 'dernieresActions',
         'boutonZones', 'zoneAction', 'sensAction', 'terrainAction', 'choixActions',
-        'boutonTerrain', 'boutonSansZone', 'boutonFermerTerrain', 'legendeTerrain'];
+        'boutonTerrain', 'boutonSansZone', 'boutonFermerTerrain', 'legendeTerrain', 'blocAdverse'];
 
     connect() {
         this.cfg = this.configValue;
@@ -997,7 +997,7 @@ export default class extends Controller {
         return s ? `, sur ${s.toLowerCase()}` : '';
     }
 
-    // ———————— Onglet « Actions » : joueur puis action, enregistrée aussitôt ————————
+    // ———————— Onglet « Actions » : 3 écrans qui s'enchaînent (joueur → action → zone), pour aller vite ————————
 
     choisirJoueurAction(event) {
         const id = Number(event.currentTarget.dataset.joueur);
@@ -1007,6 +1007,21 @@ export default class extends Controller {
         // Joueur suivant touché sans zone : l'action précédente reste sans zone.
         this.finirZone();
         this.dessinerActions();
+        this.hautDesActions();
+    }
+
+    /** « ← Changer de joueur » : retour à la liste des joueurs. */
+    relacherJoueur() {
+        this.joueurAction = null;
+        this.messageAction = null;
+        this.dessinerActions();
+        this.hautDesActions();
+    }
+
+    /** Remonte en haut de l'onglet (consigne visible) après chaque changement d'écran. */
+    hautDesActions() {
+        const haut = this.consigneActionTarget.getBoundingClientRect().top;
+        if (haut < 0 || haut > window.innerHeight * .4) window.scrollBy({ top: haut - 120, behavior: 'instant' });
     }
 
     voirTousJoueurs() {
@@ -1030,8 +1045,8 @@ export default class extends Controller {
         }
         const action = { uuid: this.nouvelUuid(), type, joueur: adverse || SANS_JOUEUR.includes(type) ? null : this.joueurAction, details: HORS_CARTE };
         this.mesActions.push(action.uuid);
-        // Action adverse : le ballon a changé de camp, le joueur est relâché.
-        if (adverse) this.joueurAction = null;
+        // Action notée : retour aux joueurs (après la zone, si elle est demandée).
+        this.joueurAction = null;
         const bouton = event.currentTarget;
         bouton.classList.add('touchee');
         setTimeout(() => bouton.classList.remove('touchee'), 300);
@@ -1039,6 +1054,7 @@ export default class extends Controller {
         this.direAction(`✓ ${this.texteMinute(this.chrono.periode, this.minuteCourante())} · ${this.libelle(action)}${adverse ? ` (${this.cfg.adversaire})` : ''}${this.avecZones ? ' · touchez la zone (facultatif)' : ''}`);
         if (this.avecZones) this.attendreZone(action.uuid);
         this.noter([action]);
+        this.hautDesActions();
     }
 
     // ———————— Zone du terrain, facultative, juste après l'action ————————
@@ -1058,6 +1074,7 @@ export default class extends Controller {
         this.finirZone();
         this.messageAction = null;
         this.dessinerActions();
+        this.hautDesActions();
     }
 
     /** Endroit touché sur le terrain : point précis (rond de couleur) et zone déduite, pour l'action qui vient d'être notée. */
@@ -1072,6 +1089,7 @@ export default class extends Controller {
         const action = { uuid: a.uuid, type: a.type, joueur: a.joueur, periode: a.periode, minute: a.minute, ...zoneDuPoint(point), details: { point } };
         this.direAction(`✓ Endroit noté · ${this.libelle(action)}`);
         this.noter([action], a.minute);
+        this.hautDesActions();
     }
 
     /** Côté du terrain : commun à tous les appareils (comme sur la saisie détaillée), inversé à la mi-temps. */
@@ -1372,6 +1390,12 @@ export default class extends Controller {
         // En attente de zone, ou terrain ouvert pour le regarder (« 🗺️ Terrain ») : le terrain à la place des actions.
         const enAttenteZone = !!this.aPlacer && this.actions.has(this.aPlacer);
         const consultation = !enAttenteZone && !!this.voirTerrain;
+        // Écran 1 : les joueurs (et ce qui se note sans joueur : corner, coup franc obtenu, actions adverses) ;
+        // écran 2 : le joueur choisi et ses actions ; écran 3 : la zone du terrain.
+        const joueurChoisi = !!this.joueurAction && !enAttenteZone && !consultation;
+        this.joueursActionTarget.hidden = joueurChoisi || enAttenteZone || consultation;
+        [...this.typesActionTarget.children].forEach((b) => { b.hidden = !joueurChoisi && !SANS_JOUEUR.includes(b.dataset.type); });
+        if (this.hasBlocAdverseTarget) this.blocAdverseTarget.hidden = joueurChoisi;
         if (enAttenteZone || consultation) this.dessinerTerrainAction(consultation);
         this.zoneActionTarget.hidden = !enAttenteZone && !consultation;
         this.choixActionsTarget.hidden = enAttenteZone || consultation;
@@ -1386,7 +1410,11 @@ export default class extends Controller {
         this.consigneActionTarget.className = `live-consigne${m ? (m.alerte ? ' alerte' : ' succes') : ''}`;
         this.consigneActionTarget.innerHTML = m ? this.echapper(m.texte)
             : (this.blocage() ? this.echapper(this.blocage())
-                : (j ? `<b>${this.echapper(this.nom(j))}</b> : touchez son action (il reste choisi pour la suivante).` : 'Touchez le joueur, puis son action.'));
+                : (j ? `<b>${this.echapper(this.nom(j))}</b> : touchez son action.` : 'Touchez le joueur : ses actions s\'affichent aussitôt.'));
+        // Joueur choisi : nom bien visible et retour à la liste.
+        if (j && !enAttenteZone && !consultation) {
+            this.consigneActionTarget.innerHTML += ` <button type="button" class="bouton petit live-changer-joueur" data-action="live#relacherJoueur">← Changer de joueur</button>`;
+        }
         if (!m && this.blocage()) this.consigneActionTarget.className = 'live-consigne alerte';
         this.boutonAnnulerActionTarget.disabled = !this.mesActions.some((u) => this.actions.has(u));
         // Dernières actions de jeu et buts (tous les appareils), la plus récente en haut ; à minute égale, le but d'abord.

@@ -109,7 +109,8 @@
             <p class="discret petit">Réussies / tentées (tirs : cadrés / tirs). Touchez un joueur ou une équipe pour voir ses actions sur le terrain. Passes, duels et contrôles : onglet « Actions ». Bilan complet par joueur dans les <a href="{{ path('app_match_direct_bilan', {id: rencontre.id}) }}">statistiques du direct</a>.</p>
         </section>
 
-        {# Actions des joueurs : le joueur puis l'action, enregistrée aussitôt (sans zone du terrain). #}
+        {# Actions des joueurs, en 3 écrans qui s'enchaînent : le joueur, puis son action (enregistrée aussitôt), puis la zone
+           du terrain (réglage « Zones », facultative) ; ensuite retour aux joueurs. #}
         <section class="live-panneau" data-panneau="actions">
             <h2>Actions des joueurs
                 <span class="live-outils-actions">
@@ -135,6 +136,7 @@
             </div>
             <div data-live-target="choixActions">
                 <div class="live-tuiles-actions" data-live-target="typesAction"></div>
+                <div data-live-target="blocAdverse">
                 <p class="live-libelle">{{ config.adversaire }}</p>
                 <div class="live-tuiles-actions adverse">
                     {% for code, libelle in {AC: 'Frappe cadrée', AH: 'Frappe hors cadre', CA: 'Corner', ATC: 'Tête cadrée', ATH: 'Tête hors cadre', CFA: 'Coup franc'} %}
@@ -142,6 +144,7 @@
                     {% endfor %}
                 </div>
                 <p class="discret petit">But et cartons de l'adversaire : boutons « But » et « Carton » en haut.</p>
+                </div>
             </div>
             <h3>Dernières actions</h3>
             <ol class="live-dernieres" data-live-target="dernieresActions"></ol>
