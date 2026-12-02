@@ -57,6 +57,8 @@ class SeanceController extends AbstractController
             'saisons' => $saisons,
             'categories' => $visibles,
             'filtres' => $filtres,
+            // Depuis le planning (« Préparer la séance ») : la date de l'entraînement suit vers la séance automatique ou la création.
+            'date_seance' => \DateTimeImmutable::createFromFormat('!Y-m-d', $request->query->getString('date')) ?: null,
             'peut_creer' => [] !== $this->voter->secteursModifiables() && (null === $filtres['categorie'] || $this->voter->modifieEquipe($filtres['categorie'], $visibles)),
         ]);
     }
@@ -88,7 +90,7 @@ class SeanceController extends AbstractController
 
         return $this->render('commun/formulaire.html.twig', [
             'form' => $form,
-            'titre' => 'Nouvelle séance',
+            'titre' => 'Création d\'une séance',
             'retour' => $this->generateUrl('app_seance_index'),
         ]);
     }

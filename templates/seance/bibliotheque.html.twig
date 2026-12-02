@@ -7,6 +7,7 @@
         <p class="lien-retour"><a href="{{ path('app_seance_voir', {id: seance.id}) }}">← {{ seance }}</a></p>
     {% else %}
         <p class="lien-retour"><a href="{{ path('app_seance_index') }}">← Entraînements</a></p>
+        {{ include('seance/_onglets_bibliotheque.html.twig', {actif: 'exercices'}) }}
     {% endif %}
     <div class="titre-page">
         <div>

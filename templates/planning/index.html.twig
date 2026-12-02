@@ -112,7 +112,7 @@
                     {% else %}
                         {% if not e.annule %}
                             <span class="discret">Pas encore de séance préparée.</span>
-                            <a class="bouton petit" href="{{ path('app_seance_nouvelle', {date: e.date|date('Y-m-d'), categorie: categorie.id}) }}">Préparer la séance</a>
+                            <a class="bouton petit" href="{{ path('app_seance_index', {date: e.date|date('Y-m-d'), categorie: categorie.id}) }}">Préparer la séance</a>
                         {% endif %}
                     {% endfor %}
                 </div>

@@ -59,6 +59,8 @@ class CpaController extends AbstractController
             'seance' => $seance,
             'matchs' => $match || $seance ? [] : $this->matchsAVenir($rencontres),
             'seances' => $match || $seance ? [] : $seances->destinations($this->voter->secteursModifiables()),
+            // Onglets Exercices / Coups de pied arrêtés de la bibliothèque (réservée à qui prépare des séances).
+            'peut_bibliotheque' => [] !== $this->voter->secteursModifiables(),
         ]);
     }
 

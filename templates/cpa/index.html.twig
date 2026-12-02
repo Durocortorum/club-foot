@@ -11,6 +11,9 @@
     {% else %}
         {{ m.retour(path('app_seance_index'), 'Entraînements') }}
     {% endif %}
+    {% if not match and not seance and peut_bibliotheque %}
+        {{ include('seance/_onglets_bibliotheque.html.twig', {actif: 'cpa'}) }}
+    {% endif %}
 
     <div class="titre-page">
         <div>

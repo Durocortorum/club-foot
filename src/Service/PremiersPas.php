@@ -46,9 +46,9 @@ class PremiersPas
             ['titre' => 'Inviter vos collègues', 'texte' => 'Un compte pour chaque éducateur, avec accès à ses seules catégories.',
                 'fait' => $nombre(Utilisateur::class) > 1,
                 'lien' => $this->urls->generate('app_utilisateur_nouveau'), 'action' => 'Nouveau compte', 'admin' => true],
-            ['titre' => 'Préparer une première séance', 'texte' => 'Avec les exercices de la bibliothèque et leurs schémas.',
+            ['titre' => 'Préparer une première séance', 'texte' => 'En séance automatique, ou à la main avec les exercices de la bibliothèque et leurs schémas.',
                 'fait' => $nombre(Seance::class) > 0,
-                'lien' => $this->urls->generate('app_seance_nouvelle'), 'action' => 'Nouvelle séance', 'admin' => false],
+                'lien' => $this->urls->generate('app_seance_index'), 'action' => 'Préparer une séance', 'admin' => false],
         ];
     }
 }

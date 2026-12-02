@@ -56,9 +56,11 @@ class CpaTest extends WebTestCase
         $em->flush();
 
         $this->client->loginUser($admin);
-        $crawler = $this->client->request('GET', '/entrainements');
+        // Les coups de pied arrêtés sont un onglet de la bibliothèque.
+        $crawler = $this->client->request('GET', '/entrainements/bibliotheque');
         $crawler = $this->client->click($crawler->selectLink('🚩 Coups de pied arrêtés')->link());
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('nav.onglets a.actif', 'Coups de pied arrêtés');
         $crawler = $this->client->click($crawler->selectLink('+ Nouvelle combinaison')->link());
         // Corner proposé avec un schéma (ballon, tireur…) et des rôles de départ.
         self::assertSame('10', $crawler->filter('input[name="roles[0][n]"]')->attr('value'));

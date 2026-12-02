@@ -92,6 +92,10 @@ class EntrainementTest extends WebTestCase
         $crawler = $this->client->request('GET', '/planning?categorie=' . $categorie->getId());
         $lien = $crawler->filter('#entrainement-' . $premier->getId())->selectLink('Préparer la séance')->link();
         $crawler = $this->client->click($lien);
+        // On arrive sur Entraînements, avec le choix séance automatique / bibliothèque / création ; date et équipe suivent.
+        self::assertSelectorTextContains('.seance-a-preparer', 'comment voulez-vous la préparer');
+        self::assertSelectorExists('.entr-choix a[href*="automatique"][href*="date=' . $premier->getDate()->format('Y-m-d') . '"]');
+        $crawler = $this->client->click($crawler->selectLink('Création d\'une séance')->link());
         self::assertInputValueSame('seance[date]', $premier->getDate()->format('Y-m-d'));
         $this->client->submit($crawler->filter('form[name="seance"]')->form(['seance[theme]' => 'Conservation du ballon']));
         $this->client->request('GET', '/planning?categorie=' . $categorie->getId());
@@ -241,8 +245,11 @@ class EntrainementTest extends WebTestCase
         // Depuis la liste des séances : tous les exercices types, sans passer par une séance.
         $this->client->loginUser($admin);
         $crawler = $this->client->request('GET', '/entrainements');
-        $crawler = $this->client->click($crawler->selectLink('Bibliothèque d\'exercices')->link());
+        $crawler = $this->client->click($crawler->filter('.entr-choix')->selectLink('Bibliothèque')->link());
         self::assertResponseIsSuccessful();
+        // Onglets de la bibliothèque : exercices et coups de pied arrêtés.
+        self::assertSelectorExists('nav.onglets a.actif[href$="/entrainements/bibliotheque"]');
+        self::assertSelectorExists('nav.onglets a[href$="/cpa"]');
         self::assertCount(\count($tous), $crawler->filter('article.exercice-type'));
 
         // Recherche par titre (sans accents ni majuscules) et filtre par groupe.

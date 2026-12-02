@@ -1,0 +1,5 @@
+{# Bibliothèque : exercices types et coups de pied arrêtés, deux onglets d'une même rubrique. #}
+<nav class="onglets segments" aria-label="Bibliothèque">
+    <a class="{{ actif == 'exercices' ? 'actif' }}" href="{{ path('app_bibliotheque') }}">📚 Exercices</a>
+    <a class="{{ actif == 'cpa' ? 'actif' }}" href="{{ path('app_cpa') }}">🚩 Coups de pied arrêtés</a>
+</nav>

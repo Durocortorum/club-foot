@@ -3145,6 +3145,22 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .apercu-touche { display: flex; gap: .6rem; align-items: center; margin: .2rem 0 1rem; }
 .bouton-touche { padding: .5rem .9rem; border-radius: 10px; background: var(--accent); color: var(--sur-accent); font-weight: 700; }
 .pastille-touche { padding: .2rem .6rem; border: 1px solid var(--accent); border-radius: 99px; color: var(--accent); font-size: .85rem; font-weight: 600; }
+/* Entraînements : séance automatique et bibliothèque en avant, création à la main, puis les autres outils rangés par groupe. */
+.seance-a-preparer { margin: 0 0 .6rem; padding: .6rem .9rem; border-left: 3px solid var(--accent); border-radius: var(--rayon); background: var(--carte); }
+.entr-choix { display: grid; grid-template-columns: 1fr 1fr minmax(0, .8fr); gap: .8rem; margin-bottom: 1rem; }
+.entr-carte { display: flex; gap: .8rem; align-items: center; padding: 1rem 1.1rem; border: 1px solid var(--bordure); border-radius: var(--rayon); background: var(--carte); color: var(--encre); box-shadow: var(--ombre); transition: border-color .15s, transform .15s; }
+.entr-carte:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.entr-carte strong { display: block; font-size: 1.05rem; }
+.entr-carte small { display: block; margin-top: .15rem; color: var(--gris); font-size: .84rem; line-height: 1.35; }
+.entr-icone { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--carte-2); font-size: 1.3rem; }
+.entr-carte.vedette { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--carte)); }
+.entr-carte.vedette strong { font-size: 1.15rem; color: var(--accent); }
+.entr-carte.vedette .entr-icone { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.entr-groupes { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-bottom: 1rem; }
+.entr-groupe { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.entr-groupe:not(:has(a)) { display: none; }
+.entr-groupe-titre { color: var(--gris); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-right: .2rem; }
+@media (max-width: 800px) { .entr-choix { grid-template-columns: 1fr; gap: .5rem; } .entr-carte { padding: .75rem .9rem; } }
 /* Impression et PDF : toujours en clair, sur fond blanc. */
 @media print {
     :root { color-scheme: light; --encre: #1d1d1f; --gris: #6b6b72; --bordure: #e3e3e8; --vert-pale: #e5f4ea; --jaune-pale: #fff4d6; --rouge-pale: #fde8eb;
