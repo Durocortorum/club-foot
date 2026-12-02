@@ -50,6 +50,7 @@
                     <div class="en-ligne-flex">{{ form_widget(form.couleurCarte) }}<button type="button" class="bouton petit" data-action="apparence#carteAssortie">Assortie au fond</button></div>
                     {{ form_help(form.couleurCarte) }}{{ form_errors(form.couleurCarte) }}
                 </div>
+                <p class="flash flash-erreur petit" data-apparence-target="alerteFond" hidden>Fond ou cartes trop clairs : les textes clairs ne se liront pas bien. Prenez la même teinte un peu plus foncée.</p>
                 <p class="apercu-touche"><span class="bouton-touche">Exemple de bouton</span> <span class="pastille-touche">✓ choisi</span></p>
 
                 <h2 class="bloc">Logo</h2>

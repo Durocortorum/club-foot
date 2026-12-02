@@ -434,14 +434,32 @@ class Club
         return (.2126 * $r + .7152 * $v + .0722 * $b) / 255;
     }
 
+    /** Rapport de contraste WCAG entre deux couleurs (1 à 21), comme dans apparence_controller.js. */
+    public static function contraste(string $a, string $b): float
+    {
+        $lum = function (string $hex): float {
+            $c = array_map(function (int $x): float {
+                $s = $x / 255;
+
+                return $s <= .03928 ? $s / 12.92 : (($s + .055) / 1.055) ** 2.4;
+            }, sscanf($hex, '#%02x%02x%02x'));
+
+            return .2126 * $c[0] + .7152 * $c[1] + .0722 * $c[2];
+        };
+        [$l1, $l2] = [max($lum($a), $lum($b)), min($lum($a), $lum($b))];
+
+        return ($l1 + .05) / ($l2 + .05);
+    }
+
     #[Assert\Callback]
     public function verifierFond(\Symfony\Component\Validator\Context\ExecutionContextInterface $contexte): void
     {
-        if (preg_match('/^#[0-9a-f]{6}$/i', $this->couleurFond) && self::luminance($this->couleurFond) > .2) {
-            $contexte->buildViolation('Choisissez une couleur de fond foncée : les textes sont clairs et ne se liraient plus.')->atPath('couleurFond')->addViolation();
-        }
-        if (preg_match('/^#[0-9a-f]{6}$/i', $this->couleurCarte) && self::luminance($this->couleurCarte) > .3) {
-            $contexte->buildViolation('Choisissez une couleur de carte foncée : les textes sont clairs et ne se liraient plus.')->atPath('couleurCarte')->addViolation();
+        // Lisibilité réelle : les textes gris clair (#a8b3c7, les plus pâles du thème) doivent garder un contraste d'au moins 3.
+        foreach (['couleurFond' => 'du fond', 'couleurCarte' => 'des cartes'] as $champ => $nom) {
+            $couleur = $this->$champ;
+            if (preg_match('/^#[0-9a-f]{6}$/i', $couleur) && self::contraste($couleur, '#a8b3c7') < 3) {
+                $contexte->buildViolation("Couleur $nom trop claire : les textes clairs ne se liraient plus. Prenez la même teinte un peu plus foncée.")->atPath($champ)->addViolation();
+            }
         }
     }
 

@@ -44,12 +44,12 @@ class ClubType extends AbstractType
             ])
             ->add('couleurFond', ColorType::class, [
                 'label' => 'Couleur du fond',
-                'help' => 'Fond des pages, bleu nuit par défaut. Choisissez une couleur foncée : les textes sont clairs.',
+                'help' => 'Fond des pages, bleu nuit par défaut. N\'importe quelle teinte, assez foncée pour que les textes clairs se lisent bien.',
                 'attr' => ['data-apparence-target' => 'fond', 'data-action' => 'apparence#apercu'],
             ])
             ->add('couleurCarte', ColorType::class, [
                 'label' => 'Couleur des cartes',
-                'help' => 'Blocs, tableaux et formulaires posés sur le fond. Foncée elle aussi, un peu plus claire que le fond.',
+                'help' => 'Blocs, tableaux et formulaires posés sur le fond. En général un peu plus claire que le fond (bouton « Assortie au fond »).',
                 'attr' => ['data-apparence-target' => 'carte', 'data-action' => 'apparence#apercu'],
             ])
             ->add('fichierLogo', FileType::class, [

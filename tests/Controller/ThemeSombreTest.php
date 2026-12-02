@@ -50,17 +50,17 @@ class ThemeSombreTest extends WebTestCase
         $crawler = $client->request('GET', '/club');
         $client->submit($crawler->selectButton('Enregistrer')->form(), ['club[couleurFond]' => '#f0f0f0']);
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form', 'couleur de fond foncée');
+        self::assertSelectorTextContains('form', 'Couleur du fond trop claire');
         self::assertSelectorTextContains('form', "Rien n'a été enregistré");
 
-        // Touche verte foncée (texte blanc dessus) et fond vert très foncé : appliqués à toutes les pages.
+        // Touche verte foncée (texte blanc dessus), fond et cartes vert moyen (assez foncés pour les textes clairs) : appliqués à toutes les pages.
         $crawler = $client->request('GET', '/club');
-        $client->submit($crawler->selectButton('Enregistrer')->form(), ['club[couleurAccent]' => '#1e7b3a', 'club[couleurFond]' => '#0a1f14', 'club[couleurCarte]' => '#15301f']);
+        $client->submit($crawler->selectButton('Enregistrer')->form(), ['club[couleurAccent]' => '#1e7b3a', 'club[couleurFond]' => '#2c4a3a', 'club[couleurCarte]' => '#3b5e49']);
         $client->followRedirect();
         $style = $client->request('GET', '/')->filter('body')->attr('style');
         self::assertStringContainsString('--accent: #1e7b3a', $style);
         self::assertStringContainsString('--sur-accent: #ffffff', $style);
-        self::assertStringContainsString('--fond: #0a1f14', $style);
-        self::assertStringContainsString('--carte: #15301f', $style);
+        self::assertStringContainsString('--fond: #2c4a3a', $style);
+        self::assertStringContainsString('--carte: #3b5e49', $style);
     }
 }

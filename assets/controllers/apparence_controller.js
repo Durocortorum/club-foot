@@ -5,7 +5,7 @@ import { Controller } from '@hotwired/stimulus';
  * avant l'enregistrement, et signale un texte peu lisible sur la couleur principale.
  */
 export default class extends Controller {
-    static targets = ['nom', 'apercuNom', 'couleur', 'texte', 'fichier', 'alerte', 'ratio', 'accent', 'fond', 'carte', 'nonEnregistre'];
+    static targets = ['nom', 'apercuNom', 'couleur', 'texte', 'fichier', 'alerte', 'ratio', 'accent', 'fond', 'carte', 'nonEnregistre', 'alerteFond'];
 
     connect() {
         this.apercu();
@@ -49,6 +49,10 @@ export default class extends Controller {
         }
         if (this.hasCarteTarget) {
             style.setProperty('--carte', this.carteTarget.value);
+        }
+        // Même règle que Club::verifierFond : textes gris clair lisibles (contraste 3 au moins) sur le fond et les cartes.
+        if (this.hasAlerteFondTarget) {
+            this.alerteFondTarget.hidden = [this.fondTarget, this.carteTarget].every((c) => contraste(c.value, '#a8b3c7') >= 3);
         }
         const ratio = contraste(couleur, this.texteTarget.value);
         this.ratioTarget.textContent = ratio.toFixed(1).replace('.', ',');
