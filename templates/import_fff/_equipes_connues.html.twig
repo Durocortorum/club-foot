@@ -1,0 +1,17 @@
+{#
+    Équipes déjà importées une fois (page FFF retenue) : un clic ouvre leur page Saison sur la FFF, dans cet onglet ;
+    il ne reste qu'à cliquer sur « ➜ Club Foot » dans les favoris, qui revient ici avec la mise à jour.
+    Variable : categories (équipes que ce compte peut modifier).
+#}
+{% set connues = categories|filter(c => c.pageFffCalendrier or c.pageFffClassement or c.pageFffPoule) %}
+{% if connues %}
+    <section class="carte bloc equipes-fff">
+        <h2 class="titre-bloc">Mettre à jour une équipe</h2>
+        <p class="discret petit">Choisissez l'équipe : sa page FFF s'ouvre. Quand elle est affichée, cliquez sur <strong>➜ Club Foot</strong> dans vos favoris : scores et classement sont mis à jour.</p>
+        <div class="equipes-fff-liste">
+            {% for c in connues %}
+                <a class="bouton" href="{{ c.pageFffCalendrier ?: c.pageFffClassement ?: c.pageFffPoule }}" rel="noopener">{{ c.nom }} <span aria-hidden="true">↗</span></a>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}

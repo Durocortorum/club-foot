@@ -12,6 +12,8 @@
         </div>
     </div>
 
+    {% if not analyse %}{{ include('import_fff/_equipes_connues.html.twig') }}{% endif %}
+
     {# Sans Turbo : l'aperçu est une page ordinaire (pas une redirection), que Turbo n'afficherait pas. #}
     <form method="post" class="formulaire" action="{{ path('app_rencontre_importer') }}#apercu" data-turbo="false">
         <input type="hidden" name="_token" value="{{ csrf_token('importer-matchs') }}">

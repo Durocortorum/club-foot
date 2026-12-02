@@ -3174,6 +3174,9 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .entr-groupe:not(:has(a)) { display: none; }
 .entr-groupe-titre { color: var(--gris); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-right: .2rem; }
 @media (max-width: 800px) { .entr-choix { grid-template-columns: 1fr; gap: .5rem; } .entr-carte { padding: .75rem .9rem; } }
+/* Import FFF : équipes déjà importées, un bouton par équipe pour ouvrir sa page FFF. */
+.equipes-fff-liste { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.equipes-fff-liste .bouton { min-width: 7rem; justify-content: center; font-weight: 700; }
 /* Impression et PDF : toujours en clair, sur fond blanc. */
 @media print {
     :root { color-scheme: light; --encre: #1d1d1f; --gris: #6b6b72; --bordure: #e3e3e8; --vert-pale: #e5f4ea; --jaune-pale: #fff4d6; --rouge-pale: #fde8eb;

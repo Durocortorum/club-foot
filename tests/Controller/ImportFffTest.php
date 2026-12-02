@@ -54,6 +54,18 @@ class ImportFffTest extends WebTestCase
         self::assertNotEmpty($crawler->filter('input[data-calendrier]')->attr('data-calendrier'));
         self::assertNotEmpty($crawler->filter('input[data-classement]')->attr('data-classement'));
         self::assertNotEmpty($crawler->filter('input[data-page]')->attr('data-page'), 'jeton de l\x27import unique');
+        self::assertSelectorNotExists('.equipes-fff', 'aucune équipe encore importée');
+
+        // Équipe déjà importée une fois : un bouton à son nom ouvre sa page Saison sur la FFF (sur les deux pages d'import).
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $equipe = $em->getRepository(\App\Entity\Categorie::class)->findOneBy(['club' => $club]);
+        $page = 'https://epreuves.fff.fr/competition/club/1/equipe/2/saison';
+        $equipe->setPageFffCalendrier($page);
+        $em->flush();
+        foreach (['/import-fff', '/matchs/importer'] as $url) {
+            $crawler = $client->request('GET', $url);
+            self::assertSame($page, $crawler->filter('.equipes-fff a')->selectLink($equipe->getNom())->attr('href'), $url);
+        }
     }
 
     /**
