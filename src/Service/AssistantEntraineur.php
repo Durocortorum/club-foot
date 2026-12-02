@@ -74,8 +74,22 @@ class AssistantEntraineur
                     ],
                 ],
             ]);
+            $code = $reponse->getStatusCode();
+            $probleme = match (true) {
+                401 === $code => 'La clé Mistral est refusée : vérifiez-la dans les réglages du serveur.',
+                402 === $code => 'Le compte Mistral n\'a pas de formule active : choisissez la formule (gratuite ou payante) sur console.mistral.ai.',
+                429 === $code => 'Trop de demandes en même temps à l\'IA : réessayez dans une minute.',
+                default => null,
+            };
+            if ($probleme) {
+                $this->logger->warning('Assistant entraîneur : réponse {code} de Mistral', ['code' => $code]);
+                throw new \RuntimeException($probleme, 1);
+            }
             $donnees = $reponse->toArray();
         } catch (\Throwable $e) {
+            if ($e instanceof \RuntimeException && 1 === $e->getCode() && !$e instanceof \Symfony\Contracts\HttpClient\Exception\ExceptionInterface) {
+                throw $e; // message déjà clair pour l'éducateur
+            }
             $this->logger->warning('Assistant entraîneur : {message}', ['message' => $e->getMessage()]);
             throw new \RuntimeException('L\'assistant ne répond pas pour le moment : réessayez dans un instant, ou cochez les thèmes vous-même.');
         }

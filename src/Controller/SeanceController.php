@@ -138,7 +138,8 @@ class SeanceController extends AbstractController
                 'themes' => array_values(array_intersect(array_keys(GenerateurSeance::THEMES), $p->all('themes'))),
                 'objectif' => mb_substr(trim($p->getString('objectif')), 0, 500),
                 'joueurs' => $p->getInt('joueurs') >= 2 ? min(40, $p->getInt('joueurs')) : null,
-                'demande' => mb_substr(trim($p->getString('demande')), 0, 500),
+                // Texte mal codé (accents envoyés en Windows-1252) : remis en UTF-8, sinon l'envoi à l'IA échoue.
+                'demande' => mb_substr(trim(mb_check_encoding($d = $p->getString('demande'), 'UTF-8') ? $d : mb_convert_encoding($d, 'UTF-8', 'Windows-1252')), 0, 500),
             ];
             $parAssistant = $p->has('assistant');
             $surMesure = null;
