@@ -44,20 +44,44 @@
 
         {{ include('import_fff/_equipes_connues.html.twig') }}
 
+        {# Sur téléphone, pas de barre de favoris : on copie le code et on le met dans un favori à la main. #}
+        <section class="carte bloc fff-telephone">
+            <h2>Sur téléphone : installer le bouton (une seule fois)</h2>
+            <p><button type="button" class="bouton principal" data-action="import-fff#copierCode">📋 Copier le code du bouton</button>
+                <span class="pastille succes" data-import-fff-target="copie" hidden>Code copié</span></p>
+            <h3>Android (Chrome)</h3>
+            <ol class="etapes-fff">
+                <li>Appuyez sur « Copier le code du bouton » ci-dessus.</li>
+                <li>Menu <strong>⋮</strong> en haut à droite, puis l'étoile <strong>☆</strong> : la page est ajoutée aux favoris. Touchez <strong>Modifier</strong> dans le bandeau qui apparaît en bas.</li>
+                <li>Nom : <strong>Club Foot</strong>. Adresse : effacez tout, puis <strong>collez</strong> le code (appui long, Coller). Revenez en arrière pour enregistrer.</li>
+                <li>Pour l'utiliser : sur la page FFF de l'équipe, touchez la barre d'adresse, tapez <strong>Club Foot</strong> et choisissez le favori ⭐ « Club Foot » dans la liste (l'ouvrir depuis la liste des favoris ne marche pas).</li>
+            </ol>
+            <h3>iPhone (Safari)</h3>
+            <ol class="etapes-fff">
+                <li>Appuyez sur « Copier le code du bouton » ci-dessus.</li>
+                <li>Bouton <strong>Partager</strong>, puis <strong>Ajouter un signet</strong> ; nommez-le <strong>Club Foot</strong> et enregistrez.</li>
+                <li>Ouvrez les signets (icône livre), <strong>Modifier</strong>, touchez « Club Foot » : effacez l'adresse, <strong>collez</strong> le code, puis OK.</li>
+                <li>Pour l'utiliser : sur la page FFF de l'équipe, ouvrez les signets et touchez « Club Foot ».</li>
+            </ol>
+            <p class="discret petit">Firefox et Samsung Internet bloquent ce genre de bouton : utilisez Chrome (Android) ou Safari (iPhone), ou faites la mise à jour depuis un ordinateur.</p>
+        </section>
+
         <section class="carte bloc">
+            <div class="fff-ordinateur">
             <h2>Installer le bouton « ➜ Club Foot » (une seule fois)</h2>
             <ol class="etapes-fff">
                 <li>Affichez la barre de favoris de votre navigateur : <strong>Ctrl + Maj + B</strong>.</li>
                 <li>
                     Avec la souris, <strong>faites glisser ce bouton dans la barre de favoris</strong> (cliquez dessus sans relâcher, déplacez-le en haut, relâchez) :
-                    <br><a class="bouton principal bouton-favori" href="{{ bouton }}" data-action="click->import-fff#pasIci">➜ Club Foot</a>
+                    <br><a class="bouton principal bouton-favori" href="{{ bouton }}" data-import-fff-target="favori" data-action="click->import-fff#pasIci">➜ Club Foot</a>
                 </li>
                 <li>C'est installé : le bouton « ➜ Club Foot » apparaît dans la barre de favoris.</li>
             </ol>
+            </div>
             <h2>L'utiliser</h2>
             <ol class="etapes-fff">
                 <li>Sur le site de la FFF (<a href="https://epreuves.fff.fr" target="_blank" rel="noopener">epreuves.fff.fr</a>), ouvrez la page d'une équipe du club, onglet <strong>Saison</strong> (classement, matchs et scores), ou la <strong>page de sa poule</strong> (scores de toutes les équipes). Dans la page Championnat, le bouton « Ouvrir la page Saison » y mène directement.</li>
-                <li>Cliquez sur <strong>➜ Club Foot</strong> dans la barre de favoris : la page <strong>défile toute seule jusqu'en bas</strong> (quelques secondes), puis Club Foot s'ouvre dans un nouvel onglet.</li>
+                <li>Cliquez sur <strong>➜ Club Foot</strong> dans la barre de favoris (sur téléphone : voir ci-dessus) : la page <strong>défile toute seule jusqu'en bas</strong> (quelques secondes), puis Club Foot s'ouvre dans un nouvel onglet.</li>
                 <li>La première fois, choisissez l'équipe du club et continuez : l'adresse de la page est retenue. <strong>Les fois suivantes, l'équipe est reconnue et l'import se fait tout seul</strong> : scores, nouveaux matchs et classement.</li>
             </ol>
             <p class="discret petit">Le bouton lit la page affichée dans votre navigateur, comme Ctrl+A et Ctrl+C, et ne transmet rien d'autre. L'import par copier-coller de la page Championnat reste possible.</p>

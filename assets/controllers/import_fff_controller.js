@@ -6,7 +6,7 @@ import { Controller } from '@hotwired/stimulus';
  * dans ce navigateur), puis envoie le texte à l'import des matchs ou du classement habituel.
  */
 export default class extends Controller {
-    static targets = ['recu', 'titre', 'resume', 'formulaire', 'jeton', 'texte', 'action', 'categorie', 'source'];
+    static targets = ['recu', 'titre', 'resume', 'formulaire', 'jeton', 'texte', 'action', 'categorie', 'source', 'favori', 'copie'];
     static values = { calendrier: String, classement: String, unique: String, pages: Object };
 
     connect() {
@@ -100,6 +100,19 @@ export default class extends Controller {
     pasIci(event) {
         event.preventDefault();
         alert('Faites glisser ce bouton dans la barre de favoris (sans relâcher le clic), puis utilisez-le sur une page du site de la FFF.');
+    }
+
+    // Sur téléphone (pas de barre de favoris) : le code du bouton est copié, à coller comme adresse d'un favori.
+    async copierCode() {
+        const code = this.favoriTarget.getAttribute('href');
+        try {
+            await navigator.clipboard.writeText(code);
+        } catch (e) {
+            // Copie refusée : le code est mis dans une case, sélectionné, à copier à la main.
+            window.prompt('Copiez ce code (appui long, Tout sélectionner, Copier) :', code);
+            return;
+        }
+        this.copieTarget.hidden = false;
     }
 
     // Une page FFF par équipe : on retient l'équipe sans le type de page (calendrier ou classement).

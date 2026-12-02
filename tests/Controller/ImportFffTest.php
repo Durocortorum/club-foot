@@ -55,6 +55,9 @@ class ImportFffTest extends WebTestCase
         self::assertNotEmpty($crawler->filter('input[data-classement]')->attr('data-classement'));
         self::assertNotEmpty($crawler->filter('input[data-page]')->attr('data-page'), 'jeton de l\x27import unique');
         self::assertSelectorNotExists('.equipes-fff', 'aucune équipe encore importée');
+        // Sur téléphone : bouton pour copier le code, à coller comme adresse d'un favori.
+        self::assertSelectorExists('.fff-telephone button[data-action="import-fff#copierCode"]');
+        self::assertSelectorExists('a.bouton-favori[data-import-fff-target="favori"]');
 
         // Équipe déjà importée une fois : un bouton à son nom ouvre sa page Saison sur la FFF (sur les deux pages d'import).
         $em = static::getContainer()->get(EntityManagerInterface::class);

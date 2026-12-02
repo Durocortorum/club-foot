@@ -3177,6 +3177,10 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 /* Import FFF : équipes déjà importées, un bouton par équipe pour ouvrir sa page FFF. */
 .equipes-fff-liste { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .equipes-fff-liste .bouton { min-width: 7rem; justify-content: center; font-weight: 700; }
+/* Import FFF : consignes d'installation du bouton pour téléphone (copier le code) ou pour ordinateur (glisser), selon l'écran. */
+.fff-telephone { display: none; }
+.fff-telephone h3 { margin: 1rem 0 .3rem; font-size: 1rem; }
+@media (max-width: 800px) { .fff-telephone { display: block; } .fff-ordinateur { display: none; } }
 /* Impression et PDF : toujours en clair, sur fond blanc. */
 @media print {
     :root { color-scheme: light; --encre: #1d1d1f; --gris: #6b6b72; --bordure: #e3e3e8; --vert-pale: #e5f4ea; --jaune-pale: #fff4d6; --rouge-pale: #fde8eb;
