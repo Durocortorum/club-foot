@@ -70,6 +70,9 @@ class MatchDirectTest extends WebTestCase
         $config = json_decode($crawler->filter('[data-controller="live"]')->attr('data-live-config-value'), true);
         self::assertTrue($config['coupe']);
         self::assertSame('prolongations', $config['egalite']);
+        // Stories : noms des joueurs « Prénom N. » par défaut, nom du club pour l'image.
+        self::assertSame('court', $config['storyNoms']);
+        self::assertSame("FC Coupe $id", $config['club']);
 
         $envoyer = fn (array $donnees) => $client->request('POST', "/matchs/$matchId/direct/enregistrer", [], [], ['CONTENT_TYPE' => 'application/json'],
             json_encode($donnees + ['jeton' => $config['jeton']]));

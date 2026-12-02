@@ -77,6 +77,8 @@ class MatchDirectController extends AbstractController
                 'lieu' => $rencontre->getLieu(),
                 'domicile' => $rencontre->isADomicile(),
                 'logo' => $club?->getLogo() ? $this->generateUrl('app_club_logo', ['version' => $club->getVersion()]) : null,
+                'storyNoms' => $club?->getStoryNoms() ?? 'court',
+                'club' => $club?->getNom(),
                 'places' => (object) $places,
                 'placesSysteme' => $terrain->placesDuSysteme($systeme, $rencontre->joueursSurLeTerrain()),
             ],

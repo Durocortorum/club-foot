@@ -3152,3 +3152,17 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
     body { background: #fff !important; --fond: #fff !important; --carte: #fff !important; --carte-2: #f6f6f8 !important; --melange: #fff !important;
         --accent: var(--rouge) !important; --rouge-clair: #f3e7ea !important; --rouge-texte: var(--rouge-fonce) !important; }
 }
+
+/* Stories du Match Live (Instagram, Facebook) : proposition après un moment fort, fenêtre d'aperçu et de partage. */
+.live-story-propose { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40;
+    display: flex; align-items: center; gap: .5rem; padding: .45rem .55rem .45rem .45rem; border-radius: 999px;
+    background: var(--carte-2, #26324b); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .12); }
+.live-story-propose[hidden] { display: none; }
+.live-story-propose .bouton { border-radius: 999px; }
+.story-bouton { font-size: 1rem; padding: 0 .25rem; text-decoration: none; }
+.live-story { display: grid; gap: .75rem; }
+.story-apercu { display: block; margin: 0 auto; height: min(56dvh, 520px); width: auto; aspect-ratio: 9 / 16; border-radius: 14px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .5); background: #000; }
+.story-styles { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.story-style { border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; border-radius: 999px; padding: .3rem .8rem; font: inherit; cursor: pointer; }
+.story-style[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); font-weight: 700; }

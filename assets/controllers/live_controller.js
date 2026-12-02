@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { confirmer } from '../confirmation.js';
 import { preparerBut, dessinerBut, ecouterBut, arrondir, departDeSituation } from '../terrain_but.js';
 import { pointTouche, zoneDuPoint, rondsHtml, placeEcran } from '../terrain_point.js';
+import { dessinerStory, chargerImage, enFichier, nomCourt, STYLES } from '../story.js';
 
 /*
  * Match Live : version simple du direct, pour le téléphone. Gros score et chrono, cinq boutons (But, Carton,
@@ -346,6 +347,7 @@ export default class extends Controller {
             this.avis = null;
             this.demarrer();
             this.chronoChange();
+            this.proposerStory('envoi');
             return;
         }
         if (c.periode !== 1 && c.periode !== 3) return;
@@ -358,6 +360,7 @@ export default class extends Controller {
         })) return;
         this.nouvellePeriode(c.periode + 1);
         this.chronoChange();
+        if (premiere) this.proposerStory('mitemps');
     }
 
     /**
@@ -391,6 +394,7 @@ export default class extends Controller {
         else c.fini = true;
         this.avis = null;
         this.chronoChange();
+        if (c.fini) this.proposerStory('fin');
     }
 
     /** Coupe à égalité, suite pas encore choisie : prolongations, tirs au but directement, ou fin sur un nul. */
@@ -855,6 +859,7 @@ export default class extends Controller {
         navigator.vibrate?.(type === 'but' ? [30, 60, 30] : 25);
         if (type === 'but' && modifie) this.annoncer('But modifié.');
         else if (type === 'but' && nous) this.annoncer('But enregistré !');
+        if (!modifie && actions.length && ['but', 'carton', 'rempl'].includes(type)) this.proposerStory(actions[0].uuid);
     }
 
     /** Enregistre des actions (période et minute du chrono, sauf minute donnée), puis envoi. */
@@ -954,6 +959,192 @@ export default class extends Controller {
         clearTimeout(this.finAnnonce);
         this.finAnnonce = setTimeout(() => { this.annonce = null; this.etatEnvoi(); }, 4000);
         this.etatEnvoi();
+    }
+
+    // ———————— Stories (Instagram, Facebook) ————————
+
+    /** Nom d'un joueur sur une story, selon le réglage du club (prénom et nom, prénom et initiale, ou numéro). */
+    nomStory(id) {
+        const j = this.joueur(id);
+        if (!j) return 'Un joueur';
+        if (this.cfg.storyNoms === 'aucun') return j.numero ? `N° ${j.numero}` : 'Un joueur';
+        return this.nom(j, this.cfg.storyNoms === 'complet');
+    }
+
+    /** Buteurs de la liste : « Yanis M. 12', 40' · Léo B. 55' ». */
+    texteButeurs(liste) {
+        const parJoueur = new Map();
+        liste.filter((a) => a.type === 'B').forEach((a) => {
+            const qui = a.joueur ? this.nomStory(a.joueur) : 'csc';
+            parJoueur.set(qui, [...(parJoueur.get(qui) ?? []), this.texteMinute(a.periode, a.minute)]);
+        });
+        return [...parJoueur].map(([qui, minutes]) => `${qui} ${minutes.join(', ')}`).join(' · ');
+    }
+
+    /** Ce que montre la story d'un événement (identifiant d'action) ou d'un moment (envoi, mitemps, fin). */
+    donneesStory(cle) {
+        const tous = [...this.actions.values()].filter((a) => !TIRS.includes(a.type));
+        const tries = tous.filter((a) => EVENEMENTS.includes(a.type)).sort((a, b) => (a.periode - b.periode) || (a.minute - b.minute));
+        let titre;
+        let sousTitre = null;
+        let carton = null;
+        let minute = null;
+        let lignes = [];
+        let jusque = tous;
+        const a = this.actions.get(cle);
+        if (a) {
+            jusque = tries.slice(0, tries.indexOf(a) + 1);
+            minute = this.texteMinute(a.periode, a.minute);
+            if (a.type === 'B') {
+                titre = 'BUT !';
+                lignes = [a.details?.geste === 'csc' || !a.joueur ? 'Contre son camp' : this.nomStory(a.joueur)];
+                const tire = ['corner', 'cfi'].includes(a.details?.situation);
+                if (a.details?.passeur) lignes.push(`${tire ? 'Tiré par' : 'Passe décisive :'} ${this.nomStory(a.details.passeur)}`);
+                if (a.details?.situation) lignes.push(SITUATIONS[a.details.situation]);
+            } else if (a.type === 'BA') {
+                titre = 'BUT';
+                sousTitre = `pour ${this.cfg.adversaire}`;
+                lignes = [a.details?.situation ? SITUATIONS[a.details.situation] : 'On ne lâche rien !'];
+            } else if (a.type === 'RP') {
+                titre = 'CHANGEMENT';
+                lignes = a.details?.entrant ? [`Entre : ${this.nomStory(a.details.entrant)}`, `Sort : ${this.nomStory(a.joueur)}`] : [`Sort : ${this.nomStory(a.joueur)}`];
+            } else {
+                carton = { CJ: 'jaune', JA: 'jaune', CR: 'rouge', RA: 'rouge', EX: 'blanc' }[a.type];
+                titre = `CARTON ${(carton || '').toUpperCase()}`;
+                lignes = [['JA', 'RA'].includes(a.type) ? this.cfg.adversaire : this.nomStory(a.joueur)];
+                if (a.type === 'EX') sousTitre = 'Exclusion temporaire';
+            }
+        } else if (cle === 'envoi') {
+            titre = 'COUP D\'ENVOI';
+            jusque = [];
+            lignes = ['C\'est parti !', this.cfg.lieu];
+        } else if (cle === 'mitemps') {
+            titre = 'MI-TEMPS';
+            jusque = tous.filter((x) => x.periode === 1);
+            lignes = [this.texteButeurs(jusque)];
+        } else {
+            const [nous, eux] = this.compter(tous);
+            titre = nous > eux ? 'VICTOIRE !' : (nous === eux ? 'MATCH NUL' : 'FIN DU MATCH');
+            sousTitre = 'Score final';
+            lignes = [this.texteButeurs(tous)];
+            const tirs = [...this.actions.values()].filter((x) => TIRS.includes(x.type));
+            if (tirs.length) {
+                const ok = (t) => tirs.filter((x) => x.type === t && x.details?.reussi).length;
+                lignes.push(`Tirs au but : ${this.ordre(ok('TB'), ok('ATB')).join(' – ')}`);
+            }
+        }
+        const nomClub = this.cfg.club || this.cfg.nous;
+        const nousEquipe = { nom: nomClub, court: nomCourt(nomClub), logo: this.logoStory };
+        const euxEquipe = { nom: this.cfg.adversaire, court: nomCourt(this.cfg.adversaire), logo: null };
+        const [gauche, droite] = this.ordre(nousEquipe, euxEquipe);
+        const date = this.cfg.date ? new Date(`${this.cfg.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+        const style = getComputedStyle(document.body);
+        const couleur = (nom, defaut) => {
+            const v = style.getPropertyValue(nom).trim();
+            return /^#[0-9a-f]{6}$/i.test(v) ? v : defaut;
+        };
+        return {
+            titre, sousTitre, carton, minute, lignes: lignes.filter(Boolean),
+            gauche, droite, nousAGauche: !!this.cfg.domicile, score: this.texteScore(this.compter(jusque)),
+            bas: [this.cfg.equipe, this.cfg.competition, date].filter(Boolean).join(' · '),
+            couleurs: { principale: couleur('--rouge', '#c8102e'), accent: couleur('--accent', '#f5c518'), fond: couleur('--fond', '#0b1730') },
+        };
+    }
+
+    /** Petite barre « 📣 Créer la story » après un but, un carton, un changement, le coup d'envoi, la mi-temps ou la fin. */
+    proposerStory(cle) {
+        let barre = this.element.querySelector('.live-story-propose');
+        if (!barre) {
+            barre = document.createElement('div');
+            barre.className = 'live-story-propose';
+            barre.innerHTML = '<button type="button" class="bouton principal" data-action="live#ouvrirStory">📣 Créer la story</button>'
+                + '<button type="button" class="lien-bouton" data-action="live#cacherPropositionStory" aria-label="Plus tard">✕</button>';
+            this.element.append(barre);
+        }
+        barre.querySelector('[data-action="live#ouvrirStory"]').dataset.story = cle;
+        barre.hidden = false;
+        clearTimeout(this.finPropositionStory);
+        this.finPropositionStory = setTimeout(() => this.cacherPropositionStory(), 15000);
+    }
+
+    cacherPropositionStory() {
+        const barre = this.element.querySelector('.live-story-propose');
+        if (barre) barre.hidden = true;
+    }
+
+    boutonStory(cle) {
+        return `<button type="button" class="lien-bouton story-bouton" data-story="${cle}" data-action="live#ouvrirStory" title="Créer la story" aria-label="Créer la story">📣</button>`;
+    }
+
+    async ouvrirStory(event) {
+        const cle = event.currentTarget.dataset.story;
+        this.cacherPropositionStory();
+        if (!['envoi', 'mitemps', 'fin'].includes(cle) && !this.actions.has(cle)) return;
+        if (this.logoStory === undefined) {
+            this.logoStory = await chargerImage(this.cfg.logo || this.element.querySelector('img.live-blason')?.src);
+        }
+        this.storyCle = cle;
+        const garde = localStorage.getItem('story-style');
+        this.storyStyle = STYLES[garde] ? garde : 'nuit';
+        const d = this.dialogueTarget;
+        d.innerHTML = `<div class="live-form live-story">
+            <h2 class="dialogue-titre">📣 Story à partager</h2>
+            <canvas class="story-apercu" role="img" aria-label="Aperçu de la story"></canvas>
+            <div class="story-styles" role="group" aria-label="Style">${Object.entries(STYLES).map(([v, n]) => `<button type="button" class="story-style" data-style="${v}" data-action="live#styleStory">${n}</button>`).join('')}</div>
+            <div class="dialogue-actions">
+                <button type="button" class="bouton" data-action="live#fermerStory">Fermer</button>
+                <button type="button" class="bouton" data-action="live#telechargerStory">⬇ Télécharger</button>
+                <button type="button" class="bouton principal" data-action="live#partagerStory">Partager</button>
+            </div>
+            <p class="discret petit">« Partager » ouvre le menu du téléphone : choisissez Instagram ou Facebook, puis « Story ». Sur ordinateur, téléchargez l'image.</p>
+        </div>`;
+        this.dessinerStoryChoisie();
+        if (!d.open) d.showModal();
+    }
+
+    dessinerStoryChoisie() {
+        const canvas = this.dialogueTarget.querySelector('.story-apercu');
+        if (!canvas) return;
+        dessinerStory(canvas, { ...this.donneesStory(this.storyCle), style: this.storyStyle });
+        this.dialogueTarget.querySelectorAll('[data-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === this.storyStyle)));
+        // Fichier préparé d'avance : le partage doit partir aussitôt le bouton touché (exigence des téléphones).
+        this.storyFichier = null;
+        const quoi = ['envoi', 'mitemps', 'fin'].includes(this.storyCle) ? this.storyCle : 'action';
+        enFichier(canvas, `story-${this.cfg.date || 'match'}-${quoi}.png`).then((f) => { this.storyFichier = f; });
+    }
+
+    styleStory(event) {
+        this.storyStyle = event.currentTarget.dataset.style;
+        localStorage.setItem('story-style', this.storyStyle);
+        this.dessinerStoryChoisie();
+    }
+
+    fermerStory() {
+        this.dialogueTarget.close();
+    }
+
+    async partagerStory() {
+        const f = this.storyFichier;
+        if (f && navigator.canShare?.({ files: [f] })) {
+            try {
+                await navigator.share({ files: [f] });
+            } catch (e) {
+                if (e.name !== 'AbortError') this.telechargerStory();
+            }
+            return;
+        }
+        this.telechargerStory();
+    }
+
+    async telechargerStory() {
+        const f = this.storyFichier ?? await enFichier(this.dialogueTarget.querySelector('.story-apercu'), 'story.png');
+        const lien = document.createElement('a');
+        lien.href = URL.createObjectURL(f);
+        lien.download = f.name;
+        document.body.append(lien);
+        lien.click();
+        lien.remove();
+        setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
     }
 
     // ———————— Onglets ————————
@@ -1467,15 +1658,16 @@ export default class extends Controller {
             const html = `<li class="${a.type === 'B' ? 'but-nous' : ''}${this.enAttente[a.uuid] ? ' en-attente' : ''}">
                 <span class="min">${this.texteMinute(a.periode, a.minute)}</span><span class="ico">${this.icone(a.type)}</span>
                 <span class="quoi">${this.echapper(this.libelle(a))}${sc}${passeur}</span>
+                ${this.boutonStory(a.uuid)}
                 ${this.aMoi(a) ? `${BUTS.includes(a.type) ? `<button type="button" class="lien-bouton petit" data-uuid="${a.uuid}" data-action="live#modifierBut">Modifier</button> ` : ''}<button type="button" class="lien-bouton danger" data-uuid="${a.uuid}" data-action="live#supprimer" title="Supprimer" aria-label="Supprimer">✕</button>` : ''}</li>`;
             return { a, html };
         });
         const c = this.chrono;
-        const repere = (texte) => `<li class="repere">${texte}</li>`;
-        const miTemps = repere(`Mi-temps · ${this.texteScore(this.compter(liste.filter((x) => x.periode === 1)))}`);
+        const repere = (texte, cle = null) => `<li class="repere">${texte}${cle ? ` ${this.boutonStory(cle)}` : ''}</li>`;
+        const miTemps = repere(`Mi-temps · ${this.texteScore(this.compter(liste.filter((x) => x.periode === 1)))}`, c.periode >= 2 ? 'mitemps' : null);
         // Dans l'ordre du match, puis retourné (le plus récent en haut).
         const html = [];
-        if (this.commencee() || c.periode >= 2) html.push(repere('Coup d\'envoi'));
+        if (this.commencee() || c.periode >= 2) html.push(repere('Coup d\'envoi', 'envoi'));
         let miTempsPlacee = c.periode < 2;
         lignes.forEach(({ a, html: h }) => {
             if (!miTempsPlacee && a.periode >= 2) {
@@ -1491,7 +1683,7 @@ export default class extends Controller {
             const ok = (t) => tirs.filter((a) => a.type === t && a.details?.reussi).length;
             html.push(repere(`🎯 Tirs au but · ${this.ordre(ok('TB'), ok('ATB')).join(' – ')}`));
         }
-        if (c.fini) html.push(repere(`🏁 Fin du match · ${this.texteScore()}`));
+        if (c.fini) html.push(repere(`🏁 Fin du match · ${this.texteScore()}`, 'fin'));
         this.evenementsTarget.innerHTML = html.reverse().join('') || '<li class="vide discret">Aucun événement pour l\'instant. Touchez « Coup d\'envoi » au début du match.</li>';
     }
 

@@ -53,6 +53,9 @@
                 <p class="flash flash-erreur petit" data-apparence-target="alerteFond" hidden>Fond ou cartes trop clairs : les textes clairs ne se liront pas bien. Prenez la même teinte un peu plus foncée.</p>
                 <p class="apercu-touche"><span class="bouton-touche">Exemple de bouton</span> <span class="pastille-touche">✓ choisi</span></p>
 
+                <h2 class="bloc">Stories du Match Live</h2>
+                <div class="champ">{{ form_label(form.storyNoms) }}{{ form_widget(form.storyNoms) }}{{ form_help(form.storyNoms) }}{{ form_errors(form.storyNoms) }}</div>
+
                 <h2 class="bloc">Logo</h2>
                 <div class="logo-actuel">
                     <img class="blason grand" src="{{ logo_club }}" alt="Logo actuel">

@@ -58,6 +58,11 @@ class Club
     #[Assert\Regex('/^#[0-9a-f]{6}$/i', message: 'Couleur invalide.')]
     private string $couleurCarte = self::COULEUR_CARTE;
 
+    /** Noms des joueurs sur les stories du Match Live : complet (« Yanis Moreau »), court (« Yanis M. ») ou aucun (numéro). */
+    #[ORM\Column(length: 10, options: ['default' => 'court'])]
+    #[Assert\Choice(['complet', 'court', 'aucun'])]
+    private string $storyNoms = 'court';
+
     /** Fichier du logo dans var/club, ou null pour le logo d'origine. */
     #[ORM\Column(length: 60, nullable: true)]
     private ?string $logo = null;
@@ -404,6 +409,18 @@ class Club
     public function setCouleurFond(?string $couleur): static
     {
         $this->couleurFond = $couleur ?: self::COULEUR_FOND;
+
+        return $this;
+    }
+
+    public function getStoryNoms(): string
+    {
+        return $this->storyNoms;
+    }
+
+    public function setStoryNoms(?string $noms): static
+    {
+        $this->storyNoms = $noms ?: 'court';
 
         return $this;
     }

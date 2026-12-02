@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Club;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -51,6 +52,11 @@ class ClubType extends AbstractType
                 'label' => 'Couleur des cartes',
                 'help' => 'Blocs, tableaux et formulaires posés sur le fond. En général un peu plus claire que le fond (bouton « Assortie au fond »).',
                 'attr' => ['data-apparence-target' => 'carte', 'data-action' => 'apparence#apercu'],
+            ])
+            ->add('storyNoms', ChoiceType::class, [
+                'label' => 'Noms des joueurs sur les stories',
+                'choices' => ['Prénom et nom (Yanis Moreau)' => 'complet', 'Prénom et initiale (Yanis M.)' => 'court', 'Aucun nom (numéro du maillot)' => 'aucun'],
+                'help' => 'Images à partager sur Instagram ou Facebook depuis le Match Live (but, carton, changement…). Pour des mineurs, « Prénom et initiale » ou « Aucun nom » est plus prudent.',
             ])
             ->add('fichierLogo', FileType::class, [
                 'label' => 'Nouveau logo',

@@ -55,12 +55,15 @@ class ThemeSombreTest extends WebTestCase
 
         // Touche verte foncée (texte blanc dessus), fond et cartes vert moyen (assez foncés pour les textes clairs) : appliqués à toutes les pages.
         $crawler = $client->request('GET', '/club');
-        $client->submit($crawler->selectButton('Enregistrer')->form(), ['club[couleurAccent]' => '#1e7b3a', 'club[couleurFond]' => '#2c4a3a', 'club[couleurCarte]' => '#3b5e49']);
+        $client->submit($crawler->selectButton('Enregistrer')->form(), ['club[couleurAccent]' => '#1e7b3a', 'club[couleurFond]' => '#2c4a3a', 'club[couleurCarte]' => '#3b5e49', 'club[storyNoms]' => 'aucun']);
         $client->followRedirect();
         $style = $client->request('GET', '/')->filter('body')->attr('style');
         self::assertStringContainsString('--accent: #1e7b3a', $style);
         self::assertStringContainsString('--sur-accent: #ffffff', $style);
         self::assertStringContainsString('--fond: #2c4a3a', $style);
         self::assertStringContainsString('--carte: #3b5e49', $style);
+        // Stories du Match Live : aucun nom de joueur (numéro du maillot).
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+        self::assertSame('aucun', static::getContainer()->get(EntityManagerInterface::class)->find(Club::class, $this->clubId)->getStoryNoms());
     }
 }
