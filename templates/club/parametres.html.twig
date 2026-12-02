@@ -10,7 +10,10 @@
         </div>
     </div>
 
-    {{ form_start(form, {attr: {novalidate: 'novalidate', class: 'formulaire', 'data-controller': 'apparence'}}) }}
+    {{ form_start(form, {attr: {novalidate: 'novalidate', class: 'formulaire', autocomplete: 'off', 'data-controller': 'apparence', 'data-action': 'input->apparence#modifie change->apparence#modifie submit->apparence#enregistre'}}) }}
+        {% if form.vars.submitted and not form.vars.valid %}
+            <p class="flash flash-erreur">Rien n'a été enregistré : corrigez le ou les champs signalés en rouge ci-dessous.</p>
+        {% endif %}
         {{ form_errors(form) }}
         <div class="apparence">
             <div class="carte">
@@ -30,6 +33,24 @@
                 <p class="flash flash-erreur petit" data-apparence-target="alerte" hidden>
                     Texte peu lisible sur cette couleur (contraste <span data-apparence-target="ratio"></span>, 3 au minimum, 4,5 conseillé). Essayez « Choisir automatiquement ».
                 </p>
+
+                <h2 class="bloc">Thème sombre</h2>
+                <div class="champ">
+                    {{ form_label(form.couleurAccent) }}
+                    <div class="en-ligne-flex">{{ form_widget(form.couleurAccent) }}<button type="button" class="bouton petit" data-action="apparence#accentDefaut">Jaune d'origine</button></div>
+                    {{ form_help(form.couleurAccent) }}{{ form_errors(form.couleurAccent) }}
+                </div>
+                <div class="champ">
+                    {{ form_label(form.couleurFond) }}
+                    <div class="en-ligne-flex">{{ form_widget(form.couleurFond) }}<button type="button" class="bouton petit" data-action="apparence#fondDefaut">Bleu nuit d'origine</button></div>
+                    {{ form_help(form.couleurFond) }}{{ form_errors(form.couleurFond) }}
+                </div>
+                <div class="champ">
+                    {{ form_label(form.couleurCarte) }}
+                    <div class="en-ligne-flex">{{ form_widget(form.couleurCarte) }}<button type="button" class="bouton petit" data-action="apparence#carteAssortie">Assortie au fond</button></div>
+                    {{ form_help(form.couleurCarte) }}{{ form_errors(form.couleurCarte) }}
+                </div>
+                <p class="apercu-touche"><span class="bouton-touche">Exemple de bouton</span> <span class="pastille-touche">✓ choisi</span></p>
 
                 <h2 class="bloc">Logo</h2>
                 <div class="logo-actuel">
@@ -67,6 +88,7 @@
         {{ form_rest(form) }}
         <div class="barre-actions">
             <button type="submit" class="bouton principal">Enregistrer</button>
+            <span class="flash flash-erreur petit" data-apparence-target="nonEnregistre" hidden>Modifications pas encore enregistrées : cliquez sur « Enregistrer » pour les garder sur toutes les pages.</span>
         </div>
     {{ form_end(form) }}
 

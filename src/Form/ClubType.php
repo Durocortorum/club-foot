@@ -37,6 +37,21 @@ class ClubType extends AbstractType
                 'help' => 'Blanc en général ; noir si la couleur principale est claire (jaune, ciel…).',
                 'attr' => ['data-apparence-target' => 'texte', 'data-action' => 'apparence#apercu'],
             ])
+            ->add('couleurAccent', ColorType::class, [
+                'label' => 'Couleur de la touche',
+                'help' => 'Boutons, icônes et éléments actifs sur le fond sombre (jaune par défaut). Le texte posé dessus est choisi tout seul.',
+                'attr' => ['data-apparence-target' => 'accent', 'data-action' => 'apparence#apercu'],
+            ])
+            ->add('couleurFond', ColorType::class, [
+                'label' => 'Couleur du fond',
+                'help' => 'Fond des pages, bleu nuit par défaut. Choisissez une couleur foncée : les textes sont clairs.',
+                'attr' => ['data-apparence-target' => 'fond', 'data-action' => 'apparence#apercu'],
+            ])
+            ->add('couleurCarte', ColorType::class, [
+                'label' => 'Couleur des cartes',
+                'help' => 'Blocs, tableaux et formulaires posés sur le fond. Foncée elle aussi, un peu plus claire que le fond.',
+                'attr' => ['data-apparence-target' => 'carte', 'data-action' => 'apparence#apercu'],
+            ])
             ->add('fichierLogo', FileType::class, [
                 'label' => 'Nouveau logo',
                 'mapped' => false,

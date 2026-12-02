@@ -17,6 +17,10 @@ class Club
     public const NOM = 'Club Foot';
     public const COULEUR = '#1d6fd8';
     public const COULEUR_TEXTE = '#ffffff';
+    /** Thème sombre : touche de couleur (boutons, icônes, éléments actifs) et fond des pages, par défaut jaune et bleu nuit. */
+    public const COULEUR_ACCENT = '#f5c518';
+    public const COULEUR_FOND = '#0b1730';
+    public const COULEUR_CARTE = '#1f2a41';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -38,6 +42,21 @@ class Club
     #[ORM\Column(length: 7)]
     #[Assert\Regex('/^#[0-9a-f]{6}$/i', message: 'Couleur invalide.')]
     private string $couleurTexte = self::COULEUR_TEXTE;
+
+    /** Touche de couleur du thème sombre (boutons, icônes, éléments actifs). */
+    #[ORM\Column(length: 7, options: ['default' => self::COULEUR_ACCENT])]
+    #[Assert\Regex('/^#[0-9a-f]{6}$/i', message: 'Couleur invalide.')]
+    private string $couleurAccent = self::COULEUR_ACCENT;
+
+    /** Fond des pages : une couleur foncée, pour que les textes clairs restent lisibles. */
+    #[ORM\Column(length: 7, options: ['default' => self::COULEUR_FOND])]
+    #[Assert\Regex('/^#[0-9a-f]{6}$/i', message: 'Couleur invalide.')]
+    private string $couleurFond = self::COULEUR_FOND;
+
+    /** Cartes (blocs, tableaux, formulaires) du thème sombre. */
+    #[ORM\Column(length: 7, options: ['default' => self::COULEUR_CARTE])]
+    #[Assert\Regex('/^#[0-9a-f]{6}$/i', message: 'Couleur invalide.')]
+    private string $couleurCarte = self::COULEUR_CARTE;
 
     /** Fichier du logo dans var/club, ou null pour le logo d'origine. */
     #[ORM\Column(length: 60, nullable: true)]
@@ -365,6 +384,67 @@ class Club
     }
 
     /** Couleur principale assombrie (survol des boutons, textes sur fond clair). */
+    public function getCouleurAccent(): string
+    {
+        return $this->couleurAccent;
+    }
+
+    public function setCouleurAccent(?string $couleur): static
+    {
+        $this->couleurAccent = $couleur ?: self::COULEUR_ACCENT;
+
+        return $this;
+    }
+
+    public function getCouleurFond(): string
+    {
+        return $this->couleurFond;
+    }
+
+    public function setCouleurFond(?string $couleur): static
+    {
+        $this->couleurFond = $couleur ?: self::COULEUR_FOND;
+
+        return $this;
+    }
+
+    public function getCouleurCarte(): string
+    {
+        return $this->couleurCarte;
+    }
+
+    public function setCouleurCarte(?string $couleur): static
+    {
+        $this->couleurCarte = $couleur ?: self::COULEUR_CARTE;
+
+        return $this;
+    }
+
+    /** Texte posé sur la touche de couleur : foncé si elle est claire (jaune…), blanc sinon. */
+    public function getSurAccent(): string
+    {
+        return self::luminance($this->couleurAccent) > .45 ? '#1a1a1a' : '#ffffff';
+    }
+
+    /** Clarté d'une couleur (0 : noir, 1 : blanc). */
+    public static function luminance(string $couleur): float
+    {
+        [$r, $v, $b] = sscanf($couleur, '#%02x%02x%02x');
+
+        return (.2126 * $r + .7152 * $v + .0722 * $b) / 255;
+    }
+
+    #[Assert\Callback]
+    public function verifierFond(\Symfony\Component\Validator\Context\ExecutionContextInterface $contexte): void
+    {
+        if (preg_match('/^#[0-9a-f]{6}$/i', $this->couleurFond) && self::luminance($this->couleurFond) > .2) {
+            $contexte->buildViolation('Choisissez une couleur de fond foncée : les textes sont clairs et ne se liraient plus.')->atPath('couleurFond')->addViolation();
+        }
+        if (preg_match('/^#[0-9a-f]{6}$/i', $this->couleurCarte) && self::luminance($this->couleurCarte) > .3) {
+            $contexte->buildViolation('Choisissez une couleur de carte foncée : les textes sont clairs et ne se liraient plus.')->atPath('couleurCarte')->addViolation();
+        }
+    }
+
     public function getCouleurFoncee(): string
     {
         [$r, $v, $b] = sscanf($this->couleur, '#%02x%02x%02x');
