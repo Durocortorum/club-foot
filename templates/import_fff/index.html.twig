@@ -47,6 +47,7 @@
         {# Sur téléphone, pas de barre de favoris : on copie le code et on le met dans un favori à la main. #}
         <section class="carte bloc fff-telephone">
             <h2>Sur téléphone : installer le bouton (une seule fois)</h2>
+            <p class="flash flash-info petit"><strong>À faire dans Chrome (ou Safari), pas dans l'appli Club Foot installée</strong> : l'appli n'a ni barre d'adresse ni favoris. Ouvrez <strong>{{ app.request.host }}</strong> dans le navigateur pour copier le code, puis ouvrez les pages de la FFF dans ce même navigateur.</p>
             <p><button type="button" class="bouton principal" data-action="import-fff#copierCode">📋 Copier le code du bouton</button>
                 <span class="pastille succes" data-import-fff-target="copie" hidden>Code copié</span></p>
             <h3>Android (Chrome)</h3>

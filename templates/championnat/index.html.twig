@@ -88,7 +88,8 @@
                 <span class="petit rappel-import"><strong>À refaire régulièrement</strong>, par exemple chaque dimanche soir après les matchs.{% if officiel %}<br>Dernière mise à jour du classement : <strong>{{ classement.misAJourLe|date('d/m/Y') }}</strong>{% endif %}</span>
             </summary>
             {# Pages FFF de l'équipe retenues : on les ouvre d'un clic, il ne reste qu'à copier-coller (ou à cliquer sur « ➜ Club Foot »). #}
-            <p class="petit">⚡ <strong>Encore plus simple</strong> : avec le bouton <a href="{{ path('app_import_fff') }}">« ➜ Club Foot »</a> dans vos favoris, un seul clic sur la page FFF importe tout, sans défiler ni copier-coller.</p>
+            <p class="petit"><span class="fff-ordinateur">⚡ <strong>Encore plus simple</strong> : avec le bouton <a href="{{ path('app_import_fff') }}">« ➜ Club Foot »</a> dans vos favoris, un seul clic sur la page FFF importe tout, sans défiler ni copier-coller.</span>
+                <a class="bouton petit fff-telephone-lien" href="{{ path('app_import_fff') }}">📱 Installer le bouton sur ce téléphone</a></p>
             {% set pages_fff = categorie.pageFffCalendrier or categorie.pageFffPoule %}
             <div class="pages-fff">
                 {% if pages_fff %}
@@ -116,11 +117,17 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('importer-fff') }}">
                 <input type="hidden" name="categorie" value="{{ categorie.id }}">
                 <input type="hidden" name="saison" value="{{ saison }}">
-                <ol class="petit etapes-poule">
-                    <li>Sur le site de la FFF, ouvrez la page de l'équipe <strong>{{ categorie }}</strong> : onglet <strong>Saison</strong> (classement, matchs et scores en une fois), <strong>Classement</strong>, ou la <strong>page de sa poule</strong> (tous les matchs du groupe).</li>
-                    <li><strong>Important :</strong> faites défiler la page de la FFF <strong>jusqu'en bas</strong>, sans rien sauter : les matchs ne s'affichent qu'au fur et à mesure. Si vous ne descendez pas, les derniers ne seront pas copiés.</li>
+                {# Étapes à la suite du bouton « Ouvrir la page… » (numérotées 2, 3, 4) ; gestes du téléphone sur petit écran. #}
+                {% set ouvrir = pages_fff ? 'Sur la page FFF qui s\'ouvre' : 'Sur le site de la FFF, ouvrez la page de l\'équipe <strong>' ~ categorie|e ~ '</strong> (onglet <strong>Saison</strong>, <strong>Classement</strong> ou <strong>page de sa poule</strong>)' %}
+                <ol class="petit etapes-poule fff-ordinateur" {{ pages_fff ? 'start="2"' }}>
+                    <li>{{ ouvrir|raw }}, faites défiler <strong>jusqu'en bas</strong>, sans rien sauter : les matchs ne s'affichent qu'au fur et à mesure.</li>
                     <li>Faites <strong>Ctrl+A</strong> puis <strong>Ctrl+C</strong>.</li>
                     <li>Collez ici (<strong>Ctrl+V</strong>) et cliquez sur « Importer ». Le site reconnaît tout seul ce que vous avez collé.</li>
+                </ol>
+                <ol class="petit etapes-poule fff-telephone" {{ pages_fff ? 'start="2"' }}>
+                    <li>{{ ouvrir|raw }}, descendez <strong>tout en bas</strong> avec le doigt, jusqu'à ce que plus rien ne s'affiche.</li>
+                    <li><strong>Appui long</strong> sur un mot, puis <strong>« Tout sélectionner »</strong> et <strong>« Copier »</strong>.</li>
+                    <li>Revenez ici, <strong>appui long</strong> dans la case ci-dessous, <strong>« Coller »</strong>, puis le bouton <strong>« Importer »</strong>.</li>
                 </ol>
                 <textarea name="texte" rows="6" required placeholder="Collez ici la page de la FFF"></textarea>
                 <div class="barre-actions"><button type="submit" class="bouton principal">Importer</button></div>
