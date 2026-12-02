@@ -1,6 +1,7 @@
 <?php
 /*
- * Génère config/exercices-complements.json : 60 exercices types de plus (15 par niveau), avec rôle (e/c/j),
+ * Génère config/exercices-complements.json : exercices types de plus (60, puis 44 le 2 décembre dans
+ * exercices-complements-2.php), avec rôle (e/c/j),
  * thèmes, consignes et schéma. L'animation est déduite des flèches, dans l'ordre : passe = le ballon va au bout ;
  * course = le joueur le plus proche du départ y va ; conduite = joueur et ballon y vont ensemble.
  * Usage : php exercices_complements.php <racine du projet>
@@ -349,6 +350,9 @@ $E['sen_enchainement_but'] = ex($s, 'c', ['devant_but', 'finition'], 'Travail de
 $E['sen_circuit_technique'] = ex($s, 'e', ['technique', 'passes'], 'Qualité technique : circuit de passes et contrôles orientés', 15,
     ['carré de 20 × 20 m, un joueur à chaque coin et 2 au milieu, 2 ballons.', 'passes en diagonale vers le milieu, contrôle orienté pour se retourner, passe vers le coin suivant ; chacun suit sa passe ; changer de sens toutes les 3 minutes.', 'une touche pour les joueurs du milieu ; passes aériennes ; pied faible.', 'qualité de la première touche, ouvrir son corps avant de recevoir, passe tendue au sol.'],
     'libre', [J(14, 8, 'rouge', '1'), B(15.5, 8.8), J(46, 8, 'rouge', '2'), J(14, 32, 'rouge', '3'), J(46, 32, 'rouge', '4'), J(26, 20, 'rouge', '5'), J(34, 20, 'rouge', '6'), F(15.5, 9.5, 25.5, 19, 'passe'), F(26.5, 19.5, 45.5, 9, 'passe'), F(14, 9, 25, 19, 'course')]);
+
+// Exercices de plus (2 décembre) : au moins 4 par thème et par niveau.
+require __DIR__ . '/exercices-complements-2.php';
 
 $racine = $argv[1] ?? '.';
 file_put_contents($racine . '/config/exercices-complements.json', json_encode($E, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
