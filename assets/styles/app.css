@@ -3099,6 +3099,17 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .gen-puce { padding: .3rem .65rem; border: 1px solid var(--cj-accent); border-radius: 99px; background: color-mix(in srgb, var(--cj-accent) 12%, transparent); font-size: .82rem; font-weight: 600; }
 .gen-generer { width: 100%; margin-top: 1rem; padding: .85rem; border: 0; border-radius: 12px; background: var(--cj-accent); color: var(--sur-accent); font: 800 1.05rem/1 inherit; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--cj-accent) 28%, transparent); }
 .gen-generer:hover { filter: brightness(1.05); }
+/* Assistant entraîneur (IA) : bandeau au-dessus du générateur. */
+.gen-assistant { display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr auto; gap: 1rem; align-items: center; margin-bottom: .9rem; }
+.gen-assistant-tete { display: flex; gap: .8rem; align-items: center; padding-right: 1rem; border-right: 1px solid var(--cj-trait); }
+.gen-assistant-tete h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.gen-assistant-tete p { margin: 0; font-size: .85rem; color: #aebad0; }
+.gen-assistant-icone { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: color-mix(in srgb, var(--cj-accent) 14%, transparent); color: var(--cj-accent); font-size: 1.3rem; }
+.gen-assistant textarea { width: 100%; min-height: 3.2rem; resize: vertical; }
+.gen-assistant-bouton { width: auto; margin: 0; padding: .85rem 1.2rem; white-space: nowrap; }
+.gen-assistant-bouton:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.gen-assistant-message { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 800px) { .gen-assistant { grid-template-columns: 1fr; } .gen-assistant-tete { padding: 0; border: 0; } .gen-assistant-bouton { width: 100%; } }
 .gen-resultat-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; }
 .gen-actions { display: flex; gap: .4rem; }
 .gen-petit-bouton { padding: .35rem .7rem; border: 1px solid var(--cj-trait); border-radius: 9px; font-size: .85rem; font-weight: 600; }

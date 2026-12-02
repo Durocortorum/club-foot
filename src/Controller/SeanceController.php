@@ -12,7 +12,9 @@ use App\Repository\JoueurRepository;
 use App\Repository\SeanceRepository;
 use App\Security\ActiviteVoter;
 use App\Security\JoueurVoter;
+use App\Service\AssistantEntraineur;
 use App\Service\BibliothequeExercices;
+use App\Service\ClubCourant;
 use App\Service\GenerateurSeance;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -93,7 +95,7 @@ class SeanceController extends AbstractController
 
     /** Séance automatique : on choisit l'équipe, la date, la durée et ce qu'on veut travailler ; la séance est composée et enregistrée. */
     #[Route('/automatique', name: 'app_seance_automatique', methods: ['GET', 'POST'])]
-    public function automatique(Request $request, EntityManagerInterface $em, CategorieRepository $categories, GenerateurSeance $generateur, JoueurRepository $joueurs, EntrainementRepository $entrainements): Response
+    public function automatique(Request $request, EntityManagerInterface $em, CategorieRepository $categories, GenerateurSeance $generateur, JoueurRepository $joueurs, EntrainementRepository $entrainements, AssistantEntraineur $assistant, ClubCourant $clubCourant): Response
     {
         $secteurs = $this->voter->secteursModifiables();
         if (!$secteurs) {
@@ -107,6 +109,7 @@ class SeanceController extends AbstractController
             'themes' => [],
             'objectif' => '',
             'joueurs' => null,
+            'demande' => '',
         ];
         // Après une génération : mêmes réglages (pour recommencer), séance affichée dans le panneau « Séance générée ».
         $generee = null;
@@ -135,7 +138,10 @@ class SeanceController extends AbstractController
                 'themes' => array_values(array_intersect(array_keys(GenerateurSeance::THEMES), $p->all('themes'))),
                 'objectif' => mb_substr(trim($p->getString('objectif')), 0, 500),
                 'joueurs' => $p->getInt('joueurs') >= 2 ? min(40, $p->getInt('joueurs')) : null,
+                'demande' => mb_substr(trim($p->getString('demande')), 0, 500),
             ];
+            $parAssistant = $p->has('assistant');
+            $surMesure = null;
             $categorie = current(array_filter($equipes, fn ($c) => $c->getId() === $saisie['categorie'])) ?: null;
             $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie['date']) ?: null;
             if (!$categorie) {
@@ -144,7 +150,24 @@ class SeanceController extends AbstractController
             if (!$date) {
                 $erreurs['date'] = 'Indiquez la date de la séance.';
             }
-            if (!$saisie['themes']) {
+            // Assistant entraîneur : la phrase de l'éducateur donne les thèmes, la durée, les joueurs et un exercice sur mesure.
+            if ($parAssistant && !$erreurs) {
+                if ('' === $saisie['demande']) {
+                    $erreurs['assistant'] = 'Décrivez ce que vous voulez travailler.';
+                } else {
+                    try {
+                        $idee = $assistant->interpreter($saisie['demande'], $categorie, (int) $clubCourant->club()?->getId());
+                        $saisie['themes'] = $idee['themes'] ?: $saisie['themes'] ?: ['passes'];
+                        $saisie['duree'] = $idee['duree'] ?? $saisie['duree'];
+                        $saisie['joueurs'] = $idee['joueurs'] ?? $saisie['joueurs'];
+                        $saisie['objectif'] = $idee['objectif'] ?: $saisie['objectif'];
+                        $surMesure = $idee['exercice'];
+                    } catch (\RuntimeException $e) {
+                        $erreurs['assistant'] = $e->getMessage();
+                    }
+                }
+            }
+            if (!$saisie['themes'] && !$parAssistant) {
                 $erreurs['themes'] = 'Cochez au moins une chose à travailler.';
             }
             if (!$erreurs) {
@@ -155,10 +178,10 @@ class SeanceController extends AbstractController
                         $recents[] = preg_replace('/^(Échauffement|Jeu final) – /u', '', (string) $e->getTitre());
                     }
                 }
-                $seance = $generateur->composer($categorie, $date, $saisie['duree'], $saisie['themes'], $saisie['objectif'] ?: null, $recents, $saisie['joueurs']);
+                $seance = $generateur->composer($categorie, $date, $saisie['duree'], $saisie['themes'], $saisie['objectif'] ?: null, $recents, $saisie['joueurs'], $surMesure);
                 $em->persist($seance);
                 $em->flush();
-                $this->addFlash('succes', \sprintf('Séance de %d minutes préparée et enregistrée : %d exercices. Ouvrez-la pour la modifier ou la télécharger en PDF.', $saisie['duree'], $seance->getExercices()->count()));
+                $this->addFlash('succes', \sprintf(($surMesure ? 'Assistant : exercice « ' . str_replace('%', '%%', (string) $surMesure->getTitre()) . ' » créé pour vous. ' : '') . 'Séance de %d minutes préparée et enregistrée : %d exercices. Ouvrez-la pour la modifier ou la télécharger en PDF.', $saisie['duree'], $seance->getExercices()->count()));
                 $request->getSession()->set('seance_auto', $saisie);
 
                 return $this->redirectToRoute('app_seance_automatique', ['seance' => $seance->getId(), '_fragment' => 'seance-generee']);
@@ -172,6 +195,7 @@ class SeanceController extends AbstractController
             'themes' => GenerateurSeance::THEMES,
             'durees' => GenerateurSeance::DUREES,
             'generee' => $generee,
+            'assistant' => $assistant->disponible(),
         ], new Response(null, $erreurs ? 422 : 200));
     }
 

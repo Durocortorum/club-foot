@@ -135,8 +135,10 @@ class GenerateurSeance
      * @param list<string> $themes  clés de THEMES (au moins une)
      * @param list<string> $recents titres des exercices des dernières séances de l'équipe (évités si possible)
      * @param int|null     $joueurs joueurs présents (gardiens compris) : exercices trop gros écartés, répartition indiquée
+     * @param Exercice|null $surMesure exercice inventé par l'assistant (AssistantEntraineur) : premier exercice du cœur
+     *                                 de séance, avec sa durée ; la bibliothèque complète le reste
      */
-    public function composer(Categorie $categorie, \DateTimeImmutable $date, int $duree, array $themes, ?string $objectif, array $recents = [], ?int $joueurs = null): Seance
+    public function composer(Categorie $categorie, \DateTimeImmutable $date, int $duree, array $themes, ?string $objectif, array $recents = [], ?int $joueurs = null, ?Exercice $surMesure = null): Seance
     {
         $themes = array_values(array_intersect(array_keys(self::THEMES), $themes)) ?: ['passes'];
         // Temps : échauffement ~15 %, jeu final ~20 %, le reste pour le cœur de séance.
@@ -144,6 +146,16 @@ class GenerateurSeance
         $jeuMin = $this->arrondi($duree * .2, 10);
         $corpsMin = $duree - $echauffementMin - $jeuMin;
         $nbCorps = $corpsMin > 40 ? 3 : 2;
+        if ($surMesure) {
+            // Durée demandée pour l'exercice sur mesure ; s'il reste moins de 10 minutes, il prend tout le cœur de séance.
+            $surMesureMin = min($corpsMin, max(10, (int) ($surMesure->getDuree() ?: 20)));
+            if ($corpsMin - $surMesureMin < 10) {
+                $surMesureMin = $corpsMin;
+            }
+            $surMesure->setDuree($surMesureMin);
+            $corpsMin -= $surMesureMin;
+            $nbCorps = 0 === $corpsMin ? 0 : ($corpsMin > 25 ? 2 : 1);
+        }
 
         $choisis = [];
         $prendre = function (string $role, ?string $theme = null) use ($categorie, $themes, $recents, $joueurs, &$choisis): ?string {
@@ -178,6 +190,12 @@ class GenerateurSeance
             $seance->addExercice($this->exercice($echauffement, 'Échauffement – ', $echauffementMin));
         } else {
             $corpsMin += $echauffementMin;
+        }
+        if ($surMesure) {
+            $seance->addExercice($surMesure);
+            if (!$corps && $corpsMin) {
+                $surMesure->setDuree($surMesure->getDuree() + $corpsMin);
+            }
         }
         $parExercice = $this->repartir($corpsMin, max(1, \count($corps)));
         foreach ($corps as $i => $cle) {
@@ -239,6 +257,10 @@ class GenerateurSeance
             $consignes = preg_replace('/\n*' . preg_quote(self::LIGNE_EFFECTIF, '/') . '.*$/us', '', (string) $e->getConsignes());
             $cle = $this->cleDe($e);
             $jeu = str_starts_with((string) $e->getTitre(), 'Jeu final – ') || ($cle && 'j' === $this->role($cle));
+            if (!$cle && !$jeu) {
+                // Exercice sur mesure (assistant) ou écrit par l'éducateur : sa répartition est déjà dans ses consignes.
+                continue;
+            }
             $e->setConsignes(trim($consignes . "\n\n" . self::LIGNE_EFFECTIF . $this->repartition($jeu ? null : ($cle ? $this->taille($cle) : null), $joueurs)));
         }
     }

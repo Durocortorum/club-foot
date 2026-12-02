@@ -28,7 +28,24 @@
             <a href="{{ path('app_bibliotheque') }}">{{ i.icone('bibliotheque') }} Bibliothèque d'exercices</a>
         </nav>
 
-        <form method="post" class="gen-grille" novalidate>
+        {# Assistant entraîneur (IA Mistral) : relié au formulaire ci-dessous (équipe et date y sont prises). #}
+        <section class="cj-carte gen-assistant" aria-labelledby="gen-assistant-titre">
+            <div class="gen-assistant-tete">
+                <span class="gen-assistant-icone" aria-hidden="true">✦</span>
+                <div>
+                    <h2 id="gen-assistant-titre">Assistant entraîneur</h2>
+                    <p>Décrivez votre idée, votre objectif, vos contraintes… L'IA vous propose un exercice clé en main, et la séance autour.</p>
+                </div>
+            </div>
+            <textarea name="demande" form="gen-formulaire" rows="2" maxlength="500" aria-label="Votre demande à l'assistant"
+                placeholder="Ex. : Je veux un exercice pour travailler la fixation côté gauche avec 14 joueurs et une durée de 20 minutes.">{{ saisie.demande }}</textarea>
+            <button type="submit" form="gen-formulaire" name="assistant" value="1" class="gen-generer gen-assistant-bouton" {{ not assistant ? 'disabled' }}>✦ Générer avec l'assistant</button>
+            {% if erreurs.assistant is defined %}<p class="gen-erreur gen-assistant-message">{{ erreurs.assistant }}</p>{% endif %}
+            {% if not assistant %}<p class="gen-aide gen-assistant-message">Assistant pas encore activé : il faut ajouter la clé Mistral dans les réglages du serveur.</p>
+            {% else %}<p class="gen-aide gen-assistant-message">Choisissez d'abord l'équipe et la date ci-dessous. Seule votre phrase est envoyée à l'IA (Mistral, en Europe), jamais de nom de joueur.</p>{% endif %}
+        </section>
+
+        <form method="post" class="gen-grille" id="gen-formulaire" novalidate>
             <input type="hidden" name="_token" value="{{ csrf_token('seance-automatique') }}">
 
             <section class="cj-carte gen-themes" aria-labelledby="gen-themes-titre">
@@ -104,7 +121,7 @@
                 </div>
                 {% if generee %}
                     {% set exercices = generee.exercices %}
-                    {% set principal = exercices|filter(e => not (e.titre starts with 'Échauffement'))|first ?: exercices|first %}
+                    {% set principal = exercices|filter(e => not (e.titre starts with 'Échauffement') and (e.schema.objets ?? [])|length)|first ?: exercices|first %}
                     <div class="gen-apercu">
                         {% if principal and principal.schema %}
                             <svg class="schema-terrain gen-schema" data-controller="schema" data-schema-lecture-value="true" data-schema-schema-value="{{ principal.schema|json_encode }}" data-schema-target="svg" role="img" aria-label="Schéma : {{ principal.titre }}"></svg>
