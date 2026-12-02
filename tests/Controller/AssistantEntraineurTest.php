@@ -89,7 +89,7 @@ class AssistantEntraineurTest extends WebTestCase
         self::assertResponseRedirects();
         self::assertCount(1, $envois);
         self::assertStringContainsString('generativelanguage.googleapis.com', $envois[0]['url']);
-        self::assertSame('gemini-2.5-flash', json_decode($envois[0]['corps'], true)['model']);
+        self::assertSame('gemini-flash-latest', json_decode($envois[0]['corps'], true)['model']);
         $messages = json_decode($envois[0]['corps'], true)['messages'];
         self::assertStringContainsString('fixation côté gauche', $messages[1]['content']);
         self::assertStringNotContainsString('Coach', $envois[0]['corps']);

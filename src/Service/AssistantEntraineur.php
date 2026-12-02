@@ -21,13 +21,13 @@ class AssistantEntraineur
     /** Demandes par club et par jour (coût et abus). */
     public const LIMITE_JOUR = 30;
 
-    /** Services d'IA possibles (appelés de la même façon) : adresse, modèle par défaut, nom affiché. */
+    /** Services d'IA possibles (appelés de la même façon) : adresse, modèles par défaut (le suivant si le premier est saturé), nom affiché. */
     public const FOURNISSEURS = [
-        'gemini' => ['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-2.5-flash', 'Google Gemini'],
+        'gemini' => ['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-flash-latest, gemini-flash-lite-latest', 'Google Gemini'],
         'mistral' => ['https://api.mistral.ai/v1/chat/completions', 'mistral-small-latest', 'Mistral'],
     ];
 
-    private const TERRAIN =['largeur' => 60, 'hauteur' => 40];
+    private const TERRAIN = ['largeur' => 60, 'hauteur' => 40];
     private const OBJETS = ['joueur', 'ballon', 'cone', 'plot', 'minibut', 'but', 'fleche', 'mannequin'];
     private const COULEURS = ['rouge', 'bleu', 'jaune', 'orange', 'noir', 'blanc'];
 
@@ -73,38 +73,53 @@ class AssistantEntraineur
         }
         $this->compter($clubId);
 
-        try {
-            $reponse = $this->http->request('POST', self::FOURNISSEURS[$this->fournisseur][0], [
-                'headers' => ['Authorization' => 'Bearer ' . trim($this->cle)],
-                'timeout' => 45,
-                'json' => [
-                    'model' => '' !== trim($this->modele) ? trim($this->modele) : self::FOURNISSEURS[$this->fournisseur][1],
-                    'temperature' => 0.4,
-                    'response_format' => ['type' => 'json_object'],
-                    'messages' => [
-                        ['role' => 'system', 'content' => $this->consigne()],
-                        ['role' => 'user', 'content' => \sprintf("Équipe : %s (catégorie d'âge %s).\nDemande de l'éducateur : %s", $categorie->getNom(), $categorie->getSecteur(), $demande)],
+        // Modèles essayés dans l'ordre : si le premier est saturé ou indisponible (fréquent en formule gratuite), le suivant.
+        $modeles = array_values(array_filter(array_map('trim', explode(',', '' !== trim($this->modele) ? $this->modele : self::FOURNISSEURS[$this->fournisseur][1]))));
+        $donnees = null;
+        foreach ($modeles as $i => $modele) {
+            $dernier = $i === \count($modeles) - 1;
+            try {
+                $reponse = $this->http->request('POST', self::FOURNISSEURS[$this->fournisseur][0], [
+                    'headers' => ['Authorization' => 'Bearer ' . trim($this->cle)],
+                    'timeout' => 40,
+                    'max_duration' => 60,
+                    'json' => [
+                        'model' => $modele,
+                        'temperature' => 0.4,
+                        'response_format' => ['type' => 'json_object'],
+                        'messages' => [
+                            ['role' => 'system', 'content' => $this->consigne()],
+                            ['role' => 'user', 'content' => \sprintf("Équipe : %s (catégorie d'âge %s).\nDemande de l'éducateur : %s", $categorie->getNom(), $categorie->getSecteur(), $demande)],
+                        ],
                     ],
-                ],
-            ]);
-            $code = $reponse->getStatusCode();
-            $probleme = match (true) {
-                401 === $code, 403 === $code => 'La clé de l\'IA est refusée : vérifiez-la dans les réglages du serveur.',
-                402 === $code => 'Le compte d\'IA n\'a pas de crédits : passez à Google Gemini (gratuit) dans les réglages du serveur.',
-                429 === $code => 'Trop de demandes à l\'IA pour le moment (limite de la formule gratuite) : réessayez dans une minute.',
-                default => null,
-            };
-            if ($probleme) {
-                $this->logger->warning('Assistant entraîneur : réponse {code} de l\'IA', ['code' => $code]);
-                throw new \RuntimeException($probleme, 1);
+                ]);
+                $code = $reponse->getStatusCode();
+                if (\in_array($code, [404, 429, 500, 502, 503, 504], true) && !$dernier) {
+                    $this->logger->notice('Assistant entraîneur : {modele} répond {code}, modèle suivant', ['modele' => $modele, 'code' => $code]);
+                    continue;
+                }
+                $probleme = match (true) {
+                    401 === $code, 403 === $code => 'La clé de l\'IA est refusée : vérifiez-la dans les réglages du serveur.',
+                    402 === $code => 'Le compte d\'IA n\'a pas de crédits : passez à Google Gemini (gratuit) dans les réglages du serveur.',
+                    429 === $code => 'Trop de demandes à l\'IA pour le moment (limite de la formule gratuite) : réessayez dans une minute.',
+                    503 === $code => 'L\'IA est très demandée en ce moment : réessayez dans une minute.',
+                    default => null,
+                };
+                if ($probleme) {
+                    $this->logger->warning('Assistant entraîneur : réponse {code} de l\'IA', ['code' => $code]);
+                    throw new \RuntimeException($probleme, 1);
+                }
+                $donnees = $reponse->toArray();
+                break;
+            } catch (\Throwable $e) {
+                if ($e instanceof \RuntimeException && 1 === $e->getCode() && !$e instanceof \Symfony\Contracts\HttpClient\Exception\ExceptionInterface) {
+                    throw $e; // message déjà clair pour l'éducateur
+                }
+                $this->logger->warning('Assistant entraîneur ({modele}) : {message}', ['modele' => $modele, 'message' => $e->getMessage()]);
+                if ($dernier) {
+                    throw new \RuntimeException('L\'assistant ne répond pas pour le moment : réessayez dans un instant, ou cochez les thèmes vous-même.');
+                }
             }
-            $donnees = $reponse->toArray();
-        } catch (\Throwable $e) {
-            if ($e instanceof \RuntimeException && 1 === $e->getCode() && !$e instanceof \Symfony\Contracts\HttpClient\Exception\ExceptionInterface) {
-                throw $e; // message déjà clair pour l'éducateur
-            }
-            $this->logger->warning('Assistant entraîneur : {message}', ['message' => $e->getMessage()]);
-            throw new \RuntimeException('L\'assistant ne répond pas pour le moment : réessayez dans un instant, ou cochez les thèmes vous-même.');
         }
         $json = json_decode((string) ($donnees['choices'][0]['message']['content'] ?? ''), true);
         if (!\is_array($json)) {
