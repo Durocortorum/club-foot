@@ -1,12 +1,11 @@
 {#
-    Haut de l'espace (« Coin Joueur ») : bandeau sombre, carte « Vidéo du match » (dernier match filmé : vidéo complète
-    et clip du coach), carte « Contacts du club » (organigramme, messagerie, postes clés à joindre d'un clic), puis la
-    barre de raccourcis (convocations, entraînements, matchs, statistiques, état de forme).
+    Haut de l'espace (« Coin Joueur ») : bandeau sombre, petites cartes qu'un clic agrandit : « Vidéo du match » (dernier match filmé : vidéo complète
+    et clip du coach), carte « Contacts du club » (organigramme, messagerie, postes clés à joindre d'un clic).
     Tutoiement pour un joueur majeur connecté avec son propre compte, vouvoiement pour les parents.
     Variables : enfants, contacts_rapides, organigramme (de EspaceController::index).
 #}
 {% import 'commun/_icones.html.twig' as i %}
-{# Compte sans joueur rattaché (cas rare) : pas de vidéo ni de raccourcis. #}
+{# Compte sans joueur rattaché (cas rare) : pas de vidéo. #}
 {% set premier = enfants ? enfants|first : null %}
 {% set joueur_seul = premier and enfants|length == 1 and not premier.joueur.mineur %}
 {# Dernier match filmé parmi les joueurs du compte. #}
@@ -26,11 +25,13 @@
         {% if video %}
             {% set r = video.rencontre %}
             {% set clip = video.clips|first %}
-            <article class="cj-carte">
-                <div class="cj-carte-tete">
+            <details class="cj-carte cj-pliable">
+                <summary class="cj-carte-tete">
                     <span class="cj-icone">{{ i.icone('video') }}</span>
                     <div><h2>Vidéo du match</h2><p>{{ joueur_seul ? 'Revois le match et tes actions clés' : 'Le match et les actions de ' ~ video.joueur.prenom }}</p></div>
-                </div>
+                    {% if clip %}<span class="cj-resume">★ Clip coach{% if clip.duree %} · {{ clip.duree }}{% endif %}</span>{% endif %}
+                    <span class="cj-chevron" aria-hidden="true">›</span>
+                </summary>
                 <div class="cj-videos">
                     {% if r.videoUrl %}
                         <a class="cj-video" href="{{ r.videoUrl }}" target="_blank" rel="noopener">
@@ -47,14 +48,15 @@
                 </div>
                 {% set nb = enfants|reduce((t, e) => t + e.videos|reduce((u, v) => u + v.clips|length + (v.rencontre.videoUrl ? 1 : 0), 0), 0) %}
                 {% if nb > 2 %}<a class="cj-lien" href="#videos-{{ video.joueur.id }}">Toutes les vidéos ({{ nb }}) ›</a>{% endif %}
-            </article>
+            </details>
         {% endif %}
 
-        <article class="cj-carte">
-            <div class="cj-carte-tete">
+        <details class="cj-carte cj-pliable">
+            <summary class="cj-carte-tete">
                 <span class="cj-icone">{{ i.icone('joueurs') }}</span>
                 <div><h2>Contacts du club</h2><p>Organigramme et messagerie</p></div>
-            </div>
+                <span class="cj-chevron" aria-hidden="true">›</span>
+            </summary>
             <div class="cj-contacts">
                 {% if organigramme %}
                     <a class="cj-contact" href="{{ path('app_espace_organigramme') }}">{{ i.icone('organigramme') }}<span>Organigramme du club</span><span class="cj-fleche" aria-hidden="true">›</span></a>
@@ -69,23 +71,7 @@
                     {% endfor %}
                 </div>
             {% endif %}
-        </article>
+        </details>
     </div>
-
-    {# Raccourcis vers les rubriques du premier joueur (seulement celles qui existent). #}
-    {% if premier %}
-    {% set j = premier.joueur %}
-    {% set raccourcis = [
-        {ancre: 'convocations', icone: 'planning', libelle: 'Convocations', la: premier.convocations|length > 0},
-        {ancre: 'entrainements', icone: 'sifflet', libelle: 'Entraînements', la: premier.entrainements|length > 0},
-        {ancre: 'matchs', icone: 'ballon', libelle: 'Prochains matchs', la: premier.matchs|length > 0},
-        {ancre: 'statistiques', icone: 'stats', libelle: joueur_seul ? 'Mes stats' : 'Statistiques', la: premier.stats is not null},
-        {ancre: 'etat-forme', icone: 'forme', libelle: 'État de forme', la: true},
-    ]|filter(r => r.la) %}
-    <nav class="cj-raccourcis" aria-label="Raccourcis">
-        {% for r in raccourcis %}
-            <a href="#{{ r.ancre }}-{{ j.id }}">{{ i.icone(r.icone) }}<span>{{ r.libelle }}</span></a>
-        {% endfor %}
-    </nav>
-    {% endif %}
+    {# Plus de barre de raccourcis : elle faisait doublon avec les cartes des rubriques, juste en dessous. #}
 </section>

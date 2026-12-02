@@ -3016,6 +3016,26 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .cj-carte-tete { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; padding-right: 5rem; }
 .cj-carte-tete h2 { margin: 0; font-size: 1.3rem; color: #fff; }
 .cj-carte-tete p { margin: .1rem 0 0; font-size: .88rem; color: #c9d3e6; }
+/* Cartes à déplier : petites et basses comme la barre de raccourcis ; un clic les agrandit (sur toute la largeur). */
+.cj-cartes:has(.cj-pliable) { align-items: start; }
+.cj-pliable { padding: .55rem .9rem; border-radius: 16px; transition: background-color .15s, border-color .15s; }
+.cj-pliable::after { display: none; }
+.cj-cartes:has(.cj-pliable[open]) { grid-template-columns: 1fr; }
+.cj-pliable:not([open]):hover { border-color: var(--cj-accent); }
+.cj-pliable > summary { list-style: none; cursor: pointer; margin: 0; padding-right: 0; }
+.cj-pliable > summary::-webkit-details-marker { display: none; }
+.cj-pliable > summary > div { flex: 1 1 auto; min-width: 0; }
+.cj-pliable:not([open]) .cj-icone { width: 2.3rem; height: 2.3rem; border-radius: 10px; }
+.cj-pliable:not([open]) .cj-icone .icone-barre, .cj-pliable:not([open]) .cj-icone svg { width: 1.25rem; height: 1.25rem; }
+.cj-pliable:not([open]) .cj-carte-tete h2 { font-size: 1rem; }
+.cj-pliable:not([open]) .cj-carte-tete p { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cj-resume { flex: none; padding: .2rem .55rem; border-radius: 99px; background: var(--cj-accent); color: #111; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.cj-chevron { flex: none; color: var(--cj-accent); font-size: 1.5rem; line-height: 1; transition: transform .2s; }
+.cj-pliable[open] { grid-column: 1 / -1; padding: 1rem; border-radius: 18px; }
+.cj-pliable[open] > summary { margin-bottom: .9rem; }
+.cj-pliable[open] .cj-chevron { transform: rotate(90deg); }
+.cj-pliable[open] .cj-resume { display: none; }
+@media (max-width: 600px) { .cj-resume { display: none; } }
 .cj-icone { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; flex: none; border-radius: 12px; border: 1px solid var(--cj-trait); background: rgb(255 255 255 / .06); color: var(--cj-accent); }
 .cj-icone .icone-barre, .cj-icone svg { width: 1.5rem; height: 1.5rem; }
 .cj-videos { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
@@ -3043,15 +3063,8 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .cj-contact small { display: block; font-weight: 400; font-size: .8rem; color: #c9d3e6; }
 .cj-fleche { color: var(--cj-accent); font-size: 1.2rem; }
 .cj-sous-titre { margin: .9rem 0 .5rem; color: #c9d3e6; font-size: .9rem; }
-.cj-raccourcis { display: flex; flex-wrap: wrap; margin-top: .9rem; border: 1px solid var(--cj-trait); border-radius: 16px; background: var(--cj-carte); }
-.cj-raccourcis a { flex: 1 1 9rem; display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .85rem .6rem; font-weight: 600; }
-.cj-raccourcis a + a { border-left: 1px solid var(--cj-trait); }
-.cj-raccourcis a:hover { color: var(--cj-accent); }
-.cj-raccourcis .icone-barre, .cj-raccourcis svg { width: 1.4rem; height: 1.4rem; flex: none; }
 @media (max-width: 600px) {
     .coin-joueur { padding: .9rem; border-radius: 16px; }
-    .cj-raccourcis a { flex: 1 1 33%; flex-direction: column; gap: .25rem; font-size: .78rem; padding: .6rem .3rem; }
-    .cj-raccourcis a + a { border-left: 0; }
     .cj-carte::after { width: 46px; right: 12px; }
     .cj-carte-tete { padding-right: 3rem; }
     .cj-carte-tete h2 { font-size: 1.15rem; }
