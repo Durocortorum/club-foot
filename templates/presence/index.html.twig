@@ -9,7 +9,7 @@
         {% if peut_creer %}
             <span class="actions">
                 <a class="bouton doublon-barre" href="{{ path('app_planning') }}">Planning et absences</a>
-                <a class="bouton principal" href="{{ path('app_presence_nouvelle') }}">+ Nouvelle semaine</a>
+                <a class="bouton principal" href="{{ path('app_presence_nouvelle', filtres.categorie ? {categorie: filtres.categorie} : {}) }}">+ Nouvelle semaine</a>
             </span>
         {% endif %}
     </div>

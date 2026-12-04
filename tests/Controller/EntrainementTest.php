@@ -66,6 +66,10 @@ class EntrainementTest extends WebTestCase
         $this->client->request('GET', '/presences?categorie=' . $autreCategorie->getId());
         $this->client->request('GET', '/planning');
         self::assertSelectorExists('select[name="categorie"] option[value="' . $autreCategorie->getId() . '"][selected]');
+        // « + Nouvelle semaine » depuis les présences de cette équipe : elle est déjà choisie dans le formulaire.
+        $crawler = $this->client->request('GET', '/presences?categorie=' . $autreCategorie->getId());
+        $crawler = $this->client->click($crawler->selectLink('+ Nouvelle semaine')->link());
+        self::assertSelectorExists('select[name$="[categorie]"] option[value="' . $autreCategorie->getId() . '"][selected]');
 
         // --- L'éducateur ajoute le créneau du mercredi 18:00-19:30.
         $crawler = $this->client->request('GET', '/planning?categorie=' . $categorie->getId());

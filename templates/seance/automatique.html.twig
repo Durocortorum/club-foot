@@ -81,7 +81,7 @@
                             <p>Décrivez votre idée, votre objectif, vos contraintes… L'IA vous propose un exercice clé en main, et la séance autour.</p>
                         </div>
                     </div>
-                    <textarea name="demande" rows="3" maxlength="500" aria-label="Votre demande à l'assistant"
+                    <textarea name="demande" rows="5" maxlength="500" aria-label="Votre demande à l'assistant"
                         placeholder="Ex. : Je veux un exercice pour travailler la fixation côté gauche avec 14 joueurs et une durée de 20 minutes.">{{ saisie.demande }}</textarea>
                     <button type="submit" name="assistant" value="1" class="gen-generer gen-assistant-bouton">✦ Générer avec l'assistant</button>
                     {% if erreurs.assistant is defined %}<p class="gen-erreur">{{ erreurs.assistant }}</p>{% endif %}
@@ -121,7 +121,8 @@
                 <button type="submit" class="gen-generer">▶ Préparer la séance</button>
             </section>
 
-            <section class="cj-carte gen-resultat" id="seance-generee" aria-labelledby="gen-resultat-titre">
+            {# Séance qui vient d'être créée : la page descend jusqu'à elle (le « #seance-generee » de la redirection est perdu par Turbo). #}
+            <section class="cj-carte gen-resultat" id="seance-generee" aria-labelledby="gen-resultat-titre"{% if generee %} data-controller="arrivee"{% endif %}>
                 <div class="gen-resultat-tete">
                     <h2 id="gen-resultat-titre" class="gen-titre">Séance générée</h2>
                     {% if generee %}

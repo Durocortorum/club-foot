@@ -68,6 +68,11 @@ class PresenceController extends AbstractController
 
         $lundi = new \DateTimeImmutable('monday this week');
         $semaine = (new SemainePresence())->setLundi($lundi);
+        // Équipe choisie dans la liste des présences : déjà sélectionnée (si on peut la modifier).
+        $choisie = $request->query->getInt('categorie') ? $em->getRepository(\App\Entity\Categorie::class)->find($request->query->getInt('categorie')) : null;
+        if ($choisie && \in_array($choisie->getSecteur(), $secteurs, true)) {
+            $semaine->setCategorie($choisie);
+        }
         $form = $this->createForm(SemainePresenceType::class, $semaine, ['secteurs' => $secteurs]);
         $form->handleRequest($request);
 
@@ -87,7 +92,7 @@ class PresenceController extends AbstractController
         return $this->render('commun/formulaire.html.twig', [
             'form' => $form,
             'titre' => 'Nouvelle semaine de présence',
-            'retour' => $this->generateUrl('app_presence_index'),
+            'retour' => $this->generateUrl('app_presence_index', $choisie ? ['categorie' => $choisie->getId()] : []),
         ]);
     }
 

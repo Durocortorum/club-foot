@@ -3107,7 +3107,22 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .gen-onglets a.actif { background: var(--cj-accent); color: var(--sur-accent); }
 .gen-onglets a:not(.actif):hover { color: var(--cj-accent); }
 .gen-grille { display: grid; gap: .9rem; }
-@media (min-width: 1100px) { .gen-grille { grid-template-columns: .95fr 1.25fr 1.1fr; align-items: start; } }
+/* Ordinateur : les trois blocs l'un sous l'autre, chacun sur toute la largeur. Paramètres à gauche et assistant à
+   droite dans le premier ; une ligne de tuiles par famille de thèmes. */
+@media (min-width: 1100px) {
+    .gen-reglages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.2rem; align-items: start; }
+    .gen-reglages > * { grid-column: 1; }
+    .gen-reglages > .gen-assistant { grid-column: 2; grid-row: 1 / span 20; margin-top: 0; padding-left: 2.2rem; border-left: 1px solid var(--cj-trait); }
+    .gen-reglages > .gen-assistant .gen-ou { display: none; }
+    .gen-reglages .gen-ligne > select, .gen-reglages .gen-ligne > input { max-width: 18rem; }
+    /* Familles côte à côte quand elles tiennent (Défense et Construction, Technique, Physique…), tuiles de même largeur. */
+    .gen-themes { display: flex; flex-wrap: wrap; column-gap: 2rem; align-items: flex-start; }
+    .gen-themes > * { flex: 1 1 100%; }
+    .gen-themes > .gen-famille { flex: 0 1 auto; }
+    .gen-themes .gen-tuiles { display: flex; flex-wrap: wrap; }
+    .gen-themes .gen-tuile { width: 7.6rem; }
+    .gen-themes .gen-generer { max-width: 26rem; }
+}
 .generateur .cj-carte::after { display: none; }
 .gen-titre { margin: 0 0 .8rem; font-size: 1.05rem; color: #fff; }
 .gen-tuiles { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); }
@@ -3148,11 +3163,13 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .gen-assistant { margin-top: 1rem; }
 .gen-ou { display: flex; align-items: center; gap: .6rem; margin: 0 0 .8rem; color: #aebad0; font-size: .85rem; }
 .gen-ou::before, .gen-ou::after { content: ''; flex: 1; border-top: 1px solid var(--cj-trait); }
+/* Séparateur sans texte : un seul trait continu. */
+.gen-ou:empty { gap: 0; }
 .gen-assistant-tete { display: flex; gap: .7rem; align-items: center; margin-bottom: .6rem; }
 .gen-assistant-tete h3 { margin: 0 0 .15rem; font-size: 1rem; }
 .gen-assistant-tete p { margin: 0; font-size: .82rem; color: #aebad0; }
 .gen-assistant-icone { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--cj-accent) 14%, transparent); color: var(--cj-accent); font-size: 1.2rem; }
-.gen-assistant textarea { width: 100%; min-height: 4.5rem; resize: vertical; }
+.gen-assistant textarea { width: 100%; min-height: 7.5rem; resize: vertical; line-height: 1.4; }
 .gen-assistant-bouton { margin-top: .6rem; }
 .gen-assistant-bouton:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .gen-assistant .gen-erreur { margin: .6rem 0 0; }
@@ -3183,6 +3200,9 @@ form:has(select[name$="[competition]"] option[value^="Coupe" i]:checked) .coupe-
 .gen-ligne label { white-space: nowrap; }
 .gen-ligne > select, .gen-ligne > input { flex: 1 1 auto; max-width: 13rem; }
 .gen-compteur select, .gen-compteur input { width: 5.6rem; padding-right: 1.6rem; }
+@media (min-width: 1100px) { .gen-compteur select { width: 6.6rem; padding-right: 1.8rem; } }
+/* Objectif : toute la largeur de la carte. */
+.gen-ligne.gen-ligne-large > input { max-width: none; width: 100%; }
 .gen-compteur input { padding-right: .4rem; }
 /* Apparence : aperçu de la touche de couleur. */
 .apercu-touche { display: flex; gap: .6rem; align-items: center; margin: .2rem 0 1rem; }
