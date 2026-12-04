@@ -94,6 +94,12 @@ class DroitVoirSecteurTest extends WebTestCase
         $crawler = $this->client->request('GET', '/equipes');
         self::assertCount(1, $crawler->filter('.equipe-carte h2:contains("U15")'));
         self::assertCount(0, $crawler->filter('.equipe-carte a[href^="/presences"], .equipe-carte a[href*="planning"]'));
+        // Depuis une carte (ici « Séances ») : la page d'arrivée propose « ← Équipes » ; sans passer par Équipes, non.
+        $crawler = $this->client->click($crawler->filter('.equipe-carte')->selectLink('Séances')->link());
+        self::assertSelectorTextContains('main .lien-retour a[href="/equipes"]', '← Équipes');
+        $this->client->request('GET', '/entrainements');
+        self::assertSelectorNotExists('main .lien-retour a[href="/equipes"]');
+        $crawler = $this->client->request('GET', '/equipes');
 
         // Compte mixte : « modifier » en Élite, « voir » en Préformation. Sur l'équipe U15 (Préformation),
         // aucun bouton pour créer, importer ou modifier ; sur les Seniors (Élite), les boutons sont là.

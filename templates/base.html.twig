@@ -149,10 +149,34 @@
                 {{ include('famille/_liens.html.twig', {liens: liens_famille}) }}
             {% endif %}
 
+            {# Arrivée depuis une carte de la page Équipes (Joueurs, Matchs, Séances…) : lien pour y revenir. #}
+            {% if app.user and app.request.query.get('depuis') == 'equipes' %}
+                <p class="lien-retour"><a href="{{ path('app_equipes') }}">← Équipes</a></p>
+            {% endif %}
             {% block body %}{% endblock %}
         </main>
         {# Onglets d'une rubrique (Joueurs, Effectifs, Familles…) : sur téléphone, barre fixée en bas de l'écran. #}
         {% block barre_bas %}{% endblock %}
+        {% if app.user and app.request.query.get('depuis') == 'equipes' %}
+            {#
+                Le lien « ← Équipes » reste tant qu'on navigue dans la page : la marque est ajoutée aux filtres (formulaires GET),
+                aux liens vers la même page (onglets comme Joueurs / Actions / Discipline des statistiques, pages suivantes),
+                aux onglets de la rubrique et à la barre du bas du téléphone.
+            #}
+            <script>(function () {
+                document.querySelectorAll('main form:not([method]), main form[method="get"], main form[method="GET"]').forEach(function (f) {
+                    if (!f.querySelector('input[name="depuis"]')) { var i = document.createElement('input'); i.type = 'hidden'; i.name = 'depuis'; i.value = 'equipes'; f.appendChild(i); }
+                });
+                document.querySelectorAll('main a[href], .barre-bas a[href]').forEach(function (a) {
+                    var u = new URL(a.href, location.href);
+                    if (u.origin !== location.origin || u.searchParams.has('depuis')) { return; }
+                    if (u.pathname === location.pathname || a.closest('nav.onglets, .barre-bas')) {
+                        u.searchParams.set('depuis', 'equipes');
+                        a.setAttribute('href', u.pathname + u.search + u.hash);
+                    }
+                });
+            })();</script>
+        {% endif %}
         {% if app.user %}{{ include('commun/_aide.html.twig') }}{% endif %}
         <footer class="pied sans-impression">
             {% for page in constant('App\\Controller\\LegalController::PAGES') %}<a href="{{ page[0] }}">{{ page[1] }}</a>{% endfor %}
