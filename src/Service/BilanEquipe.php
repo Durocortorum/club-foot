@@ -41,6 +41,7 @@ class BilanEquipe
             'competitions' => \count($competitions) > 1 ? array_map(fn (array $l) => $this->ligne($l), $competitions) : [],
             'reperes' => $this->reperes($joues),
             'mi_temps' => $this->miTemps($joues),
+            'premier_but' => $this->premierBut($joues),
         ];
     }
 
@@ -151,6 +152,32 @@ class BilanEquipe
             [$pour, $contre] = $r->isADomicile() ? [$d, $e] : [$e, $d];
             $cle = $pour > $contre ? 'En tête à la pause' : ($pour < $contre ? 'Mené à la pause' : 'À égalité à la pause');
             ++$situations[$cle][$r->getResultat()];
+            ++$n;
+        }
+
+        return ['matchs' => $n, 'situations' => $situations];
+    }
+
+    /**
+     * Résultat final selon l'équipe qui marque le premier but. Seulement les matchs avec au moins un but dont
+     * tous les buts sont saisis avec leur minute (sinon le premier but ne serait pas sûr).
+     *
+     * @param list<Rencontre> $joues
+     *
+     * @return array{matchs: int, situations: array<string, array{V: int, N: int, D: int}>}
+     */
+    private function premierBut(array $joues): array
+    {
+        $situations = ['On marque le premier but' => ['V' => 0, 'N' => 0, 'D' => 0], 'On encaisse le premier but' => ['V' => 0, 'N' => 0, 'D' => 0]];
+        $n = 0;
+        foreach ($joues as $r) {
+            $buts = $r->getButs()->toArray();
+            $total = $r->getButsPour() + $r->getButsContre();
+            if (0 === $total || \count($buts) !== $total || array_filter($buts, fn ($b) => null === $b->getMinute())) {
+                continue;
+            }
+            usort($buts, fn ($a, $b) => [$a->getMinute(), $a->getAdditionnel() ?? 0, $a->getId()] <=> [$b->getMinute(), $b->getAdditionnel() ?? 0, $b->getId()]);
+            ++$situations[$buts[0]->isAdverse() ? 'On encaisse le premier but' : 'On marque le premier but'][$r->getResultat()];
             ++$n;
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\But;
 use App\Entity\Categorie;
 use App\Entity\Club;
 use App\Entity\Rencontre;
@@ -60,6 +61,13 @@ class BilanEquipeTest extends WebTestCase
             if (null !== $pour) {
                 $r->setButsDomicile($domicile ? $pour : $contre)->setButsExterieur($domicile ? $contre : $pour);
             }
+            // Buts saisis avec leur minute (true = adverse) : AUXERRE et METZ, on marque le premier ; SEDAN, on encaisse le premier ;
+            // TROYES, buts incomplets (2 sur 3) : ignoré ; NANCY, aucun but saisi : ignoré.
+            $minutes = ['AUXERRE' => [[10, false], [30, false], [55, false], [80, false]], 'METZ' => [[10, false], [50, true], [60, true], [70, true]],
+                'SEDAN' => [[5, true], [40, false], [60, false], [88, true]], 'TROYES' => [[20, false], [70, false]]][$adversaire] ?? [];
+            foreach ($minutes as [$minute, $adverse]) {
+                $r->addBut((new But())->setClub($club)->setMinute($minute)->setAdverse($adverse));
+            }
             if (null !== $mtPour) {
                 $r->setButsDomicileMiTemps($domicile ? $mtPour : $mtContre)->setButsExterieurMiTemps($domicile ? $mtContre : $mtPour);
             }
@@ -92,5 +100,10 @@ class BilanEquipeTest extends WebTestCase
         // Mi-temps : en tête à la pause (1 V, 1 D), à égalité (1 V), mené (1 N).
         $miTemps = $crawler->filter('table:contains("À la pause") tbody tr')->each(fn ($tr) => $tr->filter('td')->each(fn ($td) => $td->text()));
         self::assertSame([['En tête à la pause', '2', '1', '0', '1'], ['À égalité à la pause', '1', '1', '0', '0'], ['Mené à la pause', '1', '0', '1', '0']], $miTemps);
+
+        // Premier but : on marque le premier (AUXERRE V, METZ D), on encaisse le premier (SEDAN N) ; TROYES et NANCY ignorés.
+        self::assertSelectorTextContains('.premier-but', 'Sur les 3 matchs');
+        $premier = $crawler->filter('.premier-but tbody tr')->each(fn ($tr) => $tr->filter('td')->each(fn ($td) => $td->text()));
+        self::assertSame([['On marque le premier but', '2', '1', '0', '1'], ['On encaisse le premier but', '1', '0', '1', '0']], $premier);
     }
 }

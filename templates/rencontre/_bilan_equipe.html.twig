@@ -80,6 +80,30 @@
         </section>
     {% endif %}
 
+    {% if b.premier_but.matchs %}
+        <section class="carte bloc premier-but">
+            <h2>Premier but du match et résultat final</h2>
+            <p class="discret petit">Sur les {{ b.premier_but.matchs }} {{ accord(b.premier_but.matchs, 'match') }} dont tous les buts sont saisis avec leur minute (les 0 – 0 ne comptent pas).</p>
+            <div class="table-defile">
+                <table class="liste">
+                    <thead><tr><th>Premier but</th><th>Matchs</th><th>Victoires</th><th>Nuls</th><th>Défaites</th></tr></thead>
+                    <tbody>
+                        {% for situation, s in b.premier_but.situations %}
+                            {% set total = s.V + s.N + s.D %}
+                            <tr>
+                                <td class="fort">{{ situation }}</td>
+                                <td>{{ total }}</td>
+                                <td class="resultat-V">{{ s.V }}</td>
+                                <td>{{ s.N }}</td>
+                                <td class="resultat-D">{{ s.D }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
     {% if buteurs or passeurs %}
         <section class="carte bloc">
             <h2>Meilleurs buteurs et passeurs</h2>
