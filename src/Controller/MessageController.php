@@ -98,7 +98,10 @@ class MessageController extends AbstractController
         $mesCategories = $this->categoriesGerees($categories);
         $mesConvocations = $this->convocationsRecentes($convocations);
         $mesJoueurs = $mesCategories ? $joueurs->createQueryBuilder('j')->join('j.categorie', 'c')
-            ->andWhere('j.ancien = false')->andWhere('c IN (:c)')->setParameter('c', $mesCategories)
+            ->andWhere('j.ancien = false')
+            // Ses équipes, plus les joueurs qui y sont rattachés pour la saison (surclassés ou en renfort).
+            ->andWhere('c IN (:c) OR EXISTS (SELECT 1 FROM ' . \App\Entity\JoueurEquipeSaison::class . ' es WHERE es.joueur = j AND es.categorie IN (:c) AND es.saison = :saisonEquipe)')
+            ->setParameter('c', $mesCategories)->setParameter('saisonEquipe', \App\Repository\JoueurEquipeSaisonRepository::saisonCourante())
             ->orderBy('c.ordre')->addOrderBy('j.nom')->addOrderBy('j.prenom')->getQuery()->getResult() : [];
         $cibles = Message::CIBLES;
         if (!$this->isGranted('ROLE_ADMIN')) {
@@ -333,7 +336,7 @@ class MessageController extends AbstractController
 
                     return [[], '', null, null];
                 }
-                $liste = $joueurs->findBy(['categorie' => $d['categorie'], 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']);
+                $liste = $joueurs->effectif($d['categorie']);
 
                 return [$liste, 'Catégorie ' . $d['categorie']->getNom(), $d['categorie'], null];
             case 'convocation':

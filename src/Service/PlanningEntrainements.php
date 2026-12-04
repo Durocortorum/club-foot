@@ -185,7 +185,7 @@ class PlanningEntrainements
             }
         }
         $joueurs = [];
-        foreach ($this->joueurs->findBy(['categorie' => $e->getCategorie(), 'ancien' => false]) as $j) {
+        foreach ($this->joueurs->effectif($e->getCategorie()) as $j) {
             $joueurs[$j->getId()] = $j;
         }
         foreach ($e->getAbsences() as $a) {
@@ -252,7 +252,7 @@ class PlanningEntrainements
         $semaine = $this->semaines->findOneBy(['categorie' => $e->getCategorie(), 'lundi' => $lundi]);
         if (!$semaine && $creer) {
             $semaine = (new SemainePresence())->setLundi($lundi)->setCategorie($e->getCategorie())->setClub($e->getClub());
-            foreach ($this->joueurs->findBy(['categorie' => $e->getCategorie(), 'ancien' => false], ['nom' => 'ASC']) as $j) {
+            foreach ($this->joueurs->effectif($e->getCategorie()) as $j) {
                 $semaine->addPresence((new Presence())->setJoueur($j)->setClub($e->getClub()));
             }
             $this->em->persist($semaine);

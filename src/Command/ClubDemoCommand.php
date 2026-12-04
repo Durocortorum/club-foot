@@ -38,6 +38,7 @@ use App\Entity\Paiement;
 use App\Entity\PartenariatSponsor;
 use App\Entity\Participation;
 use App\Entity\PosteOrganigramme;
+use App\Entity\ResponsableSecteur;
 use App\Entity\Presence;
 use App\Entity\Rencontre;
 use App\Entity\Ressenti;
@@ -319,6 +320,9 @@ class ClubDemoCommand extends Command
             ->setRolesAttribues(['ROLE_ELITE', 'ROLE_DISCIPLINE', 'ROLE_TESTS_PHYSIQUES', 'ROLE_FINANCES_LECTURE']);
         $educSeniors->setPassword($this->hasher->hashPassword($educSeniors, $motDePasse));
         $this->em->persist($educSeniors);
+        // Responsables de secteur (page Équipes) : Karim pour la préformation, Patrick pour l'élite (seniors) ; visibles sur leur carte Encadrement.
+        $this->em->persist((new ResponsableSecteur(Categorie::SECTEUR_PREFORMATION, $educ))->setClub($this->club));
+        $this->em->persist((new ResponsableSecteur(Categorie::SECTEUR_ELITE, $educSeniors))->setClub($this->club));
         $enfant1 = $this->joueurs['U15'][2];
         $enfant2 = $this->joueurs['U13'][3];
         $enfant2->setNom($enfant1->getNom())->setNomParent1('Sophie ' . $enfant1->getNom())->setEducateur($educateurs['U15']);

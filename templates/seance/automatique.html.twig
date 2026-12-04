@@ -30,32 +30,7 @@
 
         <form method="post" class="gen-grille" id="gen-formulaire" novalidate>
             <input type="hidden" name="_token" value="{{ csrf_token('seance-automatique') }}">
-
-            <section class="cj-carte gen-themes" aria-labelledby="gen-themes-titre">
-                <h2 id="gen-themes-titre" class="gen-titre">Choisissez un ou plusieurs thèmes</h2>
-                {% if erreurs.themes is defined %}<p class="gen-erreur">{{ erreurs.themes }}</p>{% endif %}
-                {# Thèmes rangés par famille (attaque, défense…) ; un thème oublié dans les familles va dans « Autres ». #}
-                {% set familles = constant('App\\Service\\GenerateurSeance::FAMILLES') %}
-                {% set ranges = familles|reduce((tous, liste) => tous|merge(liste), []) %}
-                {% set autres = themes|keys|filter(c => c not in ranges) %}
-                {% for famille, cles in familles|merge(autres ? {'Autres': autres} : {}) %}
-                    <fieldset class="gen-famille">
-                        <legend>{{ famille }}</legend>
-                        <div class="gen-tuiles">
-                            {% for cle in cles|filter(c => themes[c] is defined) %}
-                                {% set libelle = themes[cle] %}
-                                <label class="gen-tuile">
-                                    <input type="checkbox" name="themes[]" value="{{ cle }}" {{ cle in saisie.themes ? 'checked' }} data-action="generateur#themes" data-libelle="{{ libelle }}">
-                                    <span class="gen-tuile-icone">{{ i.icone(icones[cle] ?? 'seance') }}</span>
-                                    <span>{{ libelle }}</span>
-                                    <span class="gen-coche" aria-hidden="true">✓</span>
-                                </label>
-                            {% endfor %}
-                        </div>
-                    </fieldset>
-                {% endfor %}
-                <p class="gen-aide">Un ou deux thèmes donnent une séance plus cohérente ; avec plus, un exercice par thème.</p>
-            </section>
+            <input type="hidden" name="ecran" data-generateur-target="ecran">
 
             <section class="cj-carte gen-reglages" aria-labelledby="gen-reglages-titre">
                 <h2 id="gen-reglages-titre" class="gen-titre">Paramètres de la séance</h2>
@@ -95,15 +70,10 @@
                     <label for="objectif">{{ i.icone('ecrire') }} Objectif <span class="gen-aide">(facultatif)</span></label>
                     <input type="text" id="objectif" name="objectif" maxlength="500" value="{{ saisie.objectif }}" placeholder="ex. Mieux ressortir le ballon de derrière">
                 </div>
-                <p class="gen-choisis-titre">Thèmes sélectionnés (<span data-generateur-target="nombre">{{ saisie.themes|length }}</span>)</p>
-                <div class="gen-choisis" data-generateur-target="choisis">
-                    {% for cle in saisie.themes %}<span class="gen-puce">{{ themes[cle] }}</span>{% endfor %}
-                </div>
-                <button type="submit" class="gen-generer">▶ Préparer la séance</button>
 
-                {# Assistant entraîneur (IA Google Gemini ou Mistral), après les réglages : il reprend l'équipe et la date choisies. #}
+                {# Assistant entraîneur (IA Google Gemini ou Mistral), juste après les paramètres : il reprend l'équipe et la date choisies. #}
                 <div class="gen-assistant" role="group" aria-labelledby="gen-assistant-titre">
-                    <p class="gen-ou"><span>ou</span></p>
+                    <p class="gen-ou" aria-hidden="true"></p>
                     <div class="gen-assistant-tete">
                         <span class="gen-assistant-icone" aria-hidden="true">✦</span>
                         <div>
@@ -118,6 +88,37 @@
                     <p class="gen-aide">Quelques mots suffisent (« conduite de balle », « vivacité U13 ») : la séance est faite tout de suite. L'équipe est celle choisie plus haut, ou celle écrite dans la phrase.
                         {% if assistant %}Pour une phrase plus longue, l'IA ({{ assistant_nom }}) crée en plus un exercice sur mesure : seule votre phrase lui est envoyée, jamais de nom de joueur.{% endif %}</p>
                 </div>
+            </section>
+
+            <section class="cj-carte gen-themes" aria-labelledby="gen-themes-titre">
+                <h2 id="gen-themes-titre" class="gen-titre">Choisissez un ou plusieurs thèmes</h2>
+                {% if erreurs.themes is defined %}<p class="gen-erreur">{{ erreurs.themes }}</p>{% endif %}
+                {# Thèmes rangés par famille (attaque, défense…) ; un thème oublié dans les familles va dans « Autres ». #}
+                {% set familles = constant('App\\Service\\GenerateurSeance::FAMILLES') %}
+                {% set ranges = familles|reduce((tous, liste) => tous|merge(liste), []) %}
+                {% set autres = themes|keys|filter(c => c not in ranges) %}
+                {% for famille, cles in familles|merge(autres ? {'Autres': autres} : {}) %}
+                    <fieldset class="gen-famille">
+                        <legend>{{ famille }}</legend>
+                        <div class="gen-tuiles">
+                            {% for cle in cles|filter(c => themes[c] is defined) %}
+                                {% set libelle = themes[cle] %}
+                                <label class="gen-tuile">
+                                    <input type="checkbox" name="themes[]" value="{{ cle }}" {{ cle in saisie.themes ? 'checked' }} data-action="generateur#themes" data-libelle="{{ libelle }}">
+                                    <span class="gen-tuile-icone">{{ i.icone(icones[cle] ?? 'seance') }}</span>
+                                    <span>{{ libelle }}</span>
+                                    <span class="gen-coche" aria-hidden="true">✓</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% endfor %}
+                <p class="gen-aide">Un ou deux thèmes donnent une séance plus cohérente ; avec plus, un exercice par thème.</p>
+                <p class="gen-choisis-titre">Thèmes sélectionnés (<span data-generateur-target="nombre">{{ saisie.themes|length }}</span>)</p>
+                <div class="gen-choisis" data-generateur-target="choisis">
+                    {% for cle in saisie.themes %}<span class="gen-puce">{{ themes[cle] }}</span>{% endfor %}
+                </div>
+                <button type="submit" class="gen-generer">▶ Préparer la séance</button>
             </section>
 
             <section class="cj-carte gen-resultat" id="seance-generee" aria-labelledby="gen-resultat-titre">

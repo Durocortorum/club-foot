@@ -125,6 +125,16 @@ class AssistantEntraineurTest extends WebTestCase
         $seance = $em->getRepository(Seance::class)->findOneBy(['categorie' => $u13->getId()]);
         self::assertSame('Conduite et dribble', $seance->getTheme());
 
+        // Sur téléphone (écran étroit), on arrive directement sur la séance créée.
+        $crawler = $client->request('GET', '/entrainements/automatique');
+        $client->submit($crawler->selectButton('Générer avec l\'assistant')->form(), ['categorie' => '', 'date' => '2026-12-07', 'demande' => 'Conduite de balle U13', 'ecran' => 'etroit']);
+        $em->clear();
+        $seance = $em->getRepository(Seance::class)->findOneBy(['categorie' => $u13->getId(), 'date' => new \DateTimeImmutable('2026-12-07')]);
+        self::assertResponseRedirects('/entrainements/' . $seance->getId() . '?arrivee=1');
+        $client->followRedirect();
+        self::assertSelectorExists('.exercice[data-controller=arrivee]');
+        self::assertSelectorTextNotContains('.flash-succes', 'Ouvrez-la');
+
         // L'IA ne répond pas : les mots de la phrase servent quand même, avec un message.
         $panne = true;
         $crawler = $client->request('GET', '/entrainements/automatique');

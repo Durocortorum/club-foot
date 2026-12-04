@@ -47,7 +47,7 @@
     {% endif %}
 
     {% for e in seance.exercices %}
-        <section class="carte exercice" id="exercice-{{ e.id }}">
+        <section class="carte exercice" id="exercice-{{ e.id }}"{% if loop.first and app.request.query.get('arrivee') %} data-controller="arrivee"{% endif %}>
             <div class="exercice-entete">
                 <h2><span class="exercice-rang">{{ loop.index }}</span> {{ e.titre }}{% if e.duree %} <span class="pastille">{{ e.duree }} min</span>{% endif %}</h2>
                 {% if gerer %}

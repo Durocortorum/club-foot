@@ -121,7 +121,7 @@ class EnvoiConvocations
         $club = $entrainement->getClub();
         $envoyes = 0;
         $deja = [];
-        foreach ($this->joueurs->findBy(['categorie' => $entrainement->getCategorie(), 'ancien' => false]) as $j) {
+        foreach ($this->joueurs->effectif($entrainement->getCategorie()) as $j) {
             foreach ($this->acces->comptes($j) as $compte) {
                 if (null !== $compte->getPassword()) {
                     $deja[$compte->getId()] ??= $compte;

@@ -6,8 +6,15 @@ import { Controller } from '@hotwired/stimulus';
  * le champ nombre restent utilisables.
  */
 export default class extends Controller {
-    static targets = ['duree', 'joueurs', 'choisis', 'nombre'];
+    static targets = ['duree', 'joueurs', 'choisis', 'nombre', 'ecran'];
     static values = { durees: Array };
+
+    // Écran étroit (une seule colonne) : après l'assistant, le serveur ouvre directement la séance.
+    connect() {
+        if (this.hasEcranTarget) {
+            this.ecranTarget.value = window.matchMedia('(max-width: 1099px)').matches ? 'etroit' : 'large';
+        }
+    }
 
     moinsDuree() {
         this.decalerDuree(-1);

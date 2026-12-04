@@ -57,6 +57,10 @@
                     {% if joueur.age %} · {{ joueur.age }} ans{% endif %}
                     {% if joueur.ancien %} <span class="pastille">ancien joueur</span>{% endif %}
                 </p>
+                {# Autres équipes de la saison (surclassé ou en renfort), ajoutées depuis la liste des joueurs de l'équipe. #}
+                {% for e in joueur.equipesSaison %}
+                    <p><span class="pastille responsable">{{ e.estSurclassement ? 'Surclassé' : 'En renfort' }} toute la saison en {{ e.categorie }}</span></p>
+                {% endfor %}
             </div>
         </div>
         <div class="actions">

@@ -75,7 +75,7 @@ class MatchDirect
             }
         }
         if (!$liste && $rencontre->getCategorie()) {
-            foreach ($this->joueurs->findBy(['categorie' => $rencontre->getCategorie(), 'ancien' => false]) as $j) {
+            foreach ($this->joueurs->effectif($rencontre->getCategorie()) as $j) {
                 $liste[$j->getId()] = [$j, null];
             }
         }

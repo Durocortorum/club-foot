@@ -137,7 +137,7 @@ class RencontreController extends AbstractController
             $vue += [
                 'utilises' => ['total' => array_sum($parCategorie), 'par_categorie' => $parCategorie,
                     // Équipe choisie : joueurs actifs de son effectif.
-                    'effectif' => $c ? $effectifs->count(['categorie' => $c, 'ancien' => false]) : null],
+                    'effectif' => $c ? $effectifs->compterEffectif($c) : null],
                 'bilan_equipe' => $bilanEquipe->analyser($rencontres->filtrer($rencontres->createQueryBuilder('r'), $secteurs, $s, $c)->getQuery()->getResult()),
                 'buteurs' => $meilleurs('buts'),
                 'passeurs' => $meilleurs('passes'),
@@ -446,7 +446,7 @@ class RencontreController extends AbstractController
             'comptes_rendus' => $messages->comptesRendus($rencontre),
             // Vidéo du match et clips de l'éducateur (joueurs proposés : l'effectif de l'équipe).
             'clips' => $clips->duMatch($rencontre),
-            'joueurs_equipe' => $rencontre->getCategorie() ? $joueursRepo->findBy(['categorie' => $rencontre->getCategorie(), 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']) : [],
+            'joueurs_equipe' => $rencontre->getCategorie() ? $joueursRepo->effectif($rencontre->getCategorie()) : [],
             'modifiable' => $this->isGranted(ActiviteVoter::MODIFIER_MATCH, $rencontre),
             'peut_designer' => $rencontre->getCategorie() && $this->peutDesigner($rencontre->getCategorie()),
             'responsables' => $rencontre->getCategorie() ? $this->responsables->de($rencontre->getCategorie()) : null,

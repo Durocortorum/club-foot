@@ -36,7 +36,7 @@ class EtatFormeController extends AbstractController
         $aujourdhui = new \DateTimeImmutable('today');
         $jour = \DateTimeImmutable::createFromFormat('!Y-m-d', $request->query->getString('jour')) ?: $aujourdhui;
         $jour = min($jour, $aujourdhui);
-        $effectif = $joueurs->findBy(['categorie' => $categorie, 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']);
+        $effectif = $joueurs->effectif($categorie);
         $jours = array_map(fn (int $k) => $jour->modify("-$k days"), range(6, 0));
         $parJoueur = $etats->parJoueurEtJour($effectif, $jours[0], $jour);
         $cle = $jour->format('Y-m-d');

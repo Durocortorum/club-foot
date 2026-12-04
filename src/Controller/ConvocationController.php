@@ -67,7 +67,9 @@ class ConvocationController extends AbstractController
             ->add('joueurs', EntityType::class, [
                 'class' => Joueur::class,
                 'choices' => $proposes = $this->joueursProposes($rencontre, $convocation, $joueurs),
-                'choice_label' => fn (Joueur $j) => $j->getNom() . ' ' . $j->getPrenom(),
+                // Joueur d'une autre équipe rattaché pour la saison : son équipe entre parenthèses.
+                'choice_label' => fn (Joueur $j) => $j->getNom() . ' ' . $j->getPrenom()
+                    . ($j->getCategorie() !== $rencontre->getCategorie() && $j->estDansEquipe($rencontre->getCategorie()) ? ' (' . $j->getCategorie() . ')' : ''),
                 // A répondu « absent » : case bloquée (il ne peut pas jouer) ; il reste dans la convocation avec sa réponse,
                 // que l'éducateur peut changer dans « Réponses » (la case redevient libre).
                 'choice_attr' => fn (Joueur $j) => (\in_array($j->getId(), $absents, true) ? ['disabled' => 'disabled', 'data-absent' => '1'] : [])
@@ -401,15 +403,17 @@ class ConvocationController extends AbstractController
             $qb->andWhere('c.secteur = :s');
         }
         $liste = $qb->setParameter('s', $categorie->getSecteur())->getQuery()->getResult();
+        // Joueurs d'autres équipes rattachés à celle-ci pour la saison (surclassés ou en renfort) : avec l'équipe.
+        $rattaches = array_map(fn (\App\Entity\JoueurEquipeSaison $e) => $e->getJoueur(), $this->em->getRepository(\App\Entity\JoueurEquipeSaison::class)->deLEquipe($categorie));
 
         $parId = [];
-        foreach ([...$liste, ...$convocation->getJoueurs()] as $j) {
+        foreach ([...$liste, ...$rattaches, ...$convocation->getJoueurs()] as $j) {
             $parId[$j->getId()] = $j;
         }
         // La catégorie du match, puis le niveau du dessus, les niveaux du dessous (du plus proche au plus jeune),
         // et les autres catégories.
         $rang = fn (Joueur $j) => match (true) {
-            $j->getCategorie() === $categorie => [0, 0],
+            $j->estDansEquipe($categorie) => [0, 0],
             null !== $dessus && $j->getCategorie() === $dessus => [1, 0],
             \in_array($j->getCategorie(), $dessous, true) => [2, array_search($j->getCategorie(), $dessous, true)],
             default => [3, $j->getCategorie()?->getOrdre()],
@@ -477,7 +481,7 @@ class ConvocationController extends AbstractController
         $n = array_search($c, $dessous, true);
 
         return match (true) {
-            $c === $rencontre->getCategorie() => (string) $c,
+            $j->estDansEquipe($rencontre->getCategorie()) => (string) $rencontre->getCategorie(),
             null !== $c && $c === $dessus => $c . ' · niveau du dessus',
             false !== $n => \sprintf('%s · %d %s en dessous', $c, $n + 1, $n ? 'niveaux' : 'niveau'),
             default => 'Autres catégories',

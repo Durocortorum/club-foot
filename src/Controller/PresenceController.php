@@ -74,7 +74,7 @@ class PresenceController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             // La semaine commence toujours un lundi, même si une autre date a été choisie.
             $semaine->setLundi($semaine->getLundi()->modify('monday this week'));
-            foreach ($joueurs->findBy(['categorie' => $semaine->getCategorie(), 'ancien' => false], ['nom' => 'ASC']) as $joueur) {
+            foreach ($joueurs->effectif($semaine->getCategorie()) as $joueur) {
                 $semaine->addPresence((new Presence())->setJoueur($joueur));
             }
             $em->persist($semaine);
@@ -139,7 +139,7 @@ class PresenceController extends AbstractController
             'motifs_anciens' => SemainePresence::MOTIFS_ANCIENS,
             'equipes' => array_map('strval', $categories->findBy([], ['ordre' => 'ASC'])),
             'a_ajouter' => array_filter(
-                $joueurs->findBy(['categorie' => $semaine->getCategorie(), 'ancien' => false], ['nom' => 'ASC']),
+                $joueurs->effectif($semaine->getCategorie()),
                 fn (Joueur $j) => !$this->estInscrit($semaine, $j)
             ),
         ]);

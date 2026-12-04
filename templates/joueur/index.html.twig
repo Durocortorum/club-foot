@@ -88,7 +88,7 @@
                             {% if j.ancien %}<span class="pastille">ancien</span>{% endif %}
                         </td>
                         {# data-label : intitulé affiché devant la valeur sur téléphone (fiche au lieu du tableau). #}
-                        <td class="fort">{{ j.categorie }}</td>
+                        <td class="fort">{{ j.categorie }}{% if equipe_saison and j.categorie != equipe_saison.equipe %} <span class="pastille">toute la saison en {{ equipe_saison.equipe }}</span>{% endif %}</td>
                         <td data-label="né le">{{ j.dateNaissance ? j.dateNaissance|date('d/m/Y') }}</td>
                         <td>{{ j.poste }}</td>
                         <td data-label="pied">{{ j.pied }}</td>
@@ -103,6 +103,47 @@
     </div>
 
     {{ m.pagination('app_joueur_index', filtres, page, pages) }}
+
+    {# Joueurs d'autres équipes dans le groupe pour toute la saison (surclassés ou en renfort). #}
+    {% if equipe_saison and (equipe_saison.rattaches or equipe_saison.peut_modifier) %}
+        {% set es = equipe_saison %}
+        <section class="bloc" id="equipe-saison">
+            <h2 class="titre-bloc">Joueurs d'autres équipes, toute la saison</h2>
+            <p class="discret petit">Un joueur surclassé (ou en renfort d'une équipe plus jeune) fait partie du groupe {{ es.equipe }} toute la saison : il est proposé dans les convocations, les présences aux entraînements, les messages et l'effectif de l'équipe. Il reste aussi dans son équipe. Retirez-le quand vous voulez.</p>
+            {% if es.rattaches %}
+                <ul class="liste-rattaches">
+                    {% for r in es.rattaches %}
+                        <li>
+                            <a href="{{ path('app_joueur_voir', {id: r.joueur.id}) }}"><strong>{{ r.joueur.nom }}</strong> {{ r.joueur.prenom }}</a>
+                            <span class="pastille">{{ r.joueur.categorie }} · {{ r.estSurclassement ? 'surclassé' : 'en renfort' }}</span>
+                            {% if es.peut_modifier %}
+                                <form method="post" action="{{ path('app_equipe_saison_retirer', {categorie: es.equipe.id, joueur: r.joueur.id}) }}" class="en-ligne">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('equipe-saison' ~ es.equipe.id) }}">
+                                    <button class="lien-bouton" title="Le retirer du groupe {{ es.equipe }}">Retirer</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="vide">Aucun joueur d'une autre équipe pour l'instant.</p>
+            {% endif %}
+            {% if es.peut_modifier and es.candidats %}
+                <form method="post" action="{{ path('app_equipe_saison_ajouter', {categorie: es.equipe.id}) }}" class="filtres">
+                    <input type="hidden" name="_token" value="{{ csrf_token('equipe-saison' ~ es.equipe.id) }}">
+                    <select name="joueur" required aria-label="Joueur à ajouter au groupe {{ es.equipe }}">
+                        <option value="">Choisir un joueur d'une autre équipe…</option>
+                        {% for equipe, liste in es.candidats %}
+                            <optgroup label="{{ equipe }}">
+                                {% for j in liste %}<option value="{{ j.id }}">{{ j.nom }} {{ j.prenom }}</option>{% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+                    <button class="bouton principal">+ Ajouter au groupe {{ es.equipe }}</button>
+                </form>
+            {% endif %}
+        </section>
+    {% endif %}
 {% endblock %}
 
 {% block barre_bas %}{{ include('joueur/_barre_bas.html.twig') }}{% endblock %}

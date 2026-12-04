@@ -247,7 +247,7 @@ class EspaceController extends AbstractController
 
         return $this->render('espace/equipe.html.twig', [
             'joueur' => $j,
-            'effectif' => $categorie ? $joueurs->findBy(['categorie' => $categorie, 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']) : [],
+            'effectif' => $categorie ? $joueurs->effectif($categorie) : [],
             'educateurs' => $categorie ? $responsables->educateursDe($categorie) : [],
         ]);
     }

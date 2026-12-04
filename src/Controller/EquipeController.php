@@ -52,7 +52,7 @@ class EquipeController extends AbstractController
                 'categorie' => $c,
                 'mes_roles' => $miennes[$c->getId()] ?? [],
                 'educateurs' => $responsables->educateursDe($c),
-                'effectif' => $joueurs->count(['categorie' => $c, 'ancien' => false]),
+                'effectif' => $joueurs->compterEffectif($c),
                 'bilan' => $rencontres->bilan(null, $saison, $c->getId()),
                 'classement' => $c->isPlateaux() ? null : $classementEquipe->pourEquipe($c, $saison),
                 'prochain' => $this->prochain($rencontres, $c),

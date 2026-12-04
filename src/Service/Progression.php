@@ -92,7 +92,7 @@ class Progression
      */
     public function equipe(Categorie $categorie): array
     {
-        $joueurs = $this->joueurs->findBy(['categorie' => $categorie, 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']);
+        $joueurs = $this->joueurs->effectif($categorie);
         $parJoueur = [];
         $tests = [];
         foreach ($joueurs ? $this->resultats->findBy(['joueur' => $joueurs], ['date' => 'ASC', 'id' => 'ASC']) : [] as $r) {

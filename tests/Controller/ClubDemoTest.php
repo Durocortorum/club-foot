@@ -41,6 +41,11 @@ class ClubDemoTest extends WebTestCase
                 $erreurs[] = "président $url → $code";
             }
         }
+        // Responsables de secteur de la démo : pastille sur leur carte Encadrement.
+        $crawler = $client->request('GET', '/encadrement/educateurs');
+        self::assertStringContainsString('Responsable secteur Préformation', $crawler->filter('a.personne:contains("Karim")')->text());
+        self::assertStringContainsString('Responsable secteur Élite', $crawler->filter('a.personne:contains("Patrick")')->text());
+
         $client->loginUser($compte('educateur'));
         foreach (['/', '/joueurs', '/calendrier', '/matchs'] as $url) {
             $client->request('GET', $url);
@@ -48,6 +53,7 @@ class ClubDemoTest extends WebTestCase
                 $erreurs[] = "éducateur $url → " . $client->getResponse()->getStatusCode();
             }
         }
+        $this->joueurToutLaSaison($client, $em, $compte('educateur'));
         $client->loginUser($compte('parent'));
         foreach (['/espace', '/espace/calendrier', '/espace/boutique', '/espace/messages'] as $url) {
             $client->request('GET', $url);
@@ -93,5 +99,59 @@ class ClubDemoTest extends WebTestCase
         self::assertNull($em->getRepository(Club::class)->findOneBy(['nom' => ClubDemoCommand::NOM]));
         self::assertSame($autres, (int) $em->getConnection()->fetchOne('SELECT COUNT(*) FROM club'));
         self::assertSame(0, (int) $em->getConnection()->fetchOne("SELECT COUNT(*) FROM utilisateur WHERE email LIKE '%@demo.org'"));
+    }
+
+    /**
+     * Karim (préformation) met un U11 (école de foot, secteur qu'il ne voit pas) dans le groupe U15 pour la saison :
+     * le joueur est dans la liste et l'effectif U15, sa fiche s'ouvre, il est proposé avec l'équipe dans la convocation,
+     * puis Karim le retire. Un parent ne peut pas le faire.
+     */
+    private function joueurToutLaSaison(\Symfony\Bundle\FrameworkBundle\KernelBrowser $client, EntityManagerInterface $em, Utilisateur $educateur): void
+    {
+        $em->clear();
+        $categories = $em->getRepository(\App\Entity\Categorie::class);
+        $u15 = $categories->findOneBy(['nom' => 'U15', 'club' => $educateur->getClub()]);
+        $u11 = $categories->findOneBy(['nom' => 'U11', 'club' => $educateur->getClub()]);
+        $joueur = $em->getRepository(\App\Entity\Joueur::class)->findOneBy(['categorie' => $u11, 'ancien' => false]);
+        $repo = $em->getRepository(\App\Entity\Joueur::class);
+        $avant = $repo->compterEffectif($u15);
+
+        $client->loginUser($educateur);
+        $crawler = $client->request('GET', '/joueurs?categorie=' . $u15->getId());
+        self::assertSelectorTextContains('#equipe-saison h2', 'toute la saison');
+        $client->submit($crawler->selectButton('+ Ajouter au groupe U15')->form(), ['joueur' => $joueur->getId()]);
+        self::assertResponseRedirects();
+        $crawler = $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'fait maintenant partie du groupe U15');
+        self::assertStringContainsString($joueur->getNom(), $crawler->filter('table.liste-fiches')->text());
+        self::assertStringContainsString('toute la saison en U15', $crawler->filter('table.liste-fiches')->text());
+        self::assertSame($avant + 1, $repo->compterEffectif($u15));
+
+        // Sa fiche s'ouvre (secteur École de foot non visible pour Karim) et dit qu'il est surclassé.
+        $client->request('GET', '/joueurs/' . $joueur->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.identite', 'Surclassé toute la saison en U15');
+
+        // Convocation d'un match U15 : proposé dans le groupe de l'équipe, avec son équipe entre parenthèses.
+        $match = $em->getRepository(\App\Entity\Rencontre::class)->findOneBy(['categorie' => $u15], ['date' => 'DESC']);
+        $crawler = $client->request('GET', '/matchs/' . $match->getId() . '/convocation');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString($joueur->getNom() . ' ' . $joueur->getPrenom() . ' (U11)', $crawler->filter('details.groupe-joueurs')->first()->text());
+
+        // Un parent ne peut pas l'ajouter ni le retirer.
+        $em->clear();
+        $parent = $em->getRepository(Utilisateur::class)->findOneBy(['email' => 'parent@demo.org']);
+        $client->loginUser($parent);
+        $client->request('POST', '/joueurs/equipe/' . $u15->getId() . '/retirer/' . $joueur->getId(), ['_token' => 'x']);
+        self::assertResponseStatusCodeSame(403);
+
+        // Karim le retire : il ne reste que dans son équipe.
+        $client->loginUser($educateur);
+        $crawler = $client->request('GET', '/joueurs?categorie=' . $u15->getId());
+        $client->submit($crawler->filter('#equipe-saison form.en-ligne')->first()->form());
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-succes', 'ne fait plus partie du groupe U15');
+        $em->clear();
+        self::assertSame($avant, $repo->compterEffectif($u15));
     }
 }

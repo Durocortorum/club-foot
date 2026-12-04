@@ -113,7 +113,7 @@ class TestController extends AbstractController
         $liste = [];
         foreach ($equipes as $e) {
             array_push($liste, ...array_filter(
-                $joueurs->findBy(['categorie' => $e, 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']),
+                $joueurs->effectif($e),
                 fn (Joueur $j) => $this->peutSaisir($j),
             ));
         }

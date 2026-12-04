@@ -37,7 +37,7 @@ class FamilleController extends AbstractController
         $categorie = $this->categorie($request->query->getInt('categorie'), $proposees) ?? $proposees[0];
 
         $lignes = [];
-        foreach ($joueurs->findBy(['categorie' => $categorie, 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']) as $j) {
+        foreach ($joueurs->effectif($categorie) as $j) {
             $lignes[] = ['joueur' => $j] + $this->etat($j);
         }
 
@@ -61,7 +61,7 @@ class FamilleController extends AbstractController
         }
 
         $invitations = 0;
-        foreach ($joueurs->findBy(['categorie' => $categorie, 'ancien' => false]) as $j) {
+        foreach ($joueurs->effectif($categorie) as $j) {
             foreach ($this->etat($j)['a_inviter'] as $email => $qui) {
                 $this->inviterUne($j, $email, $qui);
                 ++$invitations;

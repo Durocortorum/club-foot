@@ -56,6 +56,7 @@ class JoueurController extends AbstractController
         RencontreRepository $rencontres,
         SemainePresenceRepository $semaines,
         CoachSaisonRepository $coachs,
+        \App\Repository\JoueurEquipeSaisonRepository $equipesSaison,
     ): Response {
         $secteurs = $this->voter->secteursVisibles();
         $texte = trim($request->query->getString('q')) ?: null;
@@ -89,8 +90,10 @@ class JoueurController extends AbstractController
                 default => $joueurs->educateurs($secteurs, $texte, $categorieId, $statut),
             },
             'filtres' => ['q' => $texte, 'categorie' => $categorieId, 'statut' => $statut, 'saison' => $saison],
+            // Équipe choisie (saison en cours) : joueurs d'autres équipes rattachés pour la saison, et ceux que l'on peut ajouter.
+            'equipe_saison' => $categorieId && !$saison ? $this->equipeSaison($categories->find($categorieId), $joueurs, $equipesSaison, $visibles) : null,
             // Équipe choisie en « voir » seulement : ni création, ni import, ni accès des familles.
-            'peut_creer' => [] !== $this->voter->secteursModifiables() && (null === $categorieId || $this->voter->modifieEquipe($categorieId, $visibles)),
+            'peut_creer' =>[] !== $this->voter->secteursModifiables() && (null === $categorieId || $this->voter->modifieEquipe($categorieId, $visibles)),
         ]);
     }
 
@@ -295,5 +298,38 @@ class JoueurController extends AbstractController
     private function avecMedical(): bool
     {
         return $this->isGranted('ROLE_INFIRMERIE') && $this->medical->estOuvert();
+    }
+
+    /**
+     * Bloc « toute la saison » d'une équipe : ses joueurs venus d'autres équipes, et (si on modifie l'équipe)
+     * les joueurs actifs des autres équipes du club que l'on peut y ajouter, rangés par équipe.
+     *
+     * @param list<\App\Entity\Categorie> $visibles
+     *
+     * @return array{equipe: \App\Entity\Categorie, rattaches: list<\App\Entity\JoueurEquipeSaison>, candidats: array<string, list<Joueur>>, peut_modifier: bool}|null
+     */
+    private function equipeSaison(?\App\Entity\Categorie $equipe, JoueurRepository $joueurs, \App\Repository\JoueurEquipeSaisonRepository $equipesSaison, array $visibles): ?array
+    {
+        if (!$equipe) {
+            return null;
+        }
+        $peutModifier = $this->voter->modifieEquipe($equipe->getId(), $visibles);
+        $candidats = [];
+        if ($peutModifier) {
+            $qb = $joueurs->createQueryBuilder('j')->join('j.categorie', 'c')->addSelect('c')
+                ->andWhere('j.ancien = false')->andWhere('NOT ' . JoueurRepository::dansEquipe('e'))
+                ->setParameter('e', $equipe)->setParameter('saisonEquipe', \App\Repository\JoueurEquipeSaisonRepository::saisonCourante())
+                ->orderBy('c.ordre')->addOrderBy('j.nom')->addOrderBy('j.prenom');
+            foreach ($qb->getQuery()->getResult() as $j) {
+                $candidats[(string) $j->getCategorie()][] = $j;
+            }
+        }
+
+        return [
+            'equipe' => $equipe,
+            'rattaches' => $equipesSaison->deLEquipe($equipe),
+            'candidats' => $candidats,
+            'peut_modifier' => $peutModifier,
+        ];
     }
 }

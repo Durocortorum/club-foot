@@ -117,7 +117,7 @@ class CompositionOnze
                 $reponses[$c->getJoueur()->getId()] = $c;
             }
         }
-        $effectif = $rencontre->getCategorie() ? $this->joueurs->findBy(['categorie' => $rencontre->getCategorie(), 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']) : [];
+        $effectif = $rencontre->getCategorie() ? $this->joueurs->effectif($rencontre->getCategorie()) : [];
         $avecConvocation = (bool) $candidats;
         foreach ($rencontre->getParticipations() as $p) {
             if ($p->getJoueur()) {

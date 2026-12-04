@@ -28,7 +28,8 @@ class RessentiRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('r')
             ->join('r.joueur', 'j')->addSelect('j')
-            ->andWhere('j.categorie = :c')->setParameter('c', $categorie)
+            ->andWhere(JoueurRepository::dansEquipe('c'))->setParameter('c', $categorie)
+            ->setParameter('saisonEquipe', JoueurEquipeSaisonRepository::saisonCourante())
             ->andWhere('r.date BETWEEN :debut AND :fin')
             ->setParameter('debut', $debut, Types::DATE_IMMUTABLE)->setParameter('fin', $fin, Types::DATE_IMMUTABLE)
             ->orderBy('r.date')

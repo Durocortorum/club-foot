@@ -2,8 +2,10 @@
 
 namespace App\Repository;
 
+use App\Entity\Categorie;
 use App\Entity\Educateur;
 use App\Entity\Joueur;
+use App\Entity\JoueurEquipeSaison;
 use App\Entity\Participation;
 use App\Entity\Presence;
 use App\Entity\Rencontre;
@@ -22,6 +24,38 @@ class JoueurRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Joueur::class);
+    }
+
+    /**
+     * Groupe d'une équipe pour la saison en cours : ses joueurs actifs, plus ceux d'autres équipes qui y sont
+     * rattachés pour la saison (surclassés ou en renfort), par nom et prénom.
+     *
+     * @return list<Joueur>
+     */
+    public function effectif(Categorie|int|null $categorie): array
+    {
+        return $categorie ? $this->qbEffectif($categorie)->orderBy('j.nom')->addOrderBy('j.prenom')->getQuery()->getResult() : [];
+    }
+
+    /** Nombre de joueurs du groupe de l'équipe (voir effectif). */
+    public function compterEffectif(Categorie|int|null $categorie): int
+    {
+        return $categorie ? (int) $this->qbEffectif($categorie)->select('COUNT(j.id)')->getQuery()->getSingleScalarResult() : 0;
+    }
+
+    /** Condition « fait partie de l'équipe :cat cette saison » (la sienne ou rattaché), sur l'alias j. */
+    public static function dansEquipe(string $parametre): string
+    {
+        return \sprintf('(j.categorie = :%1$s OR EXISTS (SELECT 1 FROM %2$s es WHERE es.joueur = j AND es.categorie = :%1$s AND es.saison = :saisonEquipe))', $parametre, JoueurEquipeSaison::class);
+    }
+
+    private function qbEffectif(Categorie|int $categorie): QueryBuilder
+    {
+        return $this->createQueryBuilder('j')
+            ->andWhere('j.ancien = false')
+            ->andWhere(self::dansEquipe('c'))
+            ->setParameter('c', $categorie)
+            ->setParameter('saisonEquipe', JoueurEquipeSaisonRepository::saisonCourante());
     }
 
     /**
@@ -92,9 +126,11 @@ class JoueurRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('j')
             ->leftJoin('j.categorie', 'c')
-            ->leftJoin('j.educateur', 'e')
-            ->andWhere('c.secteur IN (:secteurs)')
-            ->setParameter('secteurs', $secteurs ?: ['-']);
+            ->leftJoin('j.educateur', 'e');
+        // Une équipe choisie (parmi les visibles) montre aussi ses joueurs rattachés pour la saison, même d'un autre secteur.
+        if (!$categorieId || $saison) {
+            $qb->andWhere('c.secteur IN (:secteurs)')->setParameter('secteurs', $secteurs ?: ['-']);
+        }
 
         if ($texte) {
             $qb->andWhere('j.nom LIKE :t OR j.prenom LIKE :t OR j.licence LIKE :t')
@@ -117,7 +153,8 @@ class JoueurRepository extends ServiceEntityRepository
                 ->setParameter('debut', $debut->format('Y-m-d'))
                 ->setParameter('fin', $fin->format('Y-m-d'));
         } elseif ($categorieId) {
-            $qb->andWhere('c.id = :cat')->setParameter('cat', $categorieId);
+            $qb->andWhere(self::dansEquipe('cat'))->setParameter('cat', $categorieId)
+                ->setParameter('saisonEquipe', JoueurEquipeSaisonRepository::saisonCourante());
         }
         if ('actifs' === $statut) {
             $qb->andWhere('j.ancien = false');

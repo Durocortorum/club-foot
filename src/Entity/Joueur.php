@@ -3,6 +3,9 @@
 namespace App\Entity;
 
 use App\Repository\JoueurRepository;
+use App\Repository\JoueurEquipeSaisonRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -51,6 +54,15 @@ class Joueur implements AppartientAuClub
     // --- Club
     #[ORM\ManyToOne]
     private ?Categorie $categorie = null;
+
+    /** Autres équipes dont il fait partie pour une saison (surclassé ou en renfort). @var Collection<int, JoueurEquipeSaison> */
+    #[ORM\OneToMany(targetEntity: JoueurEquipeSaison::class, mappedBy: 'joueur', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $equipesSaison;
+
+    public function __construct()
+    {
+        $this->equipesSaison = new ArrayCollection();
+    }
 
     #[ORM\ManyToOne]
     private ?Educateur $educateur = null;
@@ -315,6 +327,54 @@ class Joueur implements AppartientAuClub
     public function getCategorie(): ?Categorie
     {
         return $this->categorie;
+    }
+
+    /**
+     * Autres équipes dont il fait partie cette saison (surclassé ou en renfort).
+     *
+     * @return list<JoueurEquipeSaison>
+     */
+    public function getEquipesSaison(): array
+    {
+        $saison = JoueurEquipeSaisonRepository::saisonCourante();
+
+        return array_values($this->equipesSaison->filter(fn (JoueurEquipeSaison $e) => $e->getSaison() === $saison)->toArray());
+    }
+
+    /** Fait-il partie de cette équipe cette saison (la sienne, ou une autre pour la saison) ? */
+    public function estDansEquipe(?Categorie $categorie): bool
+    {
+        return null !== $categorie && ($this->categorie === $categorie
+            || [] !== array_filter($this->getEquipesSaison(), fn (JoueurEquipeSaison $e) => $e->getCategorie() === $categorie));
+    }
+
+    /** Le rattache à une autre équipe pour la saison en cours (sans effet s'il en fait déjà partie). */
+    public function ajouterEquipeSaison(Categorie $categorie): ?JoueurEquipeSaison
+    {
+        if ($this->estDansEquipe($categorie)) {
+            return null;
+        }
+        $lien = (new JoueurEquipeSaison($this, $categorie, JoueurEquipeSaisonRepository::saisonCourante()));
+        if ($this->getClub()) {
+            $lien->setClub($this->getClub());
+        }
+        $this->equipesSaison->add($lien);
+
+        return $lien;
+    }
+
+    /** Le retire de cette équipe (rattachement de la saison en cours). */
+    public function retirerEquipeSaison(Categorie $categorie): bool
+    {
+        foreach ($this->getEquipesSaison() as $e) {
+            if ($e->getCategorie() === $categorie) {
+                $this->equipesSaison->removeElement($e);
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function setCategorie(?Categorie $categorie): static

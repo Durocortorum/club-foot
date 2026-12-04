@@ -212,8 +212,14 @@ class SeanceController extends AbstractController
                 $seance = $generateur->composer($categorie, $date, $saisie['duree'], $saisie['themes'], $saisie['objectif'] ?: null, $recents, $saisie['joueurs'], $surMesure);
                 $em->persist($seance);
                 $em->flush();
-                $this->addFlash('succes', \sprintf(($surMesure ? 'Assistant : exercice « ' . str_replace('%', '%%', (string) $surMesure->getTitre()) . ' » créé pour vous. ' : '') . 'Séance de %d minutes préparée et enregistrée : %d exercices. Ouvrez-la pour la modifier ou la télécharger en PDF.', $saisie['duree'], $seance->getExercices()->count()));
+                // Sur téléphone, après l'assistant, on ouvre directement la séance (la carte du résultat serait tout en bas).
+                $directe = $parAssistant && 'etroit' === $p->get('ecran');
+                $this->addFlash('succes', \sprintf(($surMesure ? 'Assistant : exercice « ' . str_replace('%', '%%', (string) $surMesure->getTitre()) . ' » créé pour vous. ' : '') . 'Séance de %d minutes préparée et enregistrée : %d exercices.' . ($directe ? '' : ' Ouvrez-la pour la modifier ou la télécharger en PDF.'), $saisie['duree'], $seance->getExercices()->count()));
                 $request->getSession()->set('seance_auto', $saisie);
+
+                if ($directe) {
+                    return $this->redirectToRoute('app_seance_voir', ['id' => $seance->getId(), 'arrivee' => 1]);
+                }
 
                 return $this->redirectToRoute('app_seance_automatique', ['seance' => $seance->getId(), '_fragment' => 'seance-generee']);
             }
@@ -316,7 +322,7 @@ class SeanceController extends AbstractController
         if (!$categorie || !$date) {
             return null;
         }
-        $effectif = $joueurs->count(['categorie' => $categorie, 'ancien' => false]);
+        $effectif = $joueurs->compterEffectif($categorie);
         $absents = 0;
         foreach ($entrainements->entre([$categorie], $date, $date) as $e) {
             $absents = max($absents, \count($e->getAbsences()));

@@ -91,7 +91,7 @@ class SuiviRessenti
         }
         $lignes = [];
         $reponses = 0;
-        foreach ($this->joueurs->findBy(['categorie' => $categorie, 'ancien' => false], ['nom' => 'ASC', 'prenom' => 'ASC']) as $j) {
+        foreach ($this->joueurs->effectif($categorie) as $j) {
             $notes = [];
             $charge = 0;
             $avant = [0, 0, 0, 0];

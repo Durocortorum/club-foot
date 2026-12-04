@@ -112,7 +112,14 @@ class JoueurVoter extends Voter
         }
 
         $secteurs = self::VOIR === $attribute ? $this->secteursVisibles() : $this->secteursModifiables();
+        if (\in_array($secteur, $secteurs, true)) {
+            return true;
+        }
 
-        return \in_array($secteur, $secteurs, true);
+        // Rattaché pour la saison à une équipe d'un secteur visible (surclassé ou en renfort) : sa fiche se consulte.
+        return self::VOIR === $attribute && [] !== array_filter(
+            $subject->getEquipesSaison(),
+            fn ($e) => \in_array($e->getCategorie()->getSecteur(), $secteurs, true),
+        );
     }
 }
