@@ -18,6 +18,8 @@ class BibliothequeExercices
         'preformation' => ['libelle' => 'Préformation', 'secteurs' => [Categorie::SECTEUR_PREFORMATION]],
         'formation' => ['libelle' => 'Formation', 'secteurs' => [Categorie::SECTEUR_FORMATION]],
         'seniors' => ['libelle' => 'Seniors (Élite et Pro)', 'secteurs' => [Categorie::SECTEUR_ELITE, Categorie::SECTEUR_PRO]],
+        // Ateliers du gardien (rôle g), de tous les âges, rangés à part.
+        'gardien' => ['libelle' => 'Gardien de but', 'secteurs' => []],
     ];
 
     /** @var array<string, array<string, mixed>>|null */
@@ -64,7 +66,7 @@ class BibliothequeExercices
             ];
         }
         foreach ($this->tous() as $cle => $exercice) {
-            $groupes[$exercice['secteur']]['exercices'][$cle] = $exercice;
+            $groupes['g' === ($exercice['role'] ?? null) ? 'gardien' : $exercice['secteur']]['exercices'][$cle] = $exercice;
         }
         uasort($groupes, fn (array $a, array $b) => $b['conseille'] <=> $a['conseille']);
 
@@ -86,7 +88,9 @@ class BibliothequeExercices
         if ($recherche) {
             $cherche = self::normaliser($recherche);
             foreach ($groupes as &$g) {
-                $g['exercices'] = array_filter($g['exercices'], fn (array $e) => str_contains(self::normaliser($e['titre'] . ' ' . $e['consignes']), $cherche));
+                // Titre, consignes et thèmes : « vivacité » trouve aussi « Le duel du signal ».
+                $g['exercices'] = array_filter($g['exercices'], fn (array $e) => str_contains(self::normaliser($e['titre'] . ' ' . $e['consignes'] . ' '
+                    . implode(' ', array_map(fn (string $t) => GenerateurSeance::THEMES[$t] ?? '', $e['themes'] ?? []))), $cherche));
             }
             unset($g);
         }

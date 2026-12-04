@@ -353,6 +353,12 @@ $E['sen_circuit_technique'] = ex($s, 'e', ['technique', 'passes'], 'Qualité tec
 
 // Exercices de plus (2 décembre) : au moins 4 par thème et par niveau.
 require __DIR__ . '/exercices-complements-2.php';
+// Exercices de plus (4 décembre) : vivacité et coordination, gardien, renversement, touches et centres, physique.
+require __DIR__ . '/exercices-complements-3.php';
+// Deuxième série (4 décembre) : vitesse, endurance, force et prévention, pré-saison, postes, futsal.
+require __DIR__ . '/exercices-complements-4.php';
+// Troisième série (4 décembre) : systèmes de jeu, bloc équipe, jonglerie.
+require __DIR__ . '/exercices-complements-5.php';
 
 $racine = $argv[1] ?? '.';
 file_put_contents($racine . '/config/exercices-complements.json', json_encode($E, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");

@@ -75,14 +75,26 @@ class AssistantEntraineur
 
         // Modèles essayés dans l'ordre : si le premier est saturé ou indisponible (fréquent en formule gratuite), le suivant.
         $modeles = array_values(array_filter(array_map('trim', explode(',', '' !== trim($this->modele) ? $this->modele : self::FOURNISSEURS[$this->fournisseur][1]))));
+        // Le dernier modèle est essayé une deuxième fois, 2 s plus tard : la saturation passe souvent vite.
+        $modeles[] = end($modeles);
         $donnees = null;
+        // L'IA gratuite met parfois plus de 30 s : on laisse le temps à PHP (sinon la page plante sans message),
+        // et on n'essaie pas un autre modèle s'il reste moins de 25 s sur les 90 prévues.
+        if (($limite = (int) \ini_get('max_execution_time')) > 0 && $limite < 120) {
+            @set_time_limit(120); // jamais une limite là où il n'y en a pas (ligne de commande, tests)
+        }
+        $debut = microtime(true);
         foreach ($modeles as $i => $modele) {
-            $dernier = $i === \count($modeles) - 1;
+            $dernier = $i === \count($modeles) - 1 || microtime(true) - $debut > 65;
+            if ($i > 0 && $modele === $modeles[$i - 1]) {
+                sleep(2);
+            }
             try {
                 $reponse = $this->http->request('POST', self::FOURNISSEURS[$this->fournisseur][0], [
                     'headers' => ['Authorization' => 'Bearer ' . trim($this->cle)],
-                    'timeout' => 40,
-                    'max_duration' => 60,
+                    'timeout' => 20,
+                    // 20 s pour un modèle qui a un remplaçant (il arrive que le premier ne réponde plus du tout), le reste pour le dernier.
+                    'max_duration' => $dernier ? max(10, (int) (90 - (microtime(true) - $debut))) : 20,
                     'json' => [
                         'model' => $modele,
                         'temperature' => 0.4,
@@ -127,6 +139,59 @@ class AssistantEntraineur
         }
 
         return $this->lire($json);
+    }
+
+    /** Mots de la demande qui désignent un thème (texte en minuscules, sans accents). */
+    private const MOTS_THEMES = [
+        'dribble' => '/conduite|conduire|dribbl|balle au pied|ballon au pied|crochet|feinte|elimin/',
+        'passes' => '/\bpasses?\b|conservation|possession|garder le ballon|jeu court/',
+        'finition' => '/finition|frappe|\btirs?\b|\btirer\b|marquer|buteur/',
+        'duels' => '/duel|1 ?contre ?1|1c1|un contre un/',
+        'defense' => '/defens|placement|marquage/',
+        'transition' => '/transition|contre[- ]attaque|contre[- ]attaquer/',
+        'pressing' => '/pressing|presser|recuper|gegen/',
+        'cpa' => '/corner|coups? francs?|coups? de pied arrete|cpa\b|penalt|rentree de touche/',
+        'physique' => '/physique|endurance|sprint|vitesse|puissance|cardio|intermittent|foncier/',
+        'defendre_bloc' => '/\bbloc\b|bloc bas|bloc median/',
+        'defendre_avancant' => '/defendre en avancant|defense haute|aller chercher/',
+        'profondeur' => '/profondeur|dans le dos/',
+        'ressortie' => '/ressortie|relance|sortie de balle|construction/',
+        'ailes' => '/\bailes?\b|ailier|couloir|debord/',
+        'changement_aile' => '/renvers|changement d.aile|changer d.aile|jeu long|passe longue/',
+        'fixation' => '/fixation|fixer/',
+        'deplacements' => '/deplacement|demarqu|appels?\b|contre[- ]appel/',
+        'centres' => '/\bcentr(e|es|er|eur)\b/',
+        'technique' => '/technique|controle|jongl|premiere touche|geste/',
+        'devant_but' => '/devant le but|surface|realisme/',
+        'vivacite' => '/vivacite|coordination|appuis|reactivite|agilite|explosiv|vif|rapidite/',
+        'gardien' => '/gardien|\bgoals?\b|portier/',
+    ];
+
+    /**
+     * Comprend la demande sans IA, par les mots (thèmes, « 14 joueurs », « 1 h 30 » ou « 90 minutes ») : instantané,
+     * et utilisé quand l'IA ne répond pas. Même format que lire(), sans exercice sur mesure.
+     *
+     * @return array{themes: list<string>, duree: int|null, joueurs: int|null, objectif: string, exercice: null}
+     */
+    public function comprendre(string $demande): array
+    {
+        $t = self::normaliser($demande);
+        $themes = array_keys(array_filter(self::MOTS_THEMES, fn (string $motif) => preg_match($motif, $t)));
+        $duree = null;
+        if (preg_match('/(?<!\d)([12])\s*h\s*(\d{2})?/', $t, $m)) {
+            $duree = 60 * (int) $m[1] + (int) ($m[2] ?? 0);
+        } elseif (preg_match('/(\d{2,3})\s*(min|mn)/', $t, $m) && (int) $m[1] >= 50) {
+            $duree = (int) $m[1]; // en dessous, c'est la durée d'un exercice, pas de la séance
+        }
+        $joueurs = preg_match('/(\d{1,2})\s*(joueurs|enfants|gamins|jeunes|personnes)/', $t, $m) ? (int) $m[1] : 0;
+
+        return $this->lire(['themes' => $themes, 'duree_seance' => $duree, 'joueurs' => $joueurs, 'objectif' => trim($demande)]);
+    }
+
+    /** Minuscules sans accents. */
+    public static function normaliser(string $texte): string
+    {
+        return strtr(mb_strtolower($texte), ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'œ' => 'oe', '’' => "'"]);
     }
 
     /** Vérifie et nettoie la réponse de l'IA (rien n'est pris tel quel). */

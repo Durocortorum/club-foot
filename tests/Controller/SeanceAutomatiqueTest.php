@@ -54,8 +54,7 @@ class SeanceAutomatiqueTest extends WebTestCase
 
         // U15, 1 h 30, finition et défense.
         $form = $client->getCrawler()->selectButton('Préparer la séance')->form();
-        $form['themes'][1]->tick(); // finition
-        $form['themes'][3]->tick(); // défense
+        self::cocher($form, ['finition', 'defense']);
         $form['objectif'] = 'Être plus efficaces devant le but';
         $client->submit($form, ['categorie' => $u15->getId(), 'date' => '2026-12-02', 'duree' => '90']);
         self::assertResponseRedirects();
@@ -86,7 +85,7 @@ class SeanceAutomatiqueTest extends WebTestCase
         // Seniors, 1 h, coups de pied arrêtés : le corner est proposé, et un jeu pour finir (niveau voisin ou match à thème).
         $crawler = $client->request('GET', '/entrainements/automatique');
         $form = $crawler->selectButton('Préparer la séance')->form();
-        $form['themes'][6]->tick(); // coups de pied arrêtés
+        self::cocher($form, ['cpa']);
         $client->submit($form, ['categorie' => $seniors->getId(), 'date' => '2026-12-03', 'duree' => '60']);
         $em->clear();
         $seance = $em->getRepository(Seance::class)->findOneBy(['categorie' => $seniors->getId()]);
@@ -98,7 +97,7 @@ class SeanceAutomatiqueTest extends WebTestCase
         // Avec l'effectif : 18 seniors, puis 5 absents de dernière minute et encore d'autres (6 présents).
         $crawler = $client->request('GET', '/entrainements/automatique');
         $form = $crawler->selectButton('Préparer la séance')->form();
-        $form['themes'][5]->tick(); // pressing
+        self::cocher($form, ['pressing']);
         $client->submit($form, ['categorie' => $seniors->getId(), 'date' => '2026-12-05', 'duree' => '90', 'joueurs' => '18']);
         $em->clear();
         $seance = $em->getRepository(Seance::class)->findOneBy(['categorie' => $seniors->getId(), 'date' => new \DateTimeImmutable('2026-12-05')]);
@@ -124,6 +123,16 @@ class SeanceAutomatiqueTest extends WebTestCase
                 $cle = array_search(preg_replace('/^Échauffement – /u', '', $e->getTitre()), array_column($bibliotheque->tous(), 'titre', null), true);
                 $cle = array_keys($bibliotheque->tous())[$cle];
                 self::assertLessThanOrEqual(6, $generateur->taille($cle), $e->getTitre() . ' tient à 6');
+            }
+        }
+    }
+
+    /** Coche les thèmes par leur clé (les cases sont rangées par famille, leur ordre peut changer). */
+    private static function cocher(\Symfony\Component\DomCrawler\Form $form, array $cles): void
+    {
+        foreach ($form['themes'] as $case) {
+            if (\in_array($case->availableOptionValues()[0], $cles, true)) {
+                $case->tick();
             }
         }
     }

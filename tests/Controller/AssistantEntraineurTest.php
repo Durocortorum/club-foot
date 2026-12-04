@@ -58,8 +58,12 @@ class AssistantEntraineurTest extends WebTestCase
                 ],
             ],
         ];
-        $mock = new MockHttpClient(function (string $methode, string $url, array $options) use (&$envois, $reponseIa) {
+        $panne = false;
+        $mock = new MockHttpClient(function (string $methode, string $url, array $options) use (&$envois, &$panne, $reponseIa) {
             $envois[] = ['url' => $url, 'corps' => $options['body'] ?? ''];
+            if ($panne) {
+                return new MockResponse('', ['http_code' => 503]);
+            }
 
             return new MockResponse(json_encode(['choices' => [['message' => ['content' => json_encode($reponseIa)]]]]));
         });
@@ -108,5 +112,37 @@ class AssistantEntraineurTest extends WebTestCase
         self::assertCount(3, $objets);
         self::assertEquals(['t' => 'joueur', 'x' => 59, 'y' => 1, 'c' => 'rouge', 'n' => ''], $objets[1]);
         self::assertStringContainsString('14 joueurs', (string) $seance->getObjectifs());
+
+        // Phrase courte, sans équipe choisie : l'équipe est lue dans la phrase, la séance est faite sans IA.
+        $connexion = $em->getConnection();
+        $connexion->executeStatement('DELETE FROM seance WHERE categorie_id = ?', [$u15->getId()]);
+        $u13 = $em->getRepository(Categorie::class)->findOneBy(['club' => $club->getId(), 'nom' => 'U13']);
+        $crawler = $client->request('GET', '/entrainements/automatique');
+        $client->submit($crawler->selectButton('Générer avec l\'assistant')->form(), ['categorie' => '', 'date' => '2026-12-05', 'demande' => 'Conduite de balle U13']);
+        self::assertResponseRedirects();
+        self::assertCount(1, $envois, 'pas d\'appel à l\'IA');
+        $em->clear();
+        $seance = $em->getRepository(Seance::class)->findOneBy(['categorie' => $u13->getId()]);
+        self::assertSame('Conduite et dribble', $seance->getTheme());
+
+        // L'IA ne répond pas : les mots de la phrase servent quand même, avec un message.
+        $panne = true;
+        $crawler = $client->request('GET', '/entrainements/automatique');
+        $client->submit($crawler->selectButton('Générer avec l\'assistant')->form(), ['categorie' => $u15->getId(), 'date' => '2026-12-06',
+            'demande' => 'Je voudrais travailler la vivacité et les appuis avec 12 joueurs pendant 1h30']);
+        self::assertResponseRedirects();
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash-info', 'L\'IA ne répond pas');
+        $em->clear();
+        $seance = $em->getRepository(Seance::class)->findOneBy(['categorie' => $u15->getId(), 'date' => new \DateTimeImmutable('2026-12-06')]);
+        self::assertSame('Vivacité et coordination', $seance->getTheme());
+        self::assertSame(90, array_sum(array_map(fn ($e) => $e->getDuree(), $seance->getExercices()->toArray())));
+
+        // Ni équipe choisie ni équipe dans la phrase : message à côté du bouton.
+        $client->getRequest()->getSession()->remove('equipe_choisie');
+        $crawler = $client->request('GET', '/entrainements/automatique');
+        $client->submit($crawler->selectButton('Générer avec l\'assistant')->form(), ['categorie' => '', 'demande' => 'passes']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.gen-assistant', 'écrivez-la dans la phrase');
     }
 }

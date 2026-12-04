@@ -255,9 +255,29 @@ class EntrainementTest extends WebTestCase
         // Recherche par titre (sans accents ni majuscules) et filtre par groupe.
         $crawler = $this->client->request('GET', '/entrainements/bibliotheque?q=' . urlencode(strtoupper(strtr($titre, ['é' => 'e', 'è' => 'e', 'à' => 'a']))));
         self::assertStringContainsString($titre, $crawler->filter('article.exercice-type')->first()->text());
+        // Recherche par thème : « vivacite » trouve aussi les exercices dont le titre ne le dit pas.
+        $crawler = $this->client->request('GET', '/entrainements/bibliotheque?q=vivacite');
+        self::assertCount(\count(array_filter($tous, fn ($e) => \in_array('vivacite', $e['themes'] ?? [], true))), $crawler->filter('article.exercice-type'));
+        self::assertStringContainsString('Le duel du signal', $crawler->filter('main')->text());
         $crawler = $this->client->request('GET', '/entrainements/bibliotheque?groupe=seniors');
-        self::assertCount(\count(array_filter($tous, fn ($e) => 'seniors' === $e['secteur'])), $crawler->filter('article.exercice-type'));
+        self::assertCount(\count(array_filter($tous, fn ($e) => 'seniors' === $e['secteur'] && 'g' !== ($e['role'] ?? null))), $crawler->filter('article.exercice-type'));
         self::assertSelectorCount(1, 'section.bloc');
+        // Groupe « Gardien de but » : les ateliers du gardien de tous les âges, avec l'âge sur chaque carte.
+        $crawler = $this->client->request('GET', '/entrainements/bibliotheque?groupe=gardien');
+        self::assertCount(\count(array_filter($tous, fn ($e) => 'g' === ($e['role'] ?? null))), $crawler->filter('article.exercice-type'));
+        self::assertSelectorTextContains('#groupe-gardien', 'École de foot');
+        // Pastilles : un clic n'affiche que le groupe (les pastilles restent pour changer), « Tous » les remet tous.
+        $crawler = $this->client->request('GET', '/entrainements/bibliotheque');
+        $crawler = $this->client->click($crawler->filter('nav.sommaire')->selectLink('Formation')->link());
+        self::assertSelectorCount(1, 'section.bloc');
+        self::assertSelectorExists('section#groupe-formation');
+        self::assertSelectorTextContains('nav.sommaire a.actif', 'Formation');
+        // Dans le groupe choisi : exercices rangés par famille de thèmes, chacun une seule fois.
+        self::assertSelectorTextContains('h3.titre-famille', 'Attaque');
+        self::assertSelectorExists('nav.familles-exercices a[href="#famille-1"]');
+        self::assertCount(\count(array_filter($tous, fn ($e) => 'formation' === $e['secteur'] && 'g' !== ($e['role'] ?? null))), $crawler->filter('article.exercice-type'));
+        $this->client->click($crawler->filter('nav.sommaire')->selectLink('Tous')->link());
+        self::assertSelectorCount(5, 'section.bloc');
 
         // Ajout à une séance choisie dans la liste.
         $crawler = $this->client->request('GET', '/entrainements/bibliotheque');

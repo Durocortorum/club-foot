@@ -146,6 +146,18 @@ class SeanceController extends AbstractController
             $parAssistant = $p->has('assistant');
             $surMesure = null;
             $categorie = current(array_filter($equipes, fn ($c) => $c->getId() === $saisie['categorie'])) ?: null;
+            // Assistant sans équipe choisie : l'équipe écrite dans la phrase (« U13 », « seniors »), sinon la dernière
+            // choisie, sinon la seule équipe.
+            if ($parAssistant && !$categorie) {
+                $phrase = AssistantEntraineur::normaliser($saisie['demande']);
+                $categorie = current(array_filter($equipes, fn ($c) => preg_match('/(?<![a-z0-9])' . preg_quote(AssistantEntraineur::normaliser((string) $c->getNom()), '/') . '(?![a-z0-9])/', $phrase)))
+                    ?: current(array_filter($equipes, fn ($c) => $c->getId() === (int) $request->getSession()->get('equipe_choisie')))
+                    ?: (1 === \count($equipes) ? $equipes[0] : null);
+                $saisie['categorie'] = $categorie?->getId();
+                if (!$categorie) {
+                    $erreurs['assistant'] = 'Choisissez l\'équipe plus haut, ou écrivez-la dans la phrase (ex. « conduite de balle U13 »).';
+                }
+            }
             $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie['date']) ?: null;
             if (!$categorie) {
                 $erreurs['categorie'] = 'Choisissez l\'équipe.';
@@ -158,15 +170,31 @@ class SeanceController extends AbstractController
                 if ('' === $saisie['demande']) {
                     $erreurs['assistant'] = 'Décrivez ce que vous voulez travailler.';
                 } else {
-                    try {
-                        $idee = $assistant->interpreter($saisie['demande'], $categorie, (int) $clubCourant->club()?->getId());
+                    // Phrase courte et comprise par ses mots (« conduite de balle ») : séance tout de suite, sans IA.
+                    // Sinon l'IA (exercice sur mesure) ; si elle ne répond pas, les mots de la phrase servent quand même.
+                    $mots = $assistant->comprendre($saisie['demande']);
+                    $courte = \count(preg_split('/\s+/u', $saisie['demande'])) <= 6;
+                    $idee = null;
+                    if ($mots['themes'] && ($courte || !$assistant->disponible())) {
+                        $idee = $mots;
+                    } else {
+                        try {
+                            $idee = $assistant->interpreter($saisie['demande'], $categorie, (int) $clubCourant->club()?->getId());
+                        } catch (\RuntimeException $e) {
+                            if ($mots['themes']) {
+                                $idee = $mots;
+                                $this->addFlash('info', 'L\'IA ne répond pas en ce moment : séance composée avec les mots de votre demande, sans exercice sur mesure.');
+                            } else {
+                                $erreurs['assistant'] = $e->getMessage();
+                            }
+                        }
+                    }
+                    if ($idee) {
                         $saisie['themes'] = $idee['themes'] ?: $saisie['themes'] ?: ['passes'];
                         $saisie['duree'] = $idee['duree'] ?? $saisie['duree'];
                         $saisie['joueurs'] = $idee['joueurs'] ?? $saisie['joueurs'];
                         $saisie['objectif'] = $idee['objectif'] ?: $saisie['objectif'];
                         $surMesure = $idee['exercice'];
-                    } catch (\RuntimeException $e) {
-                        $erreurs['assistant'] = $e->getMessage();
                     }
                 }
             }
@@ -204,7 +232,7 @@ class SeanceController extends AbstractController
     }
 
     #[Route('/bibliotheque', name: 'app_bibliotheque', methods: ['GET'])]
-    public function bibliothequeGenerale(Request $request, BibliothequeExercices $bibliotheque, SeanceRepository $seances): Response
+    public function bibliothequeGenerale(Request $request, BibliothequeExercices $bibliotheque, SeanceRepository $seances, GenerateurSeance $generateur): Response
     {
         $secteurs = $this->voter->secteursModifiables();
         if (!$secteurs) {
@@ -216,9 +244,15 @@ class SeanceController extends AbstractController
             'groupe' => isset(BibliothequeExercices::GROUPES[$groupe]) ? $groupe : null,
         ];
 
+        // Pastilles : tous les groupes (avec la recherche) ; un groupe choisi n'affiche que lui.
+        $pastilles = $bibliotheque->filtrer($bibliotheque->parGroupe(null), $filtres['q'], null);
+
         return $this->render('seance/bibliotheque.html.twig', [
             'seance' => null,
-            'groupes' => $bibliotheque->filtrer($bibliotheque->parGroupe(null), $filtres['q'], $filtres['groupe']),
+            'groupes' => $filtres['groupe'] ? [$filtres['groupe'] => $pastilles[$filtres['groupe']]] : $pastilles,
+            'pastilles' => $pastilles,
+            // Groupe choisi : ses exercices rangés par famille de thèmes (Attaque, Défense…).
+            'familles' => $filtres['groupe'] ? $generateur->parFamille($pastilles[$filtres['groupe']]['exercices']) : null,
             'tous_groupes' => BibliothequeExercices::GROUPES,
             'filtres' => $filtres,
             'destinations' => $seances->destinations($secteurs),
@@ -361,11 +395,18 @@ class SeanceController extends AbstractController
 
     #[Route('/{id}/bibliotheque', name: 'app_seance_bibliotheque', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted(ActiviteVoter::GERER, 'seance')]
-    public function bibliotheque(Seance $seance, BibliothequeExercices $bibliotheque): Response
+    public function bibliotheque(Request $request, Seance $seance, BibliothequeExercices $bibliotheque, GenerateurSeance $generateur): Response
     {
+        $pastilles = $bibliotheque->parGroupe($seance->getCategorie());
+        $groupe = $request->query->getString('groupe');
+        $groupe = isset($pastilles[$groupe]) ? $groupe : null;
+
         return $this->render('seance/bibliotheque.html.twig', [
             'seance' => $seance,
-            'groupes' => $bibliotheque->parGroupe($seance->getCategorie()),
+            'groupes' => $groupe ? [$groupe => $pastilles[$groupe]] : $pastilles,
+            'pastilles' => $pastilles,
+            'filtres' => ['q' => null, 'groupe' => $groupe],
+            'familles' => $groupe ? $generateur->parFamille($pastilles[$groupe]['exercices']) : null,
         ]);
     }
 

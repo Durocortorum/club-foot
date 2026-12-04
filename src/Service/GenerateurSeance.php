@@ -36,6 +36,21 @@ class GenerateurSeance
         'centres' => 'Centres',
         'technique' => 'Qualité technique',
         'devant_but' => 'Travail devant le but',
+        // Vivacité et coordination (4 décembre).
+        'vivacite' => 'Vivacité et coordination',
+        // Ateliers du gardien (4 décembre) : rôle g dans la bibliothèque.
+        'gardien' => 'Spécifique gardien',
+    ];
+
+    /** Thèmes rangés par famille, pour l'écran de la séance automatique (chaque thème dans une seule famille). */
+    public const FAMILLES = [
+        'Attaque' => ['finition', 'devant_but', 'ailes', 'centres', 'changement_aile', 'fixation', 'profondeur', 'deplacements'],
+        'Défense' => ['defense', 'defendre_bloc', 'defendre_avancant', 'pressing', 'duels'],
+        'Construction du jeu' => ['passes', 'ressortie', 'transition'],
+        'Technique' => ['technique', 'dribble'],
+        'Physique' => ['physique', 'vivacite'],
+        'Coups de pied arrêtés' => ['cpa'],
+        'Gardien de but' => ['gardien'],
     ];
 
     /**
@@ -144,6 +159,11 @@ class GenerateurSeance
         // Temps : échauffement ~15 %, jeu final ~20 %, le reste pour le cœur de séance.
         $echauffementMin = $this->arrondi($duree * .15, 10);
         $jeuMin = $this->arrondi($duree * .2, 10);
+        // Séance spécifique gardien (seul thème) : que des ateliers du gardien, sans jeu final d'équipe.
+        $gardienSeul = ['gardien'] === $themes;
+        if ($gardienSeul) {
+            $jeuMin = 0;
+        }
         $corpsMin = $duree - $echauffementMin - $jeuMin;
         $nbCorps = $corpsMin > 40 ? 3 : 2;
         if ($surMesure) {
@@ -167,18 +187,20 @@ class GenerateurSeance
             return $cle;
         };
 
-        $echauffement = $prendre('e');
+        $echauffement = $prendre($gardienSeul ? 'g' : 'e');
         // Cœur de séance : un exercice par thème demandé (tour à tour), puis les mieux adaptés.
         $corps = [];
         for ($tour = 0; \count($corps) < $nbCorps && $tour < $nbCorps * 2; ++$tour) {
-            if ($cle = $prendre('c', $themes[$tour % \count($themes)])) {
+            $theme = $themes[$tour % \count($themes)];
+            // Thème « gardien » : un atelier du gardien (rôle g), à faire à côté du groupe.
+            if ($cle = $prendre('gardien' === $theme ? 'g' : 'c', $theme)) {
                 $corps[] = $cle;
             }
         }
-        while (\count($corps) < $nbCorps && ($cle = $prendre('c'))) {
+        while (\count($corps) < $nbCorps && ($cle = $prendre($gardienSeul ? 'g' : 'c'))) {
             $corps[] = $cle;
         }
-        $jeu = $prendre('j');
+        $jeu = $gardienSeul ? null : $prendre('j');
 
         $libelles = array_map(fn ($t) => self::THEMES[$t], $themes);
         $seance = (new Seance())->setDate($date)->setCategorie($categorie)
@@ -201,7 +223,9 @@ class GenerateurSeance
         foreach ($corps as $i => $cle) {
             $seance->addExercice($this->exercice($cle, '', $parExercice[$i]));
         }
-        $seance->addExercice($jeu ? $this->exercice($jeu, 'Jeu final – ', $jeuMin) : $this->matchATheme($libelles, $jeuMin));
+        if (!$gardienSeul) {
+            $seance->addExercice($jeu ? $this->exercice($jeu, 'Jeu final – ', $jeuMin) : $this->matchATheme($libelles, $jeuMin));
+        }
         if ($joueurs) {
             $this->noterEffectif($seance, $joueurs);
         }
@@ -353,6 +377,30 @@ class GenerateurSeance
     private function themesDe(string $cle): array
     {
         return array_values(array_unique([...($this->bibliotheque->tous()[$cle]['themes'] ?? self::CLASSEMENT[$cle][1] ?? []), ...(self::THEMES_AJOUTES[$cle] ?? [])]));
+    }
+
+    /**
+     * Exercices de la bibliothèque rangés par famille de thèmes (Attaque, Défense…), selon leur thème principal
+     * (le premier) ; dans l'ordre des familles, « Autres » à la fin s'il le faut.
+     *
+     * @param array<string, array<string, mixed>> $exercices clé => exercice
+     *
+     * @return array<string, array<string, array<string, mixed>>> famille => (clé => exercice)
+     */
+    public function parFamille(array $exercices): array
+    {
+        $familleDe = [];
+        foreach (self::FAMILLES as $famille => $themes) {
+            foreach ($themes as $theme) {
+                $familleDe[$theme] = $famille;
+            }
+        }
+        $rangees = array_fill_keys(array_keys(self::FAMILLES), []);
+        foreach ($exercices as $cle => $e) {
+            $rangees[$familleDe[$this->themesDe($cle)[0] ?? ''] ?? 'Autres'][$cle] = $e;
+        }
+
+        return array_filter($rangees);
     }
 
     /**

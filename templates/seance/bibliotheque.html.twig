@@ -34,22 +34,33 @@
         </form>
     {% endif %}
 
-    {% if groupes|length > 1 %}
-        <nav class="sommaire">
-            {% for cle, g in groupes %}
-                <a href="#groupe-{{ cle }}" class="{{ g.conseille ? 'actif' }}">{{ g.libelle }} ({{ g.exercices|length }})</a>
-            {% endfor %}
-        </nav>
-    {% endif %}
+    {# Pastilles : un groupe choisi n'affiche que lui ; « Tous » les remet tous. La recherche est gardée. #}
+    {% set route = app.request.attributes.get('_route') %}
+    {% set params = app.request.attributes.get('_route_params')|merge(filtres.q ? {q: filtres.q} : {}) %}
+    <nav class="sommaire" aria-label="Groupes de la bibliothèque">
+        <a href="{{ path(route, params) }}" class="{{ not filtres.groupe ? 'actif' }}">Tous ({{ pastilles|reduce((n, g) => n + g.exercices|length, 0) }})</a>
+        {% for cle, g in pastilles %}
+            <a href="{{ path(route, params|merge({groupe: cle})) }}" class="{{ filtres.groupe == cle ? 'actif' }}">{{ g.libelle }} ({{ g.exercices|length }})</a>
+        {% endfor %}
+    </nav>
 
     {% for cle, g in groupes %}
         <section class="bloc" id="groupe-{{ cle }}">
             <h2 class="titre-bloc">{{ g.libelle }}{% if g.conseille and seance %} <span class="pastille">conseillé pour {{ seance.categorie }}</span>{% endif %}</h2>
+            {# Groupe choisi : exercices rangés par famille de thèmes, avec un sommaire ; sinon une seule grille. #}
+            {% set rangement = familles|default(null) ? familles : {'': g.exercices} %}
+            {% if rangement|length > 1 %}
+                <nav class="sommaire familles-exercices" aria-label="Familles de thèmes">
+                    {% for famille, liste in rangement %}<a href="#famille-{{ loop.index }}">{{ famille }} ({{ liste|length }})</a>{% endfor %}
+                </nav>
+            {% endif %}
+            {% for famille, liste in rangement %}
+            {% if famille %}<h3 class="titre-famille" id="famille-{{ loop.index }}">{{ famille }} <span class="discret">({{ liste|length }})</span></h3>{% endif %}
             <div class="grille-exercices">
-                {% for cleExercice, e in g.exercices %}
+                {% for cleExercice, e in liste %}
                     <article class="carte exercice-type">
                         <svg class="schema-terrain" data-controller="schema" data-schema-lecture-value="true" data-schema-schema-value="{{ e.schema|json_encode }}" data-schema-target="svg" role="img" aria-label="Schéma : {{ e.titre }}"></svg>
-                        <h3>{{ e.titre }} <span class="pastille">{{ e.duree }} min</span></h3>
+                        <h3>{{ e.titre }} <span class="pastille">{{ e.duree }} min</span>{% if cle == 'gardien' %} <span class="pastille">{{ constant('App\\Service\\BibliothequeExercices::GROUPES')[e.secteur].libelle }}</span>{% endif %}</h3>
                         <details>
                             <summary>Consignes</summary>
                             <p class="memo petit">{{ e.consignes }}</p>
@@ -79,6 +90,7 @@
                     <p class="vide">Aucun exercice{{ filtres.q|default(false) ? ' pour cette recherche' }}.</p>
                 {% endfor %}
             </div>
+            {% endfor %}
         </section>
     {% endfor %}
 {% endblock %}

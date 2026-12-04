@@ -6,7 +6,7 @@
     les durées, boutons pour l'ouvrir (modifier, PDF). Même style sombre que le « Coin Joueur ».
 #}
 {% import 'commun/_icones.html.twig' as i %}
-{% set icones = {passes: 'deplacements', finition: 'ballon', duels: 'joueurs', defense: 'equipe', transition: 'chrono', pressing: 'recherche', cpa: 'drapeau', dribble: 'actions', physique: 'forme', defendre_bloc: 'bouclier', defendre_avancant: 'bouclier_avant', profondeur: 'profondeur', ressortie: 'ressortie', ailes: 'ailes', changement_aile: 'echange', fixation: 'cible', deplacements: 'deplacements', centres: 'viseur', technique: 'ballon', devant_but: 'cage'} %}
+{% set icones = {passes: 'deplacements', finition: 'ballon', duels: 'joueurs', defense: 'equipe', transition: 'chrono', pressing: 'recherche', cpa: 'drapeau', dribble: 'actions', physique: 'forme', defendre_bloc: 'bouclier', defendre_avancant: 'bouclier_avant', profondeur: 'profondeur', ressortie: 'ressortie', ailes: 'ailes', changement_aile: 'echange', fixation: 'cible', deplacements: 'deplacements', centres: 'viseur', technique: 'ballon', devant_but: 'cage', vivacite: 'forme', gardien: 'cage'} %}
 
 {% block title %}Séance automatique{% endblock %}
 
@@ -34,16 +34,26 @@
             <section class="cj-carte gen-themes" aria-labelledby="gen-themes-titre">
                 <h2 id="gen-themes-titre" class="gen-titre">Choisissez un ou plusieurs thèmes</h2>
                 {% if erreurs.themes is defined %}<p class="gen-erreur">{{ erreurs.themes }}</p>{% endif %}
-                <div class="gen-tuiles">
-                    {% for cle, libelle in themes %}
-                        <label class="gen-tuile">
-                            <input type="checkbox" name="themes[]" value="{{ cle }}" {{ cle in saisie.themes ? 'checked' }} data-action="generateur#themes" data-libelle="{{ libelle }}">
-                            <span class="gen-tuile-icone">{{ i.icone(icones[cle] ?? 'seance') }}</span>
-                            <span>{{ libelle }}</span>
-                            <span class="gen-coche" aria-hidden="true">✓</span>
-                        </label>
-                    {% endfor %}
-                </div>
+                {# Thèmes rangés par famille (attaque, défense…) ; un thème oublié dans les familles va dans « Autres ». #}
+                {% set familles = constant('App\\Service\\GenerateurSeance::FAMILLES') %}
+                {% set ranges = familles|reduce((tous, liste) => tous|merge(liste), []) %}
+                {% set autres = themes|keys|filter(c => c not in ranges) %}
+                {% for famille, cles in familles|merge(autres ? {'Autres': autres} : {}) %}
+                    <fieldset class="gen-famille">
+                        <legend>{{ famille }}</legend>
+                        <div class="gen-tuiles">
+                            {% for cle in cles|filter(c => themes[c] is defined) %}
+                                {% set libelle = themes[cle] %}
+                                <label class="gen-tuile">
+                                    <input type="checkbox" name="themes[]" value="{{ cle }}" {{ cle in saisie.themes ? 'checked' }} data-action="generateur#themes" data-libelle="{{ libelle }}">
+                                    <span class="gen-tuile-icone">{{ i.icone(icones[cle] ?? 'seance') }}</span>
+                                    <span>{{ libelle }}</span>
+                                    <span class="gen-coche" aria-hidden="true">✓</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% endfor %}
                 <p class="gen-aide">Un ou deux thèmes donnent une séance plus cohérente ; avec plus, un exercice par thème.</p>
             </section>
 
@@ -103,10 +113,10 @@
                     </div>
                     <textarea name="demande" rows="3" maxlength="500" aria-label="Votre demande à l'assistant"
                         placeholder="Ex. : Je veux un exercice pour travailler la fixation côté gauche avec 14 joueurs et une durée de 20 minutes.">{{ saisie.demande }}</textarea>
-                    <button type="submit" name="assistant" value="1" class="gen-generer gen-assistant-bouton" {{ not assistant ? 'disabled' }}>✦ Générer avec l'assistant</button>
+                    <button type="submit" name="assistant" value="1" class="gen-generer gen-assistant-bouton">✦ Générer avec l'assistant</button>
                     {% if erreurs.assistant is defined %}<p class="gen-erreur">{{ erreurs.assistant }}</p>{% endif %}
-                    {% if not assistant %}<p class="gen-aide">Assistant pas encore activé : il faut ajouter la clé d'IA dans les réglages du serveur.</p>
-                    {% else %}<p class="gen-aide">Il reprend l'équipe et la date choisies plus haut. Seule votre phrase est envoyée à l'IA ({{ assistant_nom }}), jamais de nom de joueur.</p>{% endif %}
+                    <p class="gen-aide">Quelques mots suffisent (« conduite de balle », « vivacité U13 ») : la séance est faite tout de suite. L'équipe est celle choisie plus haut, ou celle écrite dans la phrase.
+                        {% if assistant %}Pour une phrase plus longue, l'IA ({{ assistant_nom }}) crée en plus un exercice sur mesure : seule votre phrase lui est envoyée, jamais de nom de joueur.{% endif %}</p>
                 </div>
             </section>
 

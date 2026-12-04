@@ -5,6 +5,7 @@
     : ['Comment convoquer mes joueurs à un match ?', 'Comment importer mes joueurs depuis Excel ?', 'Comment noter les statistiques en direct sur tablette ?', 'Comment inviter les parents dans l\'application ?'] %}
 <div class="aide sans-impression" data-controller="aide"
      data-aide-url-value="{{ path('app_aide_question') }}" data-aide-jeton-value="{{ csrf_token('aide') }}">
+    <button type="button" class="remonter" data-controller="remonter" data-action="remonter#remonter" hidden title="Remonter en haut de la page" aria-label="Remonter en haut de la page">↑</button>
     <button type="button" class="aide-bouton" data-aide-target="bouton" data-action="aide#basculer" aria-expanded="false" aria-controls="aide-fenetre" title="Aide : posez votre question">?</button>
     <section class="aide-fenetre" id="aide-fenetre" data-aide-target="fenetre" hidden aria-label="Assistant d'aide">
         <header class="aide-entete">
