@@ -35,6 +35,8 @@
 }
 
 * { box-sizing: border-box; }
+/* Place de la barre de défilement toujours réservée : les pages courtes et longues (onglets Joueurs / Actions…) ont la même largeur, rien ne saute. */
+html { scrollbar-gutter: stable; }
 body { margin: 0; background: var(--fond); line-height: 1.45; }
 /* Fond et cartes (bleu nuit par défaut, réglables dans Apparence : le <body> porte les couleurs du club) ; 2e niveau de carte calculé. */
 body { --carte: color-mix(in srgb, var(--fond) 92%, #ffffff); --carte-2: color-mix(in srgb, var(--carte) 93%, #ffffff); --melange: var(--carte);
